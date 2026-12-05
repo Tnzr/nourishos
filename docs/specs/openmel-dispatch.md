@@ -1,6 +1,6 @@
 # OpenMel / Multi-Agent Dispatch Brief
 
-Use this as the top-level delegation prompt for OpenMel or another multi-agent coding system.
+Use this as the coordination brief for OpenMel or another multi-agent coding system. The copy-paste delegation prompt is in [`openmel-master-prompt.md`](openmel-master-prompt.md).
 
 ## Mission
 

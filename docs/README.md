@@ -15,6 +15,7 @@
 - [Implementation specifications](specs/README.md) — product scope, UX, architecture, Snowflake, Gemma, validation and submission requirements.
 - [Data contract](specs/data-contract.md) — schemas, tables, GEOIDs, evidence-pack JSON and data-quality rules.
 - [OpenMel/multi-agent dispatch](specs/openmel-dispatch.md) — workstream ownership and first-30-minute artifacts.
+- [OpenMel master prompt](specs/openmel-master-prompt.md) — copy-paste delegation prompt.
 - [Demo video specification](specs/demo-video.md) — 2:30 narrated UX walkthrough plan.
 - [Validation log](specs/validation.md) — current evidence and remaining checks.
 - [Integration log](specs/integration-log.md) — completed work, active work and blockers.
