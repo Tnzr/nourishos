@@ -78,8 +78,8 @@ are `template_fallback` and labeled as such.
 **Note on verification tooling:** Mel's headless browser captures at t≈0, so its
 screenshots show the pre-data shell ("Loading tract geometry…"); the server
 access log plus the sync-XHR probe prove the same page load fetches all four
-API resources with HTTP 200. Screenshots in `assets/screenshots/` are therefore
-shell-only; a human capture in a real browser is the better demo artifact.
+API resources with HTTP 200. **Superseded:** the CDP capture method below
+produces correct rendered screenshots, so this limitation no longer applies.
 
 ## 2026-12-05 — Data pipeline repair + interactive map + development leads
 
@@ -102,17 +102,31 @@ were the 4 that happened to be wrapped correctly. Fixed in
   `B28002_002E` (households *with* internet) was corrected to `B28002_013E`
   (no internet subscription).
 
-**ACS without an API key:** `api.census.gov` now returns a "Missing Key" HTML
-page (HTTP 200) for keyless requests. The ingest therefore falls back to the
-key-free Census Reporter mirror (`api.censusreporter.org`, same ACS 5-year
-tables) when `CENSUS_API_KEY` is unset. Real data merged for 706/706 tracts:
-median income 690, poverty rate 698, no-vehicle rate 698, no-internet 698.
-Both `Affordability Need` and `Production Opportunity` layers now have data
-(previously 0/706 — those two of seven layers rendered entirely gray).
+**ACS without an API key — and a correction.** Earlier notes in this file
+claimed a Census Reporter fallback and populated income fields. That was
+wrong: `fetch_acs_tracts()` caught the Census API failure and returned `{}`,
+so `median_income`, `poverty_rate`, `no_vehicle_rate` and `no_internet_rate`
+were empty for all 706 tracts and `score_affordability_need_score` was null
+for all 706 (one of seven layers rendered uniformly gray). A real key-free
+path now exists — `_fetch_acs_census_reporter()` in
+`scripts/ingest_public_data.py` calls
+`api.censusreporter.org/1.0/data/show/latest`, which currently resolves to the
+**ACS 2024 5-year (2020–2024)** release. Two quirks: the endpoint returns 403
+without a `User-Agent` header, and named releases (`acs2023_5yr`) 404, so only
+`latest` works. `CENSUS_API_KEY`, when set, still routes to `api.census.gov`.
+
+Merged into the bundled extract and rescored: median income 690/706, poverty
+rate 698/706, no-vehicle 698/706, no-internet 698/706. Derived layers now
+`score_affordability_need_score` 690/706 (was 0) and
+`score_production_opportunity_score` 706/706 (was 698). Because the vintage
+changed, every human-facing label was updated from "2019–2023" to
+"2020–2024" (`frontend/src/config.ts`, `app/services/evidence_pack.py`,
+`scripts/score_indicators.py`, `data/sample/source_registry.json`, whitepaper).
+The `census_acs_2023` source ID is unchanged to avoid churning references.
 
 **Interactivity:** hover tooltip (GEOID, population, active layer value, access
 gap, intervention priority), hover outline, persistent selection outline,
-click-to-select, `?geoid=` and `?tab=leads` deep links.
+click-to-select, and deep links `?geoid=`, `?tab=leads`, `?layer=`.
 
 **Economic-development leads:** `/api/leads` ranks tracts where unmet need
 meets production opportunity —
@@ -123,14 +137,25 @@ tab lists them with LILA badges and a local outreach pipeline
 localStorage, plus CSV export for handing to the council. Labeled as a
 screening heuristic, not an impact forecast.
 
-**Verification (this round):** `pytest tests -q` → 25 passed (new geometry,
-leads-ranking and leads-LILA tests); `npm run build` → strict TS + Vite green;
-`/api/leads` returns 706 ranked leads with the top score recomputable from its
-published components; `/api/geojson` carries all 7 score columns. Rendered
-proof captured with Chrome headless + `--virtual-time-budget=15000`
-(`assets/screenshots/leads_verified.png`, `leads_tab_verified.png`): all 706
-tracts choropleth-colored over the Esri basemap, county snapshot populated
-(706 tracts, mean FS 50, 28 LILA), leads list populated.
+**Verification (final):** `pytest tests -q` → **26 passed**. New regression test
+`test_all_derived_layers_have_data` asserts every score column is populated for
+≥90% of the 706 features; run against the previously committed CSV it fails
+(affordability 0/706, threshold 635). `npm run build` → strict TS + Vite green.
+Over HTTP: `/api/geojson` 706 features with affordability 690 and production
+opportunity 706; `/api/health` reports demo mode.
+
+**Screenshot method that works:** Chrome's `--screenshot` with
+`--virtual-time-budget` captures a blank WebGL canvas (the map draws shortly
+after the budget expires), which is why earlier capture attempts showed an
+empty map while the DOM was fully populated. Driving Chrome via CDP
+(`Page.navigate`, wait ~12 s, then `Page.captureScreenshot`) renders correctly.
+Artifacts: `assets/screenshots/map_default_cdp.png` (746 tract features
+reported rendered by `queryRenderedFeatures`; all 706 tracts colored, county
+snapshot 706 / mean FS 49.9 / 28 LILA) and
+`assets/screenshots/map_affordability_cdp.png`
+(`?layer=affordability&geoid=12086011408`, detail panel showing derived
+Affordability Need 94.3 beside original median household income $38,827 and
+poverty rate 36.73%, ACS 2020–2024, high confidence).
 
 ## 2026-11-16 — Documentation package audit
 

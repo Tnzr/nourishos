@@ -31,7 +31,7 @@ export const LAYERS: LayerDef[] = [
     short: "Affordability",
     goodHigh: false,
     group: "Need & access",
-    blurb: "Poverty rate and median household income (Census ACS 2019–2023). Higher = greater economic need.",
+    blurb: "Poverty rate and median household income (Census ACS 2020–2024). Higher = greater economic need.",
   },
   {
     column: "score_nutrition_health_burden_score",

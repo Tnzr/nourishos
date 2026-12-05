@@ -29,7 +29,7 @@ LABELS = {
 }
 
 VINTAGE = {
-    "census_acs_2023": "2019-2023 ACS 5-year",
+    "census_acs_2023": "2020-2024 ACS 5-year",
     "cdc_places_2025": "2025 PLACES release (model-based)",
     "usda_sram_2025": "2025 SRAM release",
     "fema_nri_tracts": "NRI 2024 release",
@@ -132,7 +132,7 @@ def _source_of(key):
 def _vintage_year(row, key):
     src = _source_of(key)
     if src == "census_acs_2023":
-        return "2019-2023"
+        return "2020-2024"
     if src == "usda_sram_2025":
         return "2025"
     if src == "fema_nri_tracts":
