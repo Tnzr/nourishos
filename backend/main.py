@@ -11,8 +11,11 @@ Mode labeling is contractual:
   - Live Snowflake only when credentials exist in .env and DEMO_MODE=false.
 """
 import json
+import os
 import sys
+import time
 from pathlib import Path
+from threading import Lock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -190,17 +193,43 @@ class PlanRequest(BaseModel):
     language: str = "en"
 
 
+# Plan generation can call a paid inference endpoint when Gemma is configured.
+# Cache repeat requests and apply a conservative process-local rate limit so the
+# unauthenticated hackathon demo cannot be used to drain operator quota.
+PLAN_CACHE = {}
+PLAN_REQUEST_TIMES = []
+PLAN_LOCK = Lock()
+PLAN_RATE_LIMIT = int(os.getenv("PLAN_RATE_LIMIT_PER_MINUTE", "12"))
+
+
+def _plan_rate_check():
+    now = time.monotonic()
+    with PLAN_LOCK:
+        while PLAN_REQUEST_TIMES and now - PLAN_REQUEST_TIMES[0] > 60:
+            PLAN_REQUEST_TIMES.pop(0)
+        if len(PLAN_REQUEST_TIMES) >= PLAN_RATE_LIMIT:
+            raise HTTPException(429, "Plan generation rate limit reached; retry in a minute")
+        PLAN_REQUEST_TIMES.append(now)
+
+
 @app.post("/api/plan")
 def plan(req: PlanRequest):
     row = provider.get_geography(str(req.geography_id))
     if row is None:
         raise HTTPException(404, f"Unknown geography {req.geography_id}")
+    cache_key = (str(req.geography_id), req.audience, req.language)
+    if cache_key in PLAN_CACHE:
+        return PLAN_CACHE[cache_key]
+    _plan_rate_check()
     pack = build_evidence_pack(row)
     planner, provider_status = get_planner()
     text, meta = planner.generate(pack, req.audience, req.language)
     meta["provider_status"] = provider_status
-    return {"plan_markdown": text, "meta": meta, "geography_id": str(req.geography_id),
-            "audience": req.audience, "language": req.language}
+    result = {"plan_markdown": text, "meta": meta, "geography_id": str(req.geography_id),
+              "audience": req.audience, "language": req.language}
+    if len(PLAN_CACHE) < 1000:
+        PLAN_CACHE[cache_key] = result
+    return result
 
 
 # Static hosting of the built frontend (npm run build) — one process serves the

@@ -92,6 +92,7 @@ def main():
         layers=[
             pdk.Layer(
                 "GeoJsonLayer",
+                id="tracts",
                 data=geojson,
                 get_fill_color="properties.color",
                 get_line_color=[255, 255, 255, 120],
@@ -102,7 +103,7 @@ def main():
         ],
         tooltip={"text": "{label}"},
     )
-    event = st.pydeck_chart(deck, use_container_width=True, selection_mode="single_select", on_select="rerun")
+    event = st.pydeck_chart(deck, use_container_width=True, selection_mode="single-object", on_select="rerun")
 
     # --- Geography selection: map click or selectbox ---
     sel_ids = [f["properties"]["geography_id"] for f in (event.selection or {}).get("features", [])]

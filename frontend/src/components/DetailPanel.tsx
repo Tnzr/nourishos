@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { EvidencePack } from "../api/types";
 import { AUDIENCES, type AudienceId } from "../config";
 import type { Result, PlanResponse } from "../api/client";
@@ -37,6 +37,13 @@ export default function DetailPanel({ pack, loading, geoid, onPlan }: Props) {
   const [planBusy, setPlanBusy] = useState(false);
   const [planError, setPlanError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    setPlan(null);
+    setPlanError(null);
+    setCopied(false);
+    setPlanBusy(false);
+  }, [geoid]);
 
   async function generate() {
     if (!geoid) return;
