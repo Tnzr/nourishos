@@ -53,7 +53,7 @@ ACS_VARS = {
     "B08201_001E": "households_total",
     "B08201_002E": "households_no_vehicle",
     "B28002_001E": "internet_universe",
-    "B28002_002E": "internet_none",
+    "B28002_013E": "internet_none",
 }
 
 SOURCES = {
@@ -217,6 +217,12 @@ def fetch_acs_tracts():
         for var, col in ACS_VARS.items():
             v = d[var]
             rec[col] = None if v in (-666666666, -666666668, "-666666666", "-666666668", "") else float(v)
+        if rec.get("poverty_universe"):
+            rec["poverty_rate"] = round(100.0 * (rec.get("poverty_count") or 0.0) / rec["poverty_universe"], 2)
+        if rec.get("households_total"):
+            rec["no_vehicle_rate"] = round(100.0 * (rec.get("households_no_vehicle") or 0.0) / rec["households_total"], 2)
+        if rec.get("internet_universe"):
+            rec["no_internet_rate"] = round(100.0 * (rec.get("internet_none") or 0.0) / rec["internet_universe"], 2)
         rec["name"] = d["NAME"]
         out[geoid] = rec
     log(f"ACS: {len(out)} tracts")
@@ -296,10 +302,13 @@ def fetch_sram_tracts():
             def num(c):
                 return _f(row[c]) if c else None
 
+            low_access_share = num(lila1_col)
+            if low_access_share is not None and not 0.0 <= low_access_share <= 100.0:
+                low_access_share = None
             out[tract] = {
                 "low_income_low_access_flag": num(liaccess_col),
                 "low_access_population": num(lapop_col),
-                "low_income_low_access_share": num(lila1_col),
+                "low_income_low_access_share": low_access_share,
             }
     log(f"SRAM: {len(out)} tracts (columns parsed from {csv_name})")
     if not out:
