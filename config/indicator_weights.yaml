@@ -1,0 +1,27 @@
+methodology_version: prototype.v0.1
+scale:
+  min: 0
+  max: 100
+  normalization: percentile_within_active_geography
+missing_data_policy: expose_as_null_not_zero
+food_sovereignty_score:
+  access_capacity: 0.25
+  affordability_security: 0.20
+  health_environment: 0.20
+  production_opportunity: 0.15
+  distribution_infrastructure: 0.10
+  resilience_capacity: 0.10
+intervention_priority_score:
+  need: 0.40
+  feasibility: 0.20
+  impact: 0.25
+  equity: 0.15
+directions:
+  food_access_gap_score: higher_means_worse_access
+  affordability_need_score: higher_means_greater_need
+  nutrition_health_burden_score: higher_means_greater_burden
+  production_opportunity_score: higher_means_stronger_opportunity
+  distribution_capacity_score: higher_means_stronger_capacity
+  resilience_risk_score: higher_means_greater_risk
+  food_sovereignty_score: higher_means_stronger_capacity
+  intervention_priority_score: higher_means_higher_priority

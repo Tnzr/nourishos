@@ -1,0 +1,23 @@
+Write a polished NourishOS Development Plan and Roadmap using the attached research brief and white paper. Audience: OpenMel/multi-agent developers, hackathon judges, technical partners and Bryan's venture team. Title: "NourishOS Development Plan: From Hackathon MVP to Policy-Grade Food Sovereignty Intelligence".
+
+Requirements:
+- Markdown, approximately 2500-3500 words.
+- Explicitly reference the white paper sections by number/name where relevant.
+- Cover product scope, architecture decisions, implementation epics, data/scoring/frontend/backend/AI/documentation/QA workstreams, interfaces, acceptance criteria, risks, validation, security/privacy, deployment, demo-video production, hackathon 3-hour critical path, post-hackathon 18-month roadmap.
+- Include a clear phase table with owner, deliverables, dependencies and exit criteria.
+- Distinguish today-before-4pm work from post-hackathon hardening.
+- Use the exact diagram file names below at the appropriate locations, with one-sentence explanatory captions:
+  assets/diagrams/system-context.png
+  assets/diagrams/data-pipeline.png
+  assets/diagrams/snowflake-lineage.png
+  assets/diagrams/indicator-framework.png
+  assets/diagrams/scoring-pipeline.png
+  assets/diagrams/evidence-ai-loop.png
+  assets/diagrams/user-journey.png
+  assets/diagrams/deployment-architecture.png
+  assets/diagrams/governance-flow.png
+  assets/diagrams/validation-loop.png
+  assets/diagrams/implementation-roadmap.png
+- Do not invent funding, traction or partner commitments.
+- Make it implementation-ready: concrete file/module names, data contracts, test expectations and integration sequencing.
+- No placeholder text.

@@ -1,0 +1,12 @@
+Write a polished, publication-style white paper for NourishOS using the attached source brief. Audience: technically literate government officials, economic development leaders, food-system nonprofits, hackathon judges and research collaborators. Tone: rigorous, evidence-bound, practical, socially conscious, not hype. Title: "NourishOS: A Food Sovereignty Intelligence Platform for Community Resilience and Economic Development".
+
+Requirements:
+- Use Markdown.
+- Approximately 2800-3800 words.
+- Include abstract, executive summary, problem statement, conceptual definition of food sovereignty, evidence base, indicator framework, derived signals, Snowflake-centered architecture, Gemma AI role and guardrails, user workflows, implementation roadmap, validation/evaluation plan, limitations, governance/ethics, conclusion, references.
+- Emphasize original data and derived indicators, mapping visualization, and actionable development planning for communities and public officials.
+- Explain how food sovereignty connects to GDP-supporting local economic activity, quality of life, health-cost containment and resilience, but do not overclaim causality.
+- Include a clear scoring-methodology table and an architecture diagram in Mermaid.
+- Cite sources inline as numbered references like [1], and include a numbered reference list with URLs from the source brief. Do not invent sources or numbers.
+- Make clear the composite index is a prototype methodology requiring validation.
+- Write for a print-ready document: coherent headings, concise paragraphs, no placeholder text.

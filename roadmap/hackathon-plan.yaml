@@ -1,0 +1,113 @@
+roadmap:
+  project: NourishOS
+  deadline_local: "2026-12-05T16:00:00"
+  timezone_note: "Use the user's local hackathon timezone; initial warning was approximately 3 hours before 4 PM."
+  objective: "Demonstrate a credible Food Sovereignty Intelligence Platform using Snowflake and Gemma for social impact."
+  principles:
+    - working_demo_over_breadth
+    - real_data_or_explicit_fallback
+    - evidence_bound_ai
+    - original_and_derived_signals_visible
+    - hackathon_context_preserved_until_post_submission_cleanup
+  phases:
+    - id: p0_foundation
+      timebox_minutes: 30
+      exit_criteria:
+        - repository has runnable app scaffold
+        - Snowflake SQL schema exists
+        - at least one real sample geography dataset or documented downloader exists
+        - README no longer reads like a blank template
+    - id: p1_vertical_slice
+      timebox_minutes: 60
+      exit_criteria:
+        - map renders geographies
+        - at least four layers can be toggled
+        - detail panel shows original and derived indicators
+        - scoring pipeline produces deterministic output
+    - id: p2_ai_plans
+      timebox_minutes: 35
+      exit_criteria:
+        - evidence pack schema implemented
+        - stakeholder-specific plan generation implemented or deterministic fallback ready
+        - Gemma configuration documented
+        - hallucination guardrails visible in output
+    - id: p3_submission_assets
+      timebox_minutes: 35
+      exit_criteria:
+        - screenshots or backup video captured
+        - pitch deck content final
+        - Devpost copy final
+        - prototype setup instructions verified
+    - id: p4_narrated_walkthrough
+      timebox_minutes: 25
+      target_completion_local: "2026-12-05T15:45:00"
+      exit_criteria:
+        - 2:30 UX walkthrough pitch-deck demo produced or fallback narration/script ready
+        - ElevenLabs narration generated or manual recording path documented
+        - final MP4 exported and tested
+    - id: p5_buffer_submit
+      timebox_minutes: 15
+      exit_criteria:
+        - public repo verified in incognito
+        - final commit pushed
+        - Devpost submitted before deadline
+  workstreams:
+    data:
+      priority: P0
+      outputs:
+        - sql/001_create_schemas.sql
+        - sql/002_create_tables.sql
+        - sql/003_feature_marts.sql
+        - scripts/ingest_public_data.py
+        - data/sample/florida_miami_dade_extract.csv
+    scoring:
+      priority: P0
+      outputs:
+        - config/indicator_weights.yaml
+        - scripts/score_indicators.py
+        - tests/test_scoring.py
+    backend:
+      priority: P0
+      outputs:
+        - app/services/snowflake_repository.py
+        - app/services/evidence_pack.py
+        - .env.example
+    frontend:
+      priority: P0
+      outputs:
+        - app/main.py
+        - app/components/map_layers.py
+        - assets/screenshot-map.png
+    ai:
+      priority: P1
+      outputs:
+        - app/services/ai_planner.py
+        - prompts/development_plan_system.txt
+        - tests/test_evidence_bound_output.py
+    docs:
+      priority: P0
+      outputs:
+        - docs/whitepaper/nourishos-whitepaper.md
+        - docs/business-plan/nourishos-business-plan.md
+        - presentation/nourishos-pitch-deck.md
+        - devpost/nourishos-devpost.md
+        - demo-video/script.md
+    qa:
+      priority: P0
+      outputs:
+        - docs/specs/validation.md
+        - docs/specs/integration-log.md
+        - prototype/README.md
+  acceptance_tests:
+    - id: map_loads
+      command_or_manual_check: "Start app and confirm map loads in under 5 seconds in demo mode."
+    - id: layers_toggle
+      command_or_manual_check: "Toggle at least four layers without errors."
+    - id: evidence_panel
+      command_or_manual_check: "Select a geography and confirm original values, normalized scores, source labels and data vintages are visible."
+    - id: plan_generation
+      command_or_manual_check: "Generate plans for community organization and city official; confirm no uncited invented numeric claims."
+    - id: snowflake_artifacts
+      command_or_manual_check: "Confirm Snowflake SQL and connection code exist and are referenced by setup docs."
+    - id: fallback
+      command_or_manual_check: "Run with DEMO_MODE=true and missing external credentials; confirm demo still works."
