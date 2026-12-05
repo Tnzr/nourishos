@@ -28,13 +28,17 @@ NourishOS connects three outcomes:
   - Food System Resilience Risk
   - Food Sovereignty Score
 - Generates stakeholder-specific plans for residents, nonprofits, city/county planners and state officials.
-- Uses Snowflake as the authoritative data system and Gemma as an evidence-bound narrative layer.
+- Uses a Snowflake-ready medallion architecture and an optional Gemma-compatible evidence-bound narrative layer.
 
 ## Hackathon status
 
-Current repository state: **documentation, research, architecture and implementation specifications are prepared for multi-agent execution.** The MVP implementation is intentionally scoped in `roadmap/hackathon-plan.yaml` for completion before the 4:00 PM submission deadline.
+Current repository state: **interactive Miami-Dade MVP implemented and merged for hackathon submission.** The React + TypeScript frontend and FastAPI backend visualize 706 real census tracts, derived indicators, evidence panels, stakeholder plans, ranked economic-development leads and review-gated outreach packets with QR flyer artifacts.
 
-Before final submission, update this section with the verified prototype status, screenshots, live demo link and video link.
+The demo currently runs from a frozen real-data public extract unless live Snowflake credentials are configured. Snowflake medallion DDL and a demo loader are included; the supplied hackathon PAT was blocked by Snowflake network policy, so the UI truthfully labels bundled-extract demo mode. Gemma/Hugging Face inference is optional and falls back to a deterministic evidence-bound template when unavailable.
+
+- Final narrated UX walkthrough: [demo-video/NourishOS-UX-Walkthrough-Final.mp4](demo-video/NourishOS-UX-Walkthrough-Final.mp4)
+- MLH submission fields: [devpost/mlh-submission-fields.md](devpost/mlh-submission-fields.md)
+- Validation evidence: [docs/specs/validation.md](docs/specs/validation.md)
 
 ## Documentation
 
@@ -88,7 +92,7 @@ Map dashboard + Gemma stakeholder plans
 Community, city/county and state development actions
 ```
 
-Snowflake is the source of truth. Gemma does not calculate or retrieve facts independently; it explains deterministic, source-linked evidence packs.
+Snowflake is designed as the source of truth when configured. The hackathon demo serves the same real-data extract through FastAPI. Gemma does not calculate or retrieve facts independently; when configured, it explains deterministic, source-linked evidence packs.
 
 ## Repository map
 
@@ -121,5 +125,5 @@ nourishos/
 - Real public data or explicit fallback — never fabricated evidence.
 - Original indicators remain visible beside derived scores.
 - Composite scores are labeled prototype methodology until validated.
-- Gemma output is evidence-bound, reviewed and source-aware.
+- AI output is evidence-bound, reviewed, source-aware and labeled by provider/provenance.
 - Community dignity matters: frame structural barriers and assets, not deficient neighborhoods.
