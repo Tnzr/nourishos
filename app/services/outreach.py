@@ -5,6 +5,7 @@ They intentionally omit personal emails, phone numbers and automated sending. Th
 artifact boundary is important: NourishOS prepares a reviewable investment thesis,
 petition draft and flyer; a human must verify targets and approve outreach.
 """
+import textwrap
 from datetime import datetime, timezone
 from html import escape
 from urllib.parse import quote
@@ -215,28 +216,42 @@ def flyer_svg(packet) -> str:
                 qr_rects.append(
                     f'<rect x="{610 + x * scale:.2f}" y="{438 + y * scale:.2f}" width="{scale:.2f}" height="{scale:.2f}"/>'
                 )
-    stat_text = " · ".join(escape(s) for s in stats[:3])
+    stat_lines = textwrap.wrap(" · ".join(str(s) for s in stats[:3]), width=52, max_lines=2, placeholder="…")
+    while len(stat_lines) < 2:
+        stat_lines.append("")
+    headline_lines = textwrap.wrap(flyer["headline"], width=34, max_lines=2, placeholder="…")
+    while len(headline_lines) < 2:
+        headline_lines.append("")
+    bullet_lines = []
+    for idx, item in enumerate(flyer["bullets"][:4]):
+        wrapped = textwrap.wrap("• " + item, width=48, max_lines=2, placeholder="…")
+        bullet_lines.extend(wrapped[:2])
     bullets = "".join(
-        f'<text x="64" y="{382 + idx * 42}" font-size="24" fill="#f7f4df">{escape("• " + item)}</text>'
-        for idx, item in enumerate(flyer["bullets"][:4])
+        f'<text x="64" y="{382 + idx * 30}" font-size="20" fill="#f7f4df">{escape(line)}</text>'
+        for idx, line in enumerate(bullet_lines[:7])
     )
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="760" height="980" viewBox="0 0 760 980">
   <rect width="760" height="980" fill="#10231d"/>
   <rect x="28" y="28" width="704" height="924" rx="28" fill="#173c2d" stroke="#b7e39a" stroke-width="4"/>
   <text x="64" y="105" font-family="Arial, sans-serif" font-size="28" fill="#b7e39a" font-weight="700">NOURISHOS COMMUNITY ACTION</text>
-  <text x="64" y="165" font-family="Arial, sans-serif" font-size="43" fill="#f7f4df" font-weight="800">{escape(flyer["headline"][:58])}</text>
-  <text x="64" y="214" font-family="Arial, sans-serif" font-size="25" fill="#f7f4df">{escape(tract)}</text>
-  <rect x="64" y="246" width="632" height="72" rx="14" fill="#f7f4df"/>
-  <text x="86" y="292" font-family="Arial, sans-serif" font-size="24" fill="#173c2d" font-weight="700">{escape(stat_text[:92])}</text>
+  <text x="64" y="155" font-family="Arial, sans-serif" font-size="34" fill="#f7f4df" font-weight="800">{escape(headline_lines[0])}</text>
+  <text x="64" y="197" font-family="Arial, sans-serif" font-size="34" fill="#f7f4df" font-weight="800">{escape(headline_lines[1])}</text>
+  <text x="64" y="238" font-family="Arial, sans-serif" font-size="23" fill="#f7f4df">{escape(tract)}</text>
+  <rect x="64" y="260" width="632" height="66" rx="14" fill="#f7f4df"/>
+  <text x="86" y="286" font-family="Arial, sans-serif" font-size="17" fill="#173c2d" font-weight="700">{escape(stat_lines[0])}</text>
+  <text x="86" y="311" font-family="Arial, sans-serif" font-size="17" fill="#173c2d" font-weight="700">{escape(stat_lines[1])}</text>
   {bullets}
   <text x="64" y="610" font-family="Arial, sans-serif" font-size="25" fill="#b7e39a" font-weight="700">Recommended pilot</text>
   <text x="64" y="654" font-family="Arial, sans-serif" font-size="29" fill="#f7f4df" font-weight="800">{escape(thesis["recommended_scenario"]["label"])}</text>
-  <text x="64" y="696" font-family="Arial, sans-serif" font-size="22" fill="#f7f4df">Planning cost range: {escape(thesis["recommended_scenario"]["capital_cost_label"])} · launch {escape(thesis["recommended_scenario"]["time_to_launch"])}</text>
-  <text x="64" y="772" font-family="Arial, sans-serif" font-size="27" fill="#f7f4df" font-weight="700">Scan to review the evidence and sign the petition draft</text>
+  <text x="64" y="696" font-family="Arial, sans-serif" font-size="18" fill="#f7f4df">Planning cost range: {escape(thesis["recommended_scenario"]["capital_cost_label"])}</text>
+  <text x="64" y="724" font-family="Arial, sans-serif" font-size="18" fill="#f7f4df">Launch horizon: {escape(thesis["recommended_scenario"]["time_to_launch"])}</text>
+  <text x="64" y="762" font-family="Arial, sans-serif" font-size="23" fill="#f7f4df" font-weight="700">Scan to review the evidence</text>
+  <text x="64" y="798" font-family="Arial, sans-serif" font-size="23" fill="#f7f4df" font-weight="700">and sign the petition draft</text>
   <rect x="598" y="426" width="142" height="142" rx="12" fill="#f7f4df"/>
   <g fill="#10231d">{"".join(qr_rects)}</g>
-  <text x="64" y="880" font-family="Arial, sans-serif" font-size="20" fill="#f7f4df">Human review required before distribution or outreach. Prototype planning aid, not a funding commitment.</text>
-  <text x="64" y="918" font-family="Arial, sans-serif" font-size="18" fill="#b7e39a">Evidence: USDA, Census/ACS, CDC PLACES and FEMA NRI · normalized 0-100</text>
+  <text x="64" y="876" font-family="Arial, sans-serif" font-size="17" fill="#f7f4df">Human review required before distribution or outreach.</text>
+  <text x="64" y="902" font-family="Arial, sans-serif" font-size="17" fill="#f7f4df">Prototype planning aid, not a funding commitment.</text>
+  <text x="64" y="932" font-family="Arial, sans-serif" font-size="16" fill="#b7e39a">Evidence: USDA, Census/ACS, CDC PLACES and FEMA NRI · normalized 0-100</text>
 </svg>'''
 
 
