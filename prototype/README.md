@@ -59,9 +59,16 @@ layers, layer toggles with descriptions, county snapshot, jump-to-tract, an
 evidence panel (original indicators beside derived scores, source/vintage,
 confidence, completeness, caveats, missing-data as N/A) and a stakeholder plan
 workflow (community org / city-county / resident / state econ-dev, EN/ES).
-Plans are labeled `template_fallback` unless a Gemma provider is configured
-(`GEMMA_PROVIDER=huggingface` + `HF_TOKEN`); they are never presented as Gemma
-output when the deterministic renderer runs.
+Plans are labeled `template_fallback` unless a Gemma provider is configured;
+they are never presented as Gemma output when the deterministic renderer runs.
+Two optional Gemma paths exist:
+
+- Hosted: `GEMMA_PROVIDER=huggingface` + `HF_TOKEN`, defaulting to
+  `google/gemma-3-4b-it` through the OpenAI-compatible Hugging Face router.
+- Local: `GEMMA_PROVIDER=local` + `HF_TOKEN`, defaulting to
+  `google/gemma-3-1b-it`. Install optional dependencies with
+  `python -m pip install -r backend/requirements-gemma-local.txt` after accepting
+  the model license on Hugging Face.
 
 ## 4. Tests
 
