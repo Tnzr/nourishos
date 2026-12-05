@@ -223,6 +223,14 @@ class LocalGemmaPlanner:
     def generate(self, pack, stakeholder="community_org", language="en"):
         if not self.available:
             raise RuntimeError("local Gemma not configured")
+        try:
+            return self._generate_local(pack, stakeholder, language)
+        except Exception as exc:  # noqa: BLE001 - inference must degrade to the truthful fallback
+            text, meta = DeterministicPlanner().generate(pack, stakeholder, language)
+            meta["gemma_error"] = f"{exc.__class__.__name__}: local Gemma unavailable"
+            return text, meta
+
+    def _generate_local(self, pack, stakeholder="community_org", language="en"):
         tokenizer, model, torch = self._load()
         compact = {
             "schema_version": pack.get("schema_version"),
@@ -232,6 +240,7 @@ class LocalGemmaPlanner:
             "derived_scores": pack.get("derived_scores"),
             "missing_data": pack.get("missing_data"),
             "sources": pack.get("sources"),
+            "caveats": pack.get("caveats"),
         }
         messages = [
             {"role": "system", "content": SYSTEM_PROMPT},
