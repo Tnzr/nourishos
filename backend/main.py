@@ -92,9 +92,9 @@ RAW_INDICATORS = [
     ("low_income_low_access_flag", "Low-income / low-access flag", "0/1", "usda_sram_2025"),
     ("low_access_population", "Population in low-access area", "count", "usda_sram_2025"),
     ("low_income_low_access_share", "Low-income low-access share", "ratio", "usda_sram_2025"),
-    ("nri_risk_score", "FEMA NRI risk score", "score", "fema_nri_county"),
-    ("nri_social_vulnerability_score", "FEMA social vulnerability", "score", "fema_nri_county"),
-    ("nri_community_resilience_score", "FEMA community resilience", "score", "fema_nri_county"),
+    ("nri_risk_score", "FEMA NRI risk score", "score", "fema_nri_tracts"),
+    ("nri_social_vulnerability_score", "FEMA social vulnerability", "score", "fema_nri_tracts"),
+    ("nri_community_resilience_score", "FEMA community resilience", "score", "fema_nri_tracts"),
     ("median_income", "Median household income", "dollars", "census_acs_2023"),
     ("poverty_rate", "Poverty rate", "percent", "census_acs_2023"),
     ("no_vehicle_rate", "Households without vehicle", "percent", "census_acs_2023"),
@@ -202,7 +202,7 @@ def evidence_pack(row: dict[str, Any]) -> dict[str, Any]:
                 "normalized_value": norm if norm is not None else "N/A",
                 "source_id": source_id,
                 "confidence": "medium" if source_id == "cdc_places_2025" else "high",
-                "year": "2025" if source_id in {"cdc_places_2025", "usda_sram_2025"} else "2019-2023",
+                "year": "2024" if source_id == "fema_nri_tracts" else ("2025" if source_id in {"cdc_places_2025", "usda_sram_2025"} else "2019-2023"),
             }
         )
     caveats = [
@@ -320,60 +320,158 @@ def source_value(row: dict[str, Any], key: str) -> str:
 
 def render_plan(row: dict[str, Any], req: PlanRequest) -> str:
     names = {
-        "community_org": "community organization / food council",
-        "city_county": "city/county planner",
-        "resident": "resident / community member",
-        "state": "state / economic-development official",
+        "community_org": ("community organization / food council", "organización comunitaria / consejo alimentario"),
+        "city_county": ("city/county planner", "planificador municipal/condal"),
+        "resident": ("resident / community member", "residente / miembro de la comunidad"),
+        "state": ("state / economic-development official", "funcionario estatal / de desarrollo económico"),
     }
-    audience = names.get(req.stakeholder, req.stakeholder)
+    audience_en, audience_es = names.get(req.stakeholder, (req.stakeholder, req.stakeholder))
     es = req.language == "es"
+    audience = audience_es if es else audience_en
     title = "Plan de Desarrollo de Soberanía Alimentaria" if es else "Food Sovereignty Development Plan"
-    lines = [
-        f"# {title} — {row['name']}",
-        "",
-        f"*Audience: {audience} · Provider: template_fallback · Methodology: {METHODOLOGY_VERSION} · This is deterministic evidence-bound output, not Gemma output.*",
-        "",
-        "## Evidence snapshot",
-        f"- Population: {source_value(row, 'population')}",
-        f"- Diabetes prevalence: {source_value(row, 'diabetes_rate')}%",
-        f"- Obesity prevalence: {source_value(row, 'obesity_rate')}%",
-        f"- High blood pressure prevalence: {source_value(row, 'high_blood_pressure_rate')}%",
-        f"- Food Access Gap score: {source_value(row, 'score_food_access_gap_score')}/100",
-        f"- Nutrition-Health Burden score: {source_value(row, 'score_nutrition_health_burden_score')}/100",
-        f"- Food Sovereignty prototype score: {source_value(row, 'score_food_sovereignty_score')}/100",
-        f"- Data completeness: {source_value(row, 'data_completeness_score')}%",
-        "",
-        "## Priority interpretation",
-        "- Scores are percentiles within Miami-Dade tracts; they are comparative planning signals, not validated policy targets.",
-        "- Missing inputs are shown as N/A and are never treated as zero.",
-    ]
+
+    role_actions = {
+        "resident": {
+            "en": [
+                "Use the map and local food-council contacts to identify nearby SNAP-authorized retailers, food distributions and community growing spaces.",
+                "Join or organize a neighborhood walking audit to validate access barriers, transit needs, safety concerns and culturally appropriate food priorities.",
+                "Bring the evidence panel to a tenant association, neighborhood association or food council meeting and request one small pilot action.",
+            ],
+            "es": [
+                "Use el mapa y los contactos del consejo alimentario local para identificar minoristas SNAP autorizados, distribuciones de alimentos y espacios comunitarios de cultivo cercanos.",
+                "Participe u organice una auditoría comunitaria a pie para validar barreras de acceso, necesidades de transporte, seguridad y prioridades alimentarias culturalmente apropiadas.",
+                "Lleve el panel de evidencia a una asociación de vecinos o consejo alimentario y solicite una acción piloto pequeña.",
+            ],
+        },
+        "community_org": {
+            "en": [
+                "Convene residents, mutual-aid groups, health partners and food retailers to validate the tract evidence before selecting a pilot site.",
+                "Package the evidence panel into a grant narrative with baseline metrics, target population, missing-data caveats and community-validation notes.",
+                "Pilot one access intervention—mobile market, community fridge, garden network, buying club or retailer partnership—and publish monthly participation and affordability metrics.",
+            ],
+            "es": [
+                "Convoque a residentes, grupos de ayuda mutua, socios de salud y minoristas de alimentos para validar la evidencia del tracto antes de seleccionar un sitio piloto.",
+                "Convierta el panel de evidencia en una narrativa de subvención con métricas iniciales, población objetivo, advertencias de datos faltantes y notas de validación comunitaria.",
+                "Pilote una intervención de acceso —mercado móvil, nevera comunitaria, red de huertos, club de compra o alianza con minoristas— y publique métricas mensuales de participación y asequibilidad.",
+            ],
+        },
+        "city_county": {
+            "en": [
+                "Assign planning, public-health, transit and economic-development staff to verify land use, permitting, transportation and operational constraints.",
+                "Prioritize one implementation package with site options, owner, permit path, operating partner, budget range and quarterly performance indicators.",
+                "Use the evidence pack in commission briefing materials while labeling prototype scores and missing Census inputs transparently.",
+            ],
+            "es": [
+                "Asigne personal de planificación, salud pública, tránsito y desarrollo económico para verificar uso de suelo, permisos, transporte y restricciones operativas.",
+                "Priorice un paquete de implementación con opciones de sitio, responsable, ruta de permisos, socio operativo, rango de presupuesto e indicadores trimestrales.",
+                "Use el paquete de evidencia en materiales de presentación municipal, etiquetando transparentemente los puntajes prototipo y los datos Census faltantes.",
+            ],
+        },
+        "state": {
+            "en": [
+                "Compare this tract with county and state investment zones to determine whether the appropriate instrument is planning capacity, capital funding, technical assistance or infrastructure support.",
+                "Align potential funding with workforce, health-cost containment, resilience and local-food economic-development outcomes without treating associational health-cost figures as causal savings.",
+                "Require grantees to report baseline, participation, affordability, local procurement and resilience metrics so state investment can be evaluated comparatively.",
+            ],
+            "es": [
+                "Compare este tracto con zonas de inversión del condado y del estado para determinar si el instrumento apropiado es capacidad de planificación, capital, asistencia técnica o apoyo de infraestructura.",
+                "Alinee la financiación potencial con resultados de empleo, contención de costos de salud, resiliencia y desarrollo económico alimentario local sin tratar cifras asociativas de costos de salud como ahorros causales.",
+                "Exija que los beneficiarios reporten métricas iniciales, participación, asequibilidad, compras locales y resiliencia para evaluar comparativamente la inversión estatal.",
+            ],
+        },
+    }
+    actions = role_actions.get(req.stakeholder, role_actions["community_org"])["es" if es else "en"]
+
+    if es:
+        lines = [
+            f"# {title} — {row['name']}",
+            "",
+            f"*Audiencia: {audience} · Proveedor: template_fallback · Metodología: {METHODOLOGY_VERSION} · Salida determinística basada en evidencia; no es salida de Gemma.*",
+            "",
+            "## Resumen de evidencia",
+            f"- Población: {source_value(row, 'population')}",
+            f"- Prevalencia de diabetes: {source_value(row, 'diabetes_rate')}%",
+            f"- Prevalencia de obesidad: {source_value(row, 'obesity_rate')}%",
+            f"- Prevalencia de hipertensión: {source_value(row, 'high_blood_pressure_rate')}%",
+            f"- Puntaje de brecha de acceso alimentario: {source_value(row, 'score_food_access_gap_score')}/100",
+            f"- Puntaje de carga nutricional-sanitaria: {source_value(row, 'score_nutrition_health_burden_score')}/100",
+            f"- Puntaje prototipo de soberanía alimentaria: {source_value(row, 'score_food_sovereignty_score')}/100",
+            f"- Completitud de datos: {source_value(row, 'data_completeness_score')}%",
+            "",
+            "## Interpretación prioritaria",
+            "- Los puntajes son percentiles dentro de los tractos de Miami-Dade; son señales comparativas de planificación, no metas políticas validadas.",
+            "- Los datos faltantes se muestran como N/A y nunca se tratan como cero.",
+        ]
+    else:
+        lines = [
+            f"# {title} — {row['name']}",
+            "",
+            f"*Audience: {audience} · Provider: template_fallback · Methodology: {METHODOLOGY_VERSION} · Deterministic evidence-bound output, not Gemma output.*",
+            "",
+            "## Evidence snapshot",
+            f"- Population: {source_value(row, 'population')}",
+            f"- Diabetes prevalence: {source_value(row, 'diabetes_rate')}%",
+            f"- Obesity prevalence: {source_value(row, 'obesity_rate')}%",
+            f"- High blood pressure prevalence: {source_value(row, 'high_blood_pressure_rate')}%",
+            f"- Food Access Gap score: {source_value(row, 'score_food_access_gap_score')}/100",
+            f"- Nutrition-Health Burden score: {source_value(row, 'score_nutrition_health_burden_score')}/100",
+            f"- Food Sovereignty prototype score: {source_value(row, 'score_food_sovereignty_score')}/100",
+            f"- Data completeness: {source_value(row, 'data_completeness_score')}%",
+            "",
+            "## Priority interpretation",
+            "- Scores are percentiles within Miami-Dade tracts; they are comparative planning signals, not validated policy targets.",
+            "- Missing inputs are shown as N/A and are never treated as zero.",
+        ]
+
     burden = number(row.get("score_nutrition_health_burden_score"))
     access = number(row.get("score_food_access_gap_score"))
     production = number(row.get("score_production_opportunity_score"))
     if burden is not None and burden >= 60:
-        lines.append("- Elevated nutrition-health burden supports prioritizing healthy-food access and chronic-disease prevention partners.")
+        lines.append("- La carga nutricional-sanitaria elevada justifica priorizar acceso a alimentos saludables y socios de prevención de enfermedades crónicas." if es else "- Elevated nutrition-health burden supports prioritizing healthy-food access and chronic-disease prevention partners.")
     if access is not None and access >= 60:
-        lines.append("- Elevated access-gap score supports prioritizing retail access, mobile market, transit-aware distribution, or SNAP access interventions.")
+        lines.append("- La brecha de acceso elevada justifica priorizar acceso minorista, mercados móviles, distribución consciente del tránsito o intervenciones de acceso SNAP." if es else "- Elevated access-gap score supports prioritizing retail access, mobile markets, transit-aware distribution or SNAP-access interventions.")
     if production is not None and production >= 50:
-        lines.append("- Production opportunity is comparatively strong; evaluate community garden, greenhouse, hydroponic, or local aggregation pilots.")
-    lines += [
-        "",
-        "## Phased action plan",
-        "### Phase 1 — Validate and convene",
-        "- Confirm missing Census and food-access inputs with local partners before funding decisions.",
-        "- Convene residents, food councils, public health, transit, and economic-development stakeholders.",
-        "### Phase 2 — Pilot",
-        "- Select one intervention site using the evidence panel, community input, land feasibility, and operator capacity.",
-        "- Define baseline metrics: households reached, healthy-food outlets engaged, participation, affordability, and health-resource referrals.",
-        "### Phase 3 — Measure and scale",
-        "- Publish quarterly outcome and equity metrics.",
-        "- Scale only after validating demand, operations, and community benefit.",
-        "",
-        "## Data gaps to close",
-        "- Census income, poverty, vehicle, and internet inputs are missing in this demo extract.",
-        "- Production-opportunity scoring is currently a proxy and needs land-use, zoning, water, and site-suitability inputs.",
-        "- County-level resilience inputs must be replaced with tract-specific hazard exposure where available.",
-    ]
+        lines.append("- La oportunidad de producción es comparativamente fuerte; evalúe huertos comunitarios, invernaderos, hidroponía o pilotos de agregación local." if es else "- Production opportunity is comparatively strong; evaluate community garden, greenhouse, hydroponic or local aggregation pilots.")
+
+    lines += ["", "## Acciones específicas para la audiencia" if es else "## Audience-specific actions"]
+    lines += [f"- {item}" for item in actions]
+
+    if es:
+        lines += [
+            "",
+            "## Implementación por fases",
+            "### Fase 1 — Validar y convocar",
+            "- Confirme los datos Census y de acceso alimentario faltantes con socios locales antes de decisiones de financiación.",
+            "- Convoque a residentes, consejos alimentarios, salud pública, tránsito y partes interesadas de desarrollo económico.",
+            "### Fase 2 — Piloto",
+            "- Seleccione un sitio usando el panel de evidencia, participación comunitaria, factibilidad del terreno y capacidad operativa.",
+            "- Defina métricas iniciales: hogares alcanzados, puntos de venta participantes, participación, asequibilidad y referencias de salud.",
+            "### Fase 3 — Medir y escalar",
+            "- Publique métricas trimestrales de resultados y equidad.",
+            "- Escale solo después de validar demanda, operaciones y beneficio comunitario.",
+            "",
+            "## Brechas de datos por cerrar",
+            "- Faltan datos Census de ingresos, pobreza, vehículos e internet en este extracto de demostración.",
+            "- El puntaje de oportunidad de producción es un proxy y necesita datos de uso de suelo, zonificación, agua y idoneidad del sitio.",
+        ]
+    else:
+        lines += [
+            "",
+            "## Phased implementation",
+            "### Phase 1 — Validate and convene",
+            "- Confirm missing Census and food-access inputs with local partners before funding decisions.",
+            "- Convene residents, food councils, public health, transit and economic-development stakeholders.",
+            "### Phase 2 — Pilot",
+            "- Select one intervention site using the evidence panel, community input, land feasibility and operator capacity.",
+            "- Define baseline metrics: households reached, healthy-food outlets engaged, participation, affordability and health-resource referrals.",
+            "### Phase 3 — Measure and scale",
+            "- Publish quarterly outcome and equity metrics.",
+            "- Scale only after validating demand, operations and community benefit.",
+            "",
+            "## Data gaps to close",
+            "- Census income, poverty, vehicle and internet inputs are missing in this demo extract.",
+            "- Production-opportunity scoring is currently a proxy and needs land-use, zoning, water and site-suitability inputs.",
+        ]
     return "\n".join(lines)
 
 
@@ -397,7 +495,10 @@ if FRONTEND_DIST.exists():
 
     @app.get("/{path:path}")
     def frontend(path: str = "") -> FileResponse:
-        target = FRONTEND_DIST / path
+        root = FRONTEND_DIST.resolve()
+        target = (root / path).resolve()
+        if root not in (target, *target.parents):
+            raise HTTPException(status_code=404, detail="Not found")
         if path and target.exists() and target.is_file():
             return FileResponse(target)
-        return FileResponse(FRONTEND_DIST / "index.html")
+        return FileResponse(root / "index.html")
