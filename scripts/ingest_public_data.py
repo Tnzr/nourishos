@@ -217,12 +217,12 @@ def fetch_acs_tracts():
         for var, col in ACS_VARS.items():
             v = d[var]
             rec[col] = None if v in (-666666666, -666666668, "-666666666", "-666666668", "") else float(v)
-        if rec.get("poverty_universe"):
-            rec["poverty_rate"] = round(100.0 * (rec.get("poverty_count") or 0.0) / rec["poverty_universe"], 2)
-        if rec.get("households_total"):
-            rec["no_vehicle_rate"] = round(100.0 * (rec.get("households_no_vehicle") or 0.0) / rec["households_total"], 2)
-        if rec.get("internet_universe"):
-            rec["no_internet_rate"] = round(100.0 * (rec.get("internet_none") or 0.0) / rec["internet_universe"], 2)
+        if rec.get("poverty_universe") and rec.get("poverty_count") is not None:
+            rec["poverty_rate"] = round(100.0 * rec["poverty_count"] / rec["poverty_universe"], 2)
+        if rec.get("households_total") and rec.get("households_no_vehicle") is not None:
+            rec["no_vehicle_rate"] = round(100.0 * rec["households_no_vehicle"] / rec["households_total"], 2)
+        if rec.get("internet_universe") and rec.get("internet_none") is not None:
+            rec["no_internet_rate"] = round(100.0 * rec["internet_none"] / rec["internet_universe"], 2)
         rec["name"] = d["NAME"]
         out[geoid] = rec
     log(f"ACS: {len(out)} tracts")

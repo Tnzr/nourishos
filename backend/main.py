@@ -209,8 +209,10 @@ def evidence_pack(row: dict[str, Any]) -> dict[str, Any]:
         "Composite scores use prototype percentile methodology and are not validated for policy use.",
         "CDC PLACES measures are model-based small-area estimates, not census measurements.",
         "FEMA NRI values are tract-level inputs from the 2024 National Risk Index release.",
-        "Census economic/transport inputs are missing in this demo extract and remain N/A rather than zero.",
     ]
+    census_inputs = ["median_income", "poverty_rate", "no_vehicle_rate", "no_internet_rate"]
+    if any(row.get(key) is None for key in census_inputs):
+        caveats.append("Some Census economic/transport inputs are missing in this demo extract and remain N/A rather than zero.")
     return {
         "schema_version": "nourishos.evidence.v1",
         "geography": {
@@ -451,7 +453,6 @@ def render_plan(row: dict[str, Any], req: PlanRequest) -> str:
             "- Escale solo después de validar demanda, operaciones y beneficio comunitario.",
             "",
             "## Brechas de datos por cerrar",
-            "- Faltan datos Census de ingresos, pobreza, vehículos e internet en este extracto de demostración.",
             "- El puntaje de oportunidad de producción es un proxy y necesita datos de uso de suelo, zonificación, agua y idoneidad del sitio.",
         ]
     else:
@@ -469,9 +470,11 @@ def render_plan(row: dict[str, Any], req: PlanRequest) -> str:
             "- Scale only after validating demand, operations and community benefit.",
             "",
             "## Data gaps to close",
-            "- Census income, poverty, vehicle and internet inputs are missing in this demo extract.",
             "- Production-opportunity scoring is currently a proxy and needs land-use, zoning, water and site-suitability inputs.",
         ]
+    census_inputs = ["median_income", "poverty_rate", "no_vehicle_rate", "no_internet_rate"]
+    if any(row.get(key) is None for key in census_inputs):
+        lines.insert(-1, "- Faltan algunos datos Census de ingresos, pobreza, vehículos o internet en este extracto de demostración." if es else "- Some Census income, poverty, vehicle or internet inputs are missing in this demo extract.")
     return "\n".join(lines)
 
 
