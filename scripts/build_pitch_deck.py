@@ -58,7 +58,7 @@ def add_image(slide,path,x,y,w,h):
     return slide.shapes.add_picture(path,Inches(xx),Inches(yy),Inches(ww),Inches(hh))
 
 def parse():
-    text=MD.read_text()
+    text=MD.read_text(encoding='utf-8')
     chunks=re.split(r'^## Slide ',text,flags=re.M)[1:]
     slides=[]
     for ch in chunks:
@@ -97,7 +97,7 @@ for idx,sd in enumerate(slides_data,1):
         add_text(s,0.55,0.65,8.0,0.65,sd['title'],29,C['ink'],True)
         # content layout
         has_img=idx in image_map
-        bw=5.7 if has_img else 11.8
+        bw=5.7 if has_img else (7.6 if idx==2 else 11.8)
         add_bullets(s,0.72,1.55,bw,4.8,sd['bullets'],17 if has_img else 19)
         if has_img:
             panel=add_rect(s,6.55,1.48,6.25,5.15,C['white'],C['light'],True)
