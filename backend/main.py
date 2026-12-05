@@ -10,6 +10,7 @@ Mode labeling is contractual:
     Snowflake session.
   - Live Snowflake only when credentials exist in .env and DEMO_MODE=false.
 """
+import hashlib
 import json
 import os
 import sys
@@ -26,7 +27,7 @@ from fastapi.middleware.gzip import GZipMiddleware  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
-from app.services.ai_planner import get_planner  # noqa: E402
+from app.services.ai_planner import LANGS, STAKEHOLDERS, get_planner  # noqa: E402
 from app.services.data_provider import get_provider  # noqa: E402
 from app.services.evidence_pack import build_evidence_pack  # noqa: E402
 from app.services.outreach import build_outreach_packet, flyer_svg  # noqa: E402
@@ -197,30 +198,41 @@ class PlanRequest(BaseModel):
 # Cache repeat requests and apply a conservative process-local rate limit so the
 # unauthenticated hackathon demo cannot be used to drain operator quota.
 PLAN_CACHE = {}
-PLAN_REQUEST_TIMES = []
+PLAN_REQUEST_TIMES = {}
 PLAN_LOCK = Lock()
 PLAN_RATE_LIMIT = int(os.getenv("PLAN_RATE_LIMIT_PER_MINUTE", "12"))
 
 
-def _plan_rate_check():
+def _plan_rate_check(client_key):
     now = time.monotonic()
     with PLAN_LOCK:
-        while PLAN_REQUEST_TIMES and now - PLAN_REQUEST_TIMES[0] > 60:
-            PLAN_REQUEST_TIMES.pop(0)
-        if len(PLAN_REQUEST_TIMES) >= PLAN_RATE_LIMIT:
+        times = PLAN_REQUEST_TIMES.setdefault(client_key, [])
+        while times and now - times[0] > 60:
+            times.pop(0)
+        if len(times) >= PLAN_RATE_LIMIT:
             raise HTTPException(429, "Plan generation rate limit reached; retry in a minute")
-        PLAN_REQUEST_TIMES.append(now)
+        times.append(now)
+        if len(PLAN_REQUEST_TIMES) > 5000:
+            PLAN_REQUEST_TIMES.pop(next(iter(PLAN_REQUEST_TIMES)), None)
+
+
+def _evidence_fingerprint(row):
+    payload = json.dumps(row, sort_keys=True, default=str, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:24]
 
 
 @app.post("/api/plan")
-def plan(req: PlanRequest):
+def plan(req: PlanRequest, request: Request):
+    if req.audience not in STAKEHOLDERS or req.language not in LANGS:
+        raise HTTPException(422, "Unsupported audience or language")
     row = provider.get_geography(str(req.geography_id))
     if row is None:
         raise HTTPException(404, f"Unknown geography {req.geography_id}")
-    cache_key = (str(req.geography_id), req.audience, req.language)
+    cache_key = (str(req.geography_id), req.audience, req.language, _evidence_fingerprint(row))
     if cache_key in PLAN_CACHE:
         return PLAN_CACHE[cache_key]
-    _plan_rate_check()
+    client_host = request.client.host if request.client else "unknown"
+    _plan_rate_check(client_host)
     pack = build_evidence_pack(row)
     planner, provider_status = get_planner()
     text, meta = planner.generate(pack, req.audience, req.language)
