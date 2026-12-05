@@ -208,7 +208,7 @@ def evidence_pack(row: dict[str, Any]) -> dict[str, Any]:
     caveats = [
         "Composite scores use prototype percentile methodology and are not validated for policy use.",
         "CDC PLACES measures are model-based small-area estimates, not census measurements.",
-        "FEMA NRI values are county-context inputs, not tract-specific hazard measurements.",
+        "FEMA NRI values are tract-level inputs from the 2024 National Risk Index release.",
         "Census economic/transport inputs are missing in this demo extract and remain N/A rather than zero.",
     ]
     return {
@@ -333,12 +333,12 @@ def render_plan(row: dict[str, Any], req: PlanRequest) -> str:
     role_actions = {
         "resident": {
             "en": [
-                "Use the map and local food-council contacts to identify nearby SNAP-authorized retailers, food distributions and community growing spaces.",
+                "Use the evidence panel as a starting point, then use local food-council contacts and public 211/SNAP-retailer directories to identify nearby food resources.",
                 "Join or organize a neighborhood walking audit to validate access barriers, transit needs, safety concerns and culturally appropriate food priorities.",
                 "Bring the evidence panel to a tenant association, neighborhood association or food council meeting and request one small pilot action.",
             ],
             "es": [
-                "Use el mapa y los contactos del consejo alimentario local para identificar minoristas SNAP autorizados, distribuciones de alimentos y espacios comunitarios de cultivo cercanos.",
+                "Use el panel de evidencia como punto de partida y luego consulte contactos del consejo alimentario local y directorios públicos 211/minoristas SNAP para identificar recursos alimentarios cercanos.",
                 "Participe u organice una auditoría comunitaria a pie para validar barreras de acceso, necesidades de transporte, seguridad y prioridades alimentarias culturalmente apropiadas.",
                 "Lleve el panel de evidencia a una asociación de vecinos o consejo alimentario y solicite una acción piloto pequeña.",
             ],
