@@ -46,6 +46,15 @@ are `template_fallback` and labeled as such.
 
 ## 2026-12-05 — Map UX fixes (post-P0)
 
+- **Basemap provider switched to Esri (no key):** the initial fix kept Carto
+  (`dark_all/{z}/{x}/{y}@2x.png`), but the user still saw Carto's "API Key
+  required" placeholder (stale cached bundle in their tab, plus Carto's
+  tightening key policy). The app now uses Esri's key-free raster canvases:
+  `Canvas/World_Dark_Gray_Base` + `World_Dark_Gray_Reference` (place labels),
+  `{z}/{y}/{x}` order per ArcGIS REST convention. Tile endpoint verified HTTP
+  200 `image/jpeg` (z10 Miami tile). Carto is fully removed from the bundle.
+- **Gzip:** `GZipMiddleware` added to the backend; `/api/geojson` (1.6 MB
+  plain) now ships compressed, so first paint with tracts is much faster.
 - **Basemap watermark fixed:** the Carto tile URLs lacked `{z}/{x}/{y}` (every
   tile rendered Carto's "API Key required" image). Now
   `https://{a,b,c}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png` — key-free,
