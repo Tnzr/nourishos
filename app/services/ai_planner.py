@@ -46,8 +46,9 @@ class DeterministicPlanner:
 
         fss = ds["food_sovereignty_score"]["value"]
         lines = []
-        title = f"Plan de Desarrollo de Soberanía Alimentaria — {geo['name']}" if es else \
-            f"Food Sovereignty Development Plan — {geo['name']}"
+        geo_label = geo.get("name") or geo.get("id") or "unknown geography"
+        title = f"Plan de Desarrollo de Soberanía Alimentaria — {geo_label}" if es else \
+            f"Food Sovereignty Development Plan — {geo_label}"
         lines.append(f"# {title}")
         lines.append(f"*{aud} · {LANGS[language]} · generado del paquete de evidencia {pack['schema_version']} · metodología {pack['methodology']['version']}*" if es else
                      f"*Audience: {aud} · Language: {LANGS[language]} · Generated from evidence pack {pack['schema_version']} · methodology {pack['methodology']['version']} (prototype)*")

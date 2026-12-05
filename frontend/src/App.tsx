@@ -90,6 +90,7 @@ export default function App() {
           onActivate={setActiveLayer}
           summary={summary}
           geographies={geographies}
+          tracts={tracts}
           onJump={setSelectedId}
         />
         <MapView tracts={tracts} activeLayer={activeLayer} selectedId={selectedId} onSelect={setSelectedId} />

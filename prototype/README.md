@@ -41,6 +41,10 @@ Mode labeling is contractual: `DEMO_MODE=true` (default) serves the bundled
 extract and the UI labels it **"DEMO · bundled extract (not a live Snowflake
 session)"**. Live Snowflake requires credentials in `.env` and `DEMO_MODE=false`.
 
+**Single-process hosting:** after `npm run build`, FastAPI also serves the built
+UI from `frontend/dist` — open <http://127.0.0.1:8000/> and one process serves
+the app and the API on the same origin. This is the demo/deploy configuration.
+
 ## 3. Frontend (React + TypeScript, Vite)
 
 ```bat

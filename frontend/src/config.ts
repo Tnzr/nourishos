@@ -5,8 +5,16 @@ export interface LayerDef {
   short: string;
   /** true when a high value is the good direction (drives the color ramp) */
   goodHigh: boolean;
+  /** hierarchical grouping in the left panel */
+  group: "Need & access" | "Opportunity & risk" | "Composite scores";
   blurb: string;
 }
+
+export const LAYER_GROUP_ORDER: LayerDef["group"][] = [
+  "Need & access",
+  "Opportunity & risk",
+  "Composite scores",
+];
 
 export const LAYERS: LayerDef[] = [
   {
@@ -14,6 +22,7 @@ export const LAYERS: LayerDef[] = [
     label: "Food Access Gap",
     short: "Access Gap",
     goodHigh: false,
+    group: "Need & access",
     blurb: "Distance/vehicle burden to SNAP retailers + access flags (USDA SRAM). Higher = worse access.",
   },
   {
@@ -21,6 +30,7 @@ export const LAYERS: LayerDef[] = [
     label: "Affordability Need",
     short: "Affordability",
     goodHigh: false,
+    group: "Need & access",
     blurb: "Income, poverty and vehicle-access economic need. Higher = greater need.",
   },
   {
@@ -28,6 +38,7 @@ export const LAYERS: LayerDef[] = [
     label: "Nutrition-Health Burden",
     short: "Health Burden",
     goodHigh: false,
+    group: "Need & access",
     blurb: "CDC PLACES diet-related chronic-disease burden. Higher = greater burden. Associations, not proven causation.",
   },
   {
@@ -35,6 +46,7 @@ export const LAYERS: LayerDef[] = [
     label: "Production Opportunity",
     short: "Production",
     goodHigh: true,
+    group: "Opportunity & risk",
     blurb: "Land/urban-rural opportunity signals for local production. Higher = stronger opportunity.",
   },
   {
@@ -42,6 +54,7 @@ export const LAYERS: LayerDef[] = [
     label: "Resilience Risk",
     short: "Resilience Risk",
     goodHigh: false,
+    group: "Opportunity & risk",
     blurb: "FEMA NRI tract risk, social vulnerability and community resilience. Higher = greater risk.",
   },
   {
@@ -49,6 +62,7 @@ export const LAYERS: LayerDef[] = [
     label: "Food Sovereignty Score",
     short: "Sovereignty",
     goodHigh: true,
+    group: "Composite scores",
     blurb: "Transparent prototype composite (weights in config/indicator_weights.yaml, methodology prototype.v0.1). Higher = stronger capacity.",
   },
   {
@@ -56,6 +70,7 @@ export const LAYERS: LayerDef[] = [
     label: "Intervention Priority",
     short: "Priority",
     goodHigh: false,
+    group: "Composite scores",
     blurb: "Where needs converge across layers. Higher = higher prototype priority for intervention.",
   },
 ];

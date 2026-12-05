@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT))
 
 from fastapi import FastAPI, HTTPException  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
+from fastapi.staticfiles import StaticFiles  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
 from app.services.ai_planner import get_planner  # noqa: E402
@@ -128,3 +129,10 @@ def plan(req: PlanRequest):
     meta["provider_status"] = provider_status
     return {"plan_markdown": text, "meta": meta, "geography_id": str(req.geography_id),
             "audience": req.audience, "language": req.language}
+
+
+# Static hosting of the built frontend (npm run build) — one process serves the
+# UI and the API on the same origin. Mounted last so /api routes take priority.
+_DIST = ROOT / "frontend" / "dist"
+if _DIST.is_dir():
+    app.mount("/", StaticFiles(directory=str(_DIST), html=True), name="frontend")

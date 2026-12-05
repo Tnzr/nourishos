@@ -1,5 +1,6 @@
-import type { GeographyListItem, Summary } from "../api/types";
-import type { LayerDef } from "../config";
+import type { GeographyListItem, Summary, TractCollection } from "../api/types";
+import { LAYER_GROUP_ORDER, type LayerDef } from "../config";
+import PlaceSearch from "./PlaceSearch";
 
 interface Props {
   layers: LayerDef[];
@@ -7,30 +8,46 @@ interface Props {
   onActivate: (l: LayerDef) => void;
   summary: Summary | null;
   geographies: GeographyListItem[] | null;
+  tracts: TractCollection | null;
   onJump: (geoid: string) => void;
 }
 
-export default function LayerPanel({ layers, active, onActivate, summary, geographies, onJump }: Props) {
+export default function LayerPanel({ layers, active, onActivate, summary, geographies, tracts, onJump }: Props) {
   return (
     <aside className="panel panel-left">
       <section>
         <h2>Derived indicator layers</h2>
         <p className="hint">Tract-level percentiles (0–100) computed within Miami-Dade by scripts/score_indicators.py.</p>
-        <ul className="layer-list">
-          {layers.map((l) => (
-            <li key={l.column}>
-              <button
-                className={`layer-btn ${active.column === l.column ? "active" : ""}`}
-                onClick={() => onActivate(l)}
-                title={l.blurb}
-              >
-                <span className={`dot ${l.goodHigh ? "dot-good" : "dot-need"}`} />
-                <span className="layer-name">{l.label}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        {LAYER_GROUP_ORDER.map((group) => {
+          const groupLayers = layers.filter((l) => l.group === group);
+          if (groupLayers.length === 0) return null;
+          const hasActive = groupLayers.some((l) => l.column === active.column);
+          return (
+            <details key={group} className="layer-group" open={group === LAYER_GROUP_ORDER[0] || hasActive}>
+              <summary>{group}</summary>
+              <ul className="layer-list">
+                {groupLayers.map((l) => (
+                  <li key={l.column}>
+                    <button
+                      className={`layer-btn ${active.column === l.column ? "active" : ""}`}
+                      onClick={() => onActivate(l)}
+                      title={l.blurb}
+                    >
+                      <span className={`dot ${l.goodHigh ? "dot-good" : "dot-need"}`} />
+                      <span className="layer-name">{l.label}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          );
+        })}
         <p className="hint blurb">{active.blurb}</p>
+      </section>
+
+      <section>
+        <h2>Find a place</h2>
+        <PlaceSearch tracts={tracts} onPick={onJump} />
       </section>
 
       <section>

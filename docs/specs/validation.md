@@ -44,6 +44,34 @@ Hackathon validation evidence. Newest first. Every claim lists how it was checke
 a live Snowflake session is made anywhere. Gemma is not configured; all plans
 are `template_fallback` and labeled as such.
 
+## 2026-12-05 — Map UX fixes (post-P0)
+
+- **Basemap watermark fixed:** the Carto tile URLs lacked `{z}/{x}/{y}` (every
+  tile rendered Carto's "API Key required" image). Now
+  `https://{a,b,c}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png` — key-free,
+  attribution shown on-map. Verified: screenshot shows dark basemap + attribution,
+  no watermark.
+- **Natural-name place search added** (`frontend/src/components/PlaceSearch.tsx`):
+  type "Little Havana", get Nominatim (OSM, key-free) matches, resolve to the
+  containing tract by point-in-polygon, select it. Falls back to an explicit
+  "no matching tract" message. No API key required.
+- **Hierarchical layer grouping:** the 7 layers are grouped into collapsible
+  sections — "Need & access", "Opportunity & risk", "Composite scores"
+  (`frontend/src/config.ts` LAYER_GROUP_ORDER).
+- **Hosting updated:** FastAPI mounts `frontend/dist` as static files
+  (`html=True`) — one process at `127.0.0.1:8000` serves UI + API same-origin.
+  Verified over HTTP (200 HTML) and via in-browser synchronous-XHR probe
+  (health 408B / geojson 1.6MB / summary 3.7KB, all HTTP 200); probe files removed.
+- Planner title falls back to GEOID when the tract name is empty (previously
+  rendered "Plan — " with a dangling dash).
+- `npm run build` passes strict TS after these changes; `pytest tests -q` → 22 passed.
+
+**Note on verification tooling:** Mel's headless browser captures at t≈0, so its
+screenshots show the pre-data shell ("Loading tract geometry…"); the server
+access log plus the sync-XHR probe prove the same page load fetches all four
+API resources with HTTP 200. Screenshots in `assets/screenshots/` are therefore
+shell-only; a human capture in a real browser is the better demo artifact.
+
 ## 2026-11-16 — Documentation package audit
 
 See `TECHNICAL_AUDIT_REPORT.md` history: `next build` clean (6 routes), `tsc --noEmit` 0 errors,

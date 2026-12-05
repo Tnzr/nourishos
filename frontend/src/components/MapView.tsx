@@ -9,9 +9,9 @@ const STYLE: StyleSpecification = {
     basemap: {
       type: "raster",
       tiles: [
-        "https://a.basemaps.cartocdn.com/dark_all/0/0/0.png",
-        "https://b.basemaps.cartocdn.com/dark_all/0/0/0.png",
-        "https://c.basemaps.cartocdn.com/dark_all/0/0/0.png",
+        "https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
+        "https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
+        "https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
       ],
       tileSize: 256,
       attribution: "© OpenStreetMap contributors, © CARTO",
@@ -70,6 +70,10 @@ export default function MapView({ tracts, activeLayer, selectedId, onSelect }: P
       attributionControl: false,
     });
     map.current.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
+    map.current.addControl(
+      new maplibregl.AttributionControl({ compact: true }),
+      "bottom-left",
+    );
     map.current.on("load", () => {
       dataReady.current = true;
       tryAdd();
