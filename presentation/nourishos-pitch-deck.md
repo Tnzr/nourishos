@@ -115,8 +115,8 @@ flowchart LR
   E[SNAP Retailers] --> R
   R --> S[STAGED<br/>normalize GEOID + vintage]
   S --> F[FEATURES<br/>original + derived indicators]
-  F --> A[APP<br/>serving views + governance metadata]
-  A --> G[Streamlit in Snowflake<br/>map layers + detail panel]
+  F --> V[APP<br/>serving views + governance metadata]
+  V --> G[Streamlit in Snowflake<br/>map layers + detail panel]
   F --> H[Evidence Pack JSON<br/>values, ranks, sources, caveats]
   H --> I[Gemma 3 4B IT<br/>stakeholder narratives]
   F --> J[Cortex Search<br/>source retrieval]
