@@ -44,11 +44,11 @@ def save(fig, name):
 def flow(name,title,subtitle,steps,colors=None,cols=None):
     fig,ax=canvas(title,subtitle)
     n=len(steps); cols=cols or n; rows=math.ceil(n/cols)
-    w=13.9/cols; h=1.35 if rows==1 else 1.25
+    w=13.9/cols; h=1.9 if rows==1 else 1.35
     positions=[]
     for i,(t,b) in enumerate(steps):
         row=i//cols; col=i%cols
-        x=0.8+col*(w+0.35); y=5.75-row*2.35
+        x=0.8+col*(w+0.35); y=(4.55 if rows==1 else 5.85)-row*2.35
         c=(colors or ['light','light','light','light','light','light'])[i%len(colors or [])] if colors else 'light'
         positions.append(box(ax,x,y,w,h,t,b,fc=c))
     for i in range(n-1):

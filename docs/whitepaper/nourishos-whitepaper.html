@@ -1,0 +1,456 @@
+<!doctype html><html><head><meta charset="utf-8"><title>NourishOS White Paper</title><style>
+@page { size: Letter; margin: 0.68in 0.72in; }
+* { box-sizing: border-box; }
+body { font-family: Inter, DejaVu Sans, Arial, sans-serif; color:#18352c; line-height:1.48; font-size:10.4pt; margin:0; }
+main { max-width: 7.3in; margin: 0 auto; }
+h1 { color:#123c30; font-size:25pt; line-height:1.12; border-bottom:4px solid #a8c256; padding-bottom:0.18in; margin:0 0 0.28in; }
+h2 { color:#215f4a; font-size:16pt; margin:0.3in 0 0.1in; border-bottom:1px solid #d7e5d9; padding-bottom:3px; break-after:avoid; }
+h3 { color:#2e7d5b; font-size:12.5pt; margin:0.22in 0 0.06in; break-after:avoid; }
+p { margin: 0.08in 0 0.11in; }
+a { color:#2e6f8e; text-decoration:none; }
+ul,ol { margin-top:0.05in; }
+li { margin-bottom:0.035in; }
+table { width:100%; border-collapse:collapse; font-size:8.7pt; margin:0.13in 0 0.18in; break-inside:auto; }
+th { background:#e6f0e8; color:#17352b; font-weight:700; }
+th,td { border:1px solid #b7c8bc; padding:5px 6px; vertical-align:top; }
+tr { break-inside:avoid; }
+img { display:block; max-width:100%; max-height:5.7in; object-fit:contain; margin:0.14in auto 0.05in; break-inside:avoid; }
+em { color:#52665c; }
+blockquote { border-left:4px solid #a8c256; padding-left:0.15in; margin-left:0; color:#465c52; }
+code { font-family:DejaVu Sans Mono, monospace; font-size:8.5pt; background:#f1f3ed; padding:1px 3px; border-radius:3px; }
+pre { background:#102820; color:#f7f5ed; padding:0.12in; border-radius:6px; overflow-wrap:anywhere; white-space:pre-wrap; font-size:7.8pt; break-inside:avoid; }
+pre code { background:transparent; color:inherit; padding:0; }
+hr { border:0; border-top:1px solid #cbd8ce; margin:0.22in 0; }
+.cover { height:8.7in; display:flex; flex-direction:column; justify-content:center; page-break-after:always; }
+.cover .brand { color:#2e7d5b; font-size:13pt; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+.cover h1 { border:0; font-size:31pt; margin:0.3in 0 0.18in; max-width:6.5in; }
+.cover .subtitle { font-size:15pt; color:#52665c; max-width:6.1in; }
+.cover .meta { margin-top:1.1in; color:#52665c; font-size:10pt; }
+.cover .rule { height:5px; width:2.1in; background:#a8c256; margin-top:0.3in; }
+h1:first-child { break-before:auto; }
+h2,h3 { page-break-after:avoid; }
+img + em, img + p em { font-size:8.8pt; }
+</style></head><body>
+    <section class="cover"><div class="brand">NourishOS</div><h1>NourishOS White Paper</h1><div class="subtitle">Food Sovereignty Intelligence Platform</div><div class="rule"></div><div class="meta">Hackathon documentation edition · December 5, 2026<br>Prepared for community, government and economic-development stakeholders</div></section>
+    <main><h1 id="nourishos-a-food-sovereignty-intelligence-platform-for-community-resilience-and-economic-development">NourishOS: A Food Sovereignty Intelligence Platform for Community Resilience and Economic Development</h1>
+<p><strong>White Paper — Prototype Methodology, Architecture, and Validation Plan</strong></p>
+<p>Version 1.0 · Prepared for government officials, economic development leaders, food-system nonprofits, research collaborators, and hackathon evaluators</p>
+<hr />
+<h2 id="abstract">Abstract</h2>
+<p>American communities are not short of food-system data. They are short of ways to turn fragmented federal atlases, health surveillance estimates, retailer registries, and hazard models into decisions. NourishOS is a Food Sovereignty Intelligence Platform that consolidates public food-system data into a Snowflake-native geospatial model, derives transparent neighborhood- and county-level indicators, and generates evidence-bound development plans for residents, community organizations, and public officials. This paper describes the platform's conceptual definition of food sovereignty, its indicator and scoring methodology, its Snowflake-centered architecture, the constrained role of open Gemma models in narrative generation, and a validation plan. We argue that measurable food-sovereignty intelligence can support local economic activity, quality of life, health-cost containment, and disaster resilience — while insisting that these relationships are largely associational and that the composite index presented here is a <strong>prototype methodology requiring empirical validation</strong> before policy use.</p>
+<hr />
+<h2 id="executive-summary">Executive Summary</h2>
+<p><img alt="NourishOS system context" src="../../assets/diagrams/system-context.png" /></p>
+<p><em>Figure 1 — System context: public evidence enters NourishOS, derived intelligence is produced, and stakeholder-specific action outputs emerge.</em></p>
+<p>In 2024, 13.7 percent of U.S. households — 18.3 million — were food insecure at some time during the year, including 5.4 percent with very low food security [1][2]. The public response to this condition is planned largely from spreadsheets that do not interoperate: the USDA Food Access Research Atlas describes retail geography [3][4], the Food Environment Atlas carries more than 300 county-level variables [5], Feeding America models local food insecurity and meal costs [6][7][8], CDC PLACES estimates chronic disease burden [9][10], the SNAP Retailer Locator records store-level participation [11][12][13], the Census provides demographic and economic context [14][15], and FEMA quantifies hazard exposure [16]. Each source is authoritative. None of them produces a plan.</p>
+<p>NourishOS addresses that gap with four claims:</p>
+<ol>
+<li><strong>Derived indicators are the product, not the raw data.</strong> The platform computes eight signals — including a Food Access Gap Index, a Nutrition–Health Burden measure, a Production Opportunity Index, a Food System Resilience Index, and a composite Food Sovereignty Score — each published alongside the original inputs that produced it.</li>
+<li><strong>Mapping is the interface to planning, not a reporting artifact.</strong> Users toggle layers, compare geographies, test intervention scenarios, and export a phased development plan with locations, stakeholders, metrics, and sequencing.</li>
+<li><strong>Large language models belong downstream of the data model.</strong> Open Gemma 3 models receive a deterministic, structured evidence pack and generate audience-specific narrative — never numbers, never new facts [27][28][29].</li>
+<li><strong>Economic and fiscal framing must be honest.</strong> Food sovereignty plausibly supports local business formation, workforce stability, health-cost containment, and disaster continuity, but the evidence base is context-dependent and largely associational [17][19]. NourishOS presents return-on-investment as a labeled scenario, not a forecast.</li>
+</ol>
+<p>The hackathon prototype demonstrates the full path on Florida and Miami-Dade County data while preserving a national architecture. The composite index is explicitly a v1 prototype: weights are published, sensitivity analysis is required, and no score is displayed without its underlying evidence and a data-freshness flag.</p>
+<hr />
+<h2 id="1-problem-statement">1. Problem Statement</h2>
+<h3 id="11-the-measurement-gap">1.1 The measurement gap</h3>
+<p>Food insecurity in the United States is measured with reasonable rigor and reported at a national scale. The USDA Economic Research Service reports that 86.3 percent of households were food secure in 2024, while 13.7 percent were food insecure, 8.3 percent had low food security, and 5.4 percent had very low food security; among households with children, 9.1 percent experienced food insecurity affecting children or adults [1][2]. Food-insecure households are those uncertain of having, or unable to acquire, enough food because of insufficient money or other resources [1].</p>
+<p>Below the national scale, measurement becomes modeled, fragmented, and slow. The Food Access Research Atlas — now incorporating the SNAP-authorized Retailer Access Map and Large Retailer Access Map, distributed as machine-readable files and GIS services on 2020 census tract polygons — identifies neighborhoods where distance and transportation barriers may constrain retail access [3][4]. The Food Environment Atlas supplies over 300 state- and county-level variables keyed to FIPS and GEOID identifiers, spanning store access, assistance participation, prices, local food infrastructure, demographics, and health context [5]. Map the Meal Gap estimates food insecurity for overall populations, children, older adults, and selected racial and ethnic groups, along with federal program eligibility, weekly food budget shortfall, annualized shortfall, and average meal cost — using state-level coefficient estimation applied to counties and congressional districts, drawing on CPS-FSS, ACS, and BLS inputs [6][7][8].</p>
+<p>These are strong instruments. They are not a system. A county planner attempting to site a food hub must reconcile tract polygons, county-level health estimates, store-level authorization records, and hazard exposure — four different geographies, four different vintages, four different access methods.</p>
+<h3 id="12-the-planning-gap">1.2 The planning gap</h3>
+<p>The consequence is that planning capacity is unevenly distributed. Well-resourced jurisdictions hire consultants to assemble bespoke analyses. Under-resourced jurisdictions write grant applications from national statistics and anecdote. USDA's Agricultural Marketing Service notes that communities increasingly treat local food marketing expansion as an economic development strategy, but that many efforts lack rigorous assessment because local-food data are scarce [18]. That is a measurement failure with direct fiscal consequences: federal programs such as the Community Food Projects Competitive Grants Program (approximately $4.8 million in total program funding, awards from $25,000 to $400,000) and the Local Food Promotion Program (planning projects $25,000–$100,000; implementation projects $100,000–$500,000; turnkey projects $50,000–$100,000) require needs assessment, feasibility analysis, coordination design, and performance measurement from applicants [20][21]. The demand for evidence-backed plans is real and funded; the supply of tools that produce them is thin.</p>
+<h3 id="13-the-accountability-gap">1.3 The accountability gap</h3>
+<p>When a composite score is produced behind a proprietary model, communities cannot contest it, and officials cannot defend it. NourishOS is designed on the opposite principle: original data are displayed beside derived scores, weights are published, and every generated narrative carries field-level references back to the warehouse.</p>
+<hr />
+<h2 id="2-food-sovereignty-as-an-operational-construct">2. Food Sovereignty as an Operational Construct</h2>
+<p>Food security is a household condition: reliable access to enough food for an active, healthy life. Food sovereignty is broader and more structural — the practical capacity of a community to <strong>access, produce, distribute, and govern</strong> affordable, nutritious, culturally appropriate food in a resilient way.</p>
+<p>NourishOS operationalizes that definition into five measurable capacities:</p>
+<table>
+<thead>
+<tr>
+<th>Capacity</th>
+<th>Operational question</th>
+<th>Illustrative measurement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Access</td>
+<td>Can residents physically reach affordable, nutritious food?</td>
+<td>Store density, distance to nearest full-line retailer, vehicle access, SNAP retailer mix [3][11][14]</td>
+</tr>
+<tr>
+<td>Affordability</td>
+<td>Can residents afford it without destabilizing the household?</td>
+<td>Poverty and deep poverty rates, food budget shortfall, average meal cost, assistance eligibility [6][14]</td>
+</tr>
+<tr>
+<td>Production</td>
+<td>Can the community produce food locally?</td>
+<td>Farm count and acreage, agricultural sales, community gardens, urban farms, vacant and public land [5]</td>
+</tr>
+<tr>
+<td>Distribution</td>
+<td>Can local food move, aggregate, and be stored?</td>
+<td>Processing, aggregation, storage, and distribution infrastructure; food-hub presence; retail concentration [5]</td>
+</tr>
+<tr>
+<td>Governance &amp; resilience</td>
+<td>Can the community plan, coordinate, and continue operating under stress?</td>
+<td>Hazard exposure, social vulnerability, community resilience, institutional capacity [16]</td>
+</tr>
+</tbody>
+</table>
+<p>This framing carries a normative commitment. A community with high need is not a deficient community; it is a community facing structural barriers with existing assets. NourishOS therefore presents opportunity and capacity layers with equal prominence to need layers, and its language is reviewed for deficit framing.</p>
+<hr />
+<h2 id="3-evidence-base">3. Evidence Base</h2>
+<p><img alt="NourishOS data pipeline" src="../../assets/diagrams/data-pipeline.png" /></p>
+<p><em>Figure 2 — Data pipeline from public source acquisition through governed Snowflake feature serving.</em></p>
+<h3 id="31-distribution-of-need">3.1 Distribution of need</h3>
+<p>National food insecurity is not evenly distributed across geography, income, race, ethnicity, disability status, or household composition, and Map the Meal Gap's disaggregation by income band and racial or ethnic group makes that visible at county and congressional-district resolution [6][7][8]. Any planning tool must operate at the disaggregation level at which inequity actually appears — which in practice means census tract, not state.</p>
+<h3 id="32-health-burden-and-cost">3.2 Health burden and cost</h3>
+<p>CDC PLACES provides model-based estimates of chronic disease, health-risk behaviors, disability, health status, and health-related social needs at county, place, census tract, and ZCTA levels, explicitly to support targeted public-health intervention and resource allocation [9][10]. A 2019 study in <em>Preventing Chronic Disease</em> estimated that food-insecure adults incurred annual healthcare expenditures $1,834 higher than food-secure adults, with a median state-level annual healthcare cost associated with food insecurity of $687 million and a median county-level cost of $4.433 million [17].</p>
+<p>That figure is policy-relevant and frequently overused. It is an <strong>association</strong>, not a causal estimate of savings achievable through any specific intervention, and NourishOS does not claim that its recommendations generate that amount. The platform uses such estimates only as an upper-bound framing device inside labeled scenarios.</p>
+<h3 id="33-local-food-economies">3.3 Local food economies</h3>
+<p>USDA AMS explicitly links local food marketing expansion to economic development strategy while noting the assessment gap created by scarce local data [18]. A systematic review of food relocalization multipliers cautions that local-food economic claims are strongly context-dependent [19]. NourishOS therefore treats local capture and multiplier effects as scenario parameters the user can inspect and change, not as embedded assumptions.</p>
+<h3 id="34-why-existing-tools-are-insufficient">3.4 Why existing tools are insufficient</h3>
+<p>USDA atlases are authoritative but fragmented and largely descriptive. CDC PLACES is health-focused and not an intervention planning system. Map the Meal Gap explains food insecurity rather than designing responses to it. Commercial GIS and data platforms provide broad capability but require specialist expertise and do not emit food-sovereignty development plans out of the box; integrated academic mapping resources have demonstrated the value of the approach but are not durable public infrastructure. NourishOS's differentiation is specific: a Snowflake-native reproducible pipeline, transparently published original and derived indicators, geospatial decision support rather than static reporting, audience-specific plans generated under evidence constraints, intervention scenario comparison, and paired community-facing and government-facing outputs.</p>
+<hr />
+<h2 id="4-indicator-framework">4. Indicator Framework</h2>
+<p><img alt="Food sovereignty indicator framework" src="../../assets/diagrams/indicator-framework.png" /></p>
+<p><em>Figure 3 — Conceptual indicator framework linking original evidence domains to the composite Food Sovereignty Score.</em></p>
+<h3 id="41-input-layers">4.1 Input layers</h3>
+<p>Six domains are ingested at tract or county resolution depending on native availability:</p>
+<ul>
+<li><strong>Food access and retail:</strong> SNAP-authorized retailer locations and store types, large-retailer access measures, grocery and superstore density and distance, farmers markets, CSAs, and local food infrastructure where available [3][4][5][11][12][13].</li>
+<li><strong>Population and equity:</strong> population, income, poverty and deep poverty, race and ethnicity, language, age, disability, vehicle access, transit dependence, and internet access [14][15].</li>
+<li><strong>Food insecurity and cost:</strong> overall, child, and senior food insecurity estimates; food budget shortfall; average meal cost; SNAP, WIC, and school meal eligibility and participation proxies [6][7][8].</li>
+<li><strong>Health:</strong> diabetes, obesity, high blood pressure, poor physical health, disability, and health-related social needs [9][10].</li>
+<li><strong>Production and land:</strong> farm counts and acreage, agricultural sales, community gardens, urban farms, and local land data where available [5].</li>
+<li><strong>Resilience:</strong> hurricane, flood, heat, and other hazards; social vulnerability; community resilience; supply-chain critical infrastructure [16].</li>
+</ul>
+<h3 id="42-derived-signals">4.2 Derived signals</h3>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Question it answers</th>
+<th>Core inputs</th>
+<th>Primary users</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Food Access Gap Index</td>
+<td>Where do distance, income, and vehicle constraints combine to limit retail access?</td>
+<td>Retailer locations, tract geometry, vehicle access, income [3][11][14]</td>
+<td>Planners, transit, CBOs</td>
+</tr>
+<tr>
+<td>Food Sovereignty Score</td>
+<td>What is the community's composite capacity across access, affordability, health, production, distribution, and resilience?</td>
+<td>All six domains</td>
+<td>All</td>
+</tr>
+<tr>
+<td>Nutrition–Health Burden</td>
+<td>Where does poor food access co-locate with elevated chronic disease prevalence?</td>
+<td>Access gap, PLACES indicators [9][10]</td>
+<td>Public health, counties</td>
+</tr>
+<tr>
+<td>Economic Leakage / Local Capture Opportunity</td>
+<td>How much food spending might plausibly be retained through local production, processing, and purchasing?</td>
+<td>Retail sales proxies, production capacity, population, income [5]</td>
+<td>Economic development</td>
+</tr>
+<tr>
+<td>Production Opportunity Index</td>
+<td>Where are land, climate, workforce, infrastructure, and market conditions suitable for gardens, controlled-environment agriculture, or food enterprises?</td>
+<td>Land and farm data, workforce, infrastructure [5]</td>
+<td>Economic development, CBOs</td>
+</tr>
+<tr>
+<td>Food System Resilience Index</td>
+<td>How exposed is food access to hazard disruption, retail concentration, and low redundancy?</td>
+<td>Hazard exposure, store concentration, social vulnerability [16]</td>
+<td>Emergency management</td>
+</tr>
+<tr>
+<td>Intervention Priority Score</td>
+<td>Where should limited capital go first?</td>
+<td>Weighted composite of need, feasibility, impact, equity</td>
+<td>City, county, state</td>
+</tr>
+<tr>
+<td>Public ROI Signal</td>
+<td>What is the scenario range of benefit from improved access, cost avoidance, local activity, and reduced disruption?</td>
+<td>All of the above, plus user-adjustable assumptions</td>
+<td>State, economic development</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-scoring-methodology-prototype">5. Scoring Methodology (Prototype)</h2>
+<p><img alt="Derived signal scoring pipeline" src="../../assets/diagrams/scoring-pipeline.png" /></p>
+<p><em>Figure 4 — Deterministic scoring pipeline: validation, normalization, orientation, weighting and publication.</em></p>
+<p>The index is built to be inspectable rather than authoritative. Each input is converted to a 0–100 value by percentile ranking <strong>within the selected comparison geography</strong> (tracts within a county, counties within a state), then oriented so that higher consistently means either greater need or greater capacity depending on the subscore. Every displayed score is accompanied by the raw input values, the source and vintage, and a confidence flag.</p>
+<p><strong>Table 2. Food Sovereignty Score — prototype dimension weights</strong></p>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Weight</th>
+<th>Representative inputs</th>
+<th>Orientation</th>
+<th>Primary sources</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Access</td>
+<td>25%</td>
+<td>Distance to nearest full-line retailer; SNAP retailer density and mix; vehicle access; transit dependence</td>
+<td>Higher = greater access</td>
+<td>[3][4][11][14]</td>
+</tr>
+<tr>
+<td>Affordability and economic need</td>
+<td>20%</td>
+<td>Poverty and deep poverty; food budget shortfall; average meal cost; assistance eligibility</td>
+<td>Higher = greater need</td>
+<td>[6][8][14]</td>
+</tr>
+<tr>
+<td>Health burden</td>
+<td>20%</td>
+<td>Diabetes, obesity, hypertension, poor physical health prevalence</td>
+<td>Higher = greater burden</td>
+<td>[9][10]</td>
+</tr>
+<tr>
+<td>Production opportunity</td>
+<td>15%</td>
+<td>Farm acreage and sales; garden and urban-farm presence; land availability; market proximity</td>
+<td>Higher = greater capacity</td>
+<td>[5]</td>
+</tr>
+<tr>
+<td>Distribution and infrastructure</td>
+<td>10%</td>
+<td>Aggregation, processing, storage assets; retail concentration</td>
+<td>Higher = greater capacity</td>
+<td>[5]</td>
+</tr>
+<tr>
+<td>Resilience</td>
+<td>10%</td>
+<td>Hazard exposure; social vulnerability; community resilience; redundancy</td>
+<td>Higher = greater resilience</td>
+<td>[16]</td>
+</tr>
+</tbody>
+</table>
+<p>Three properties are non-negotiable in implementation. First, <strong>sensitivity analysis is published</strong>: weights are perturbed across a defined range and any geography whose rank shifts materially is flagged. Second, <strong>the Intervention Priority Score uses separately configured weights</strong> (illustrative defaults: need 40 percent, feasibility 25 percent, impact 20 percent, equity 15 percent) because prioritization is a different question from condition assessment. Third, <strong>the composite never travels alone</strong>: exports include the component subscores and the underlying indicator table.</p>
+<p>This is a hackathon starting point, not a validated policy index. The weights above reflect judgment about salience, not empirical calibration. Section 11 sets out the validation work required before the score is used in allocation decisions.</p>
+<hr />
+<h2 id="6-from-indicators-to-actionable-planning-signals">6. From Indicators to Actionable Planning Signals</h2>
+<p>The value of the framework lies in the transition from description to decision. The Food Access Gap Index identifies where access constraints concentrate and therefore where mobile markets, transit adjustments, or retailer incentive programs are worth testing. The Nutrition–Health Burden signal lets a county health department co-fund interventions that sit at the intersection of food access and chronic disease. The Production Opportunity Index converts land, workforce, and infrastructure data into candidate sites for community gardens, hydroponic or controlled-environment operations, or cooperatives. The Economic Leakage signal frames local capture as a share of existing food spending that might plausibly be redirected — an economic development hypothesis, not a promise [18][19]. The Resilience Index identifies tracts where a single store closure or a single flooded corridor would remove access entirely.</p>
+<p>The Public ROI Signal aggregates these into a scenario with explicit, editable assumptions and a visible range. It exists to support capital allocation discipline — better targeting of grants, incentives, and public land — not to assert that a given intervention will produce a given saving [17].</p>
+<hr />
+<h2 id="7-snowflake-centered-architecture">7. Snowflake-Centered Architecture</h2>
+<p><img alt="Snowflake medallion lineage" src="../../assets/diagrams/snowflake-lineage.png" /></p>
+<p><em>Figure 5 — Snowflake medallion lineage separating raw evidence, canonical observations, feature marts, application views and metadata.</em></p>
+<p><img alt="Hackathon deployment architecture" src="../../assets/diagrams/deployment-architecture.png" /></p>
+<p><em>Figure 6 — Cost-conscious deployment architecture with live Snowflake access and cached demo fallback.</em></p>
+<p>Snowflake serves as the authoritative system of record. Trial accounts provide free evaluation usage, and production cost is consumption-based across storage, compute, and data transfer — a structure compatible with a cost-conscious pilot in a single county or metropolitan area [22][23]. Snowflake's native geospatial functions, Snowpark dataframes, Marketplace data, and Streamlit in Snowflake allow the entire analytical and presentation layer to run where the data lives [24]. Cortex Search provides low-latency hybrid vector and keyword retrieval over Snowflake data for retrieval-augmented applications, and Cortex vector embedding functions support semantic indexing of plans, policy documents, and prior grant narratives [25][26]. Gemma inference may run outside Snowflake without compromising the architecture, because the model never holds authoritative state.</p>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph SRC[&quot;Public data sources&quot;]
+        A1[&quot;USDA ERS Food Access Research Atlas / SRAM&quot;]
+        A2[&quot;USDA Food Environment Atlas&quot;]
+        A3[&quot;Feeding America Map the Meal Gap&quot;]
+        A4[&quot;CDC PLACES&quot;]
+        A5[&quot;USDA SNAP Retailer Locator&quot;]
+        A6[&quot;Census ACS 5-year&quot;]
+        A7[&quot;FEMA National Risk Index&quot;]
+        A8[&quot;Local assets: gardens, markets, land&quot;]
+    end
+
+    subgraph SF[&quot;Snowflake account&quot;]
+        B1[&quot;RAW: immutable landing, source metadata&quot;]
+        B2[&quot;STAGED: typed, GEOID-keyed, vintage registry&quot;]
+        B3[&quot;FEATURES: normalized 0-100 indicators&quot;]
+        B4[&quot;MARTS: derived signals, composite index&quot;]
+        B5[&quot;SERVING: API views + Cortex Search index&quot;]
+        B6[&quot;Streamlit in Snowflake: map, layers, detail panels&quot;]
+    end
+
+    C1[&quot;Evidence Pack Builder: deterministic JSON&quot;]
+    C2[&quot;Gemma 3 instruction-tuned: 1B / 4B / 12B / 27B&quot;]
+    C3[&quot;Guardrail validator: numeric whitelist + citation check&quot;]
+    C4[&quot;Exports: development plan, policy brief, resident summary&quot;]
+
+    A1 --&gt; B1
+    A2 --&gt; B1
+    A3 --&gt; B1
+    A4 --&gt; B1
+    A5 --&gt; B1
+    A6 --&gt; B1
+    A7 --&gt; B1
+    A8 --&gt; B1
+    B1 --&gt; B2
+    B2 --&gt; B3
+    B3 --&gt; B4
+    B4 --&gt; B5
+    B5 --&gt; B6
+    B5 --&gt; C1
+    B4 --&gt; C1
+    B6 --&gt; C1
+    C1 --&gt; C2
+    C2 --&gt; C3
+    C3 --&gt;|passes| C4
+    C3 --&gt;|fails| C2
+    C4 --&gt; D1[&quot;Residents, CBOs, city and county staff, state agencies&quot;]
+</code></pre>
+<p>Two design decisions follow from this diagram. The <strong>RAW schema is immutable</strong>: every ingest writes a new partition with its source URL, retrieval timestamp, and license note, so any downstream score can be reconstructed. And <strong>the evidence pack is generated by deterministic code, not by a model</strong> — the LLM's input is a fixed JSON document produced by SQL, which makes validation tractable.</p>
+<hr />
+<h2 id="8-gemmas-role-and-guardrails">8. Gemma's Role and Guardrails</h2>
+<p><img alt="Evidence-bound Gemma planning loop" src="../../assets/diagrams/evidence-ai-loop.png" /></p>
+<p><em>Figure 7 — Evidence-bound AI loop: Gemma receives structured evidence, while validation and human review constrain output.</em></p>
+<p>Gemma 3 open-weight models are available in 1B, 4B, 12B, and 27B parameter sizes with instruction-tuned variants; the 4B, 12B, and 27B models accept text and image inputs, support a 128K context window, and cover more than 140 languages [27][28][29]. Those properties make a small instruction-tuned model practical for structured-output generation and multilingual communication on modest infrastructure. A hackathon implementation can run Gemma 3 4B IT locally or via a hosted endpoint [29].</p>
+<p><strong>What Gemma does.</strong> It converts a structured evidence pack into four narrative forms: a resident-facing practical action plan, a community-organization grant evidence summary, a city or county development plan, and a state-level economic and quality-of-life brief. It performs translation across the languages present in the selected geography, and it formats exported Markdown and PDF documents.</p>
+<p><strong>What Gemma does not do.</strong> It does not compute indicators, retrieve facts not present in the evidence pack, estimate costs, or assert causal relationships. Every number in a generated narrative must appear in the evidence pack.</p>
+<p><strong>Guardrails, in implementation order:</strong></p>
+<ol>
+<li><strong>Deterministic evidence pack.</strong> Structured JSON containing only fields retrieved from Snowflake, each tagged with source, vintage, and units.</li>
+<li><strong>Numeric whitelist validation.</strong> A post-generation parser extracts every numeric token from the output and rejects the response if any token is absent from the evidence pack.</li>
+<li><strong>Field-level citation requirement.</strong> The prompt requires inline field references; unresolvable references fail validation.</li>
+<li><strong>Language constraints.</strong> Prohibited constructions include causal claims linking interventions to health-cost savings, definitive ROI statements, and deficit framing of neighborhoods.</li>
+<li><strong>Uncertainty statements.</strong> Low-confidence or stale inputs must be described as such in the narrative.</li>
+<li><strong>Human review before public release.</strong> Generated plans are drafts; a responsible official or organization staff member reviews and signs off.</li>
+<li><strong>Audit logging.</strong> Prompts, evidence packs, model versions, outputs, and validation results are retained to support reproducibility and public-records requests.</li>
+<li><strong>Multilingual parity checks.</strong> Translated outputs are spot-checked against the source-language output by qualified reviewers rather than assumed equivalent.</li>
+</ol>
+<hr />
+<h2 id="9-user-workflows">9. User Workflows</h2>
+<p><img alt="Stakeholder user journey" src="../../assets/diagrams/user-journey.png" /></p>
+<p><em>Figure 8 — Shared evidence-to-action journey across residents, nonprofits, planners and state officials.</em></p>
+<p><strong>Residents and community members.</strong> A resident selects a neighborhood and sees food access conditions, cost estimates, existing resources, and resilience exposure, then receives a multilingual practical plan: where to access food, how to enroll in programs, which community assets exist, and how to organize a garden, market, or cooperative — with named contacts drawn from a maintained partner directory.</p>
+<p><strong>Community organizations.</strong> Staff select a service area, identify high-need and high-opportunity tracts, and generate an evidence pack structured to the requirements of common federal applications: need statement, target population, proposed intervention, siting rationale, metrics, and partners [20][21]. This directly addresses the assessment gap USDA AMS identifies [18].</p>
+<p><strong>City and county officials.</strong> Planners compare neighborhoods side by side, test intervention scenarios — mobile market, community garden, hydroponic greenhouse, SNAP incentive, food hub, transit improvement — and export a phased development plan with prioritized locations, stakeholder assignments, performance metrics, and implementation sequencing.</p>
+<p><strong>State and economic development agencies.</strong> Analysts compare counties to identify systemic gaps and investment zones, and connect food sovereignty to quality of life, workforce stability, GDP-supporting local business activity, health-cost containment, and disaster resilience — with scenario assumptions exposed.</p>
+<hr />
+<h2 id="10-implementation-roadmap">10. Implementation Roadmap</h2>
+<p><img alt="Implementation roadmap" src="../../assets/diagrams/implementation-roadmap.png" /></p>
+<p><em>Figure 9 — Implementation roadmap from hackathon vertical slice to validated policy-grade platform.</em></p>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Scope</th>
+<th>Key deliverables</th>
+<th>Exit criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 — Data foundation</td>
+<td>Florida subset ingest: ACS, FARA/SRAM, Food Environment Atlas, CDC PLACES, FEMA NRI, SNAP retailers [3][5][9][11][14][16]</td>
+<td>RAW/STAGED/FEATURES/MARTS schemas; vintage registry; lineage documentation</td>
+<td>Every table reproducible from a documented script</td>
+</tr>
+<tr>
+<td>1 — Map and detail</td>
+<td>Streamlit in Snowflake dashboard; geography selector; layer toggles; tract and county panels</td>
+<td>Live map; original-data table beside normalized scores; confidence flags</td>
+<td>A planner can answer "where is need highest?" unaided</td>
+</tr>
+<tr>
+<td>2 — Evidence and narrative</td>
+<td>Evidence pack builder; Gemma integration; guardrail validator</td>
+<td>Four audience narratives with field citations; validator test suite</td>
+<td>Numeric whitelist rejects 100% of injected unsupported figures</td>
+</tr>
+<tr>
+<td>3 — Planning outputs</td>
+<td>Scenario comparison; plan export; policy brief export</td>
+<td>Markdown/PDF development plan; one-page proposal</td>
+<td>Exported plan passes human review against a rubric</td>
+</tr>
+<tr>
+<td>4 — Pilot</td>
+<td>One county or metropolitan partnership; local asset data; partner directory</td>
+<td>Pilot data agreement; quarterly indicator refresh; usage metrics</td>
+<td>Documented decision uptake in at least one planning process</td>
+</tr>
+</tbody>
+</table>
+<p>The hackathon demonstration covers Phases 0 through 3 on Miami-Dade within the two-minute format: open the state map, toggle four layers, select a priority tract, display original indicators beside derived scores, generate the plan, show the city-official and Spanish-language resident outputs, and export a one-page proposal.</p>
+<hr />
+<h2 id="11-validation-and-evaluation-plan">11. Validation and Evaluation Plan</h2>
+<p><img alt="Validation and evaluation loop" src="../../assets/diagrams/validation-loop.png" /></p>
+<p><em>Figure 10 — Validation loop combining technical tests, expert review, community feedback and iterative learning.</em></p>
+<p><strong>Data validation.</strong> Automated reconciliation of ingested totals against published national and state benchmarks; schema and GEOID integrity tests; coverage audits that report the share of tracts with complete inputs for each indicator; and a mandatory vintage registry so no score is presented without its as-of date.</p>
+<p><strong>Index validation.</strong> Four components. <em>Face validity</em>: structured review sessions with planners, public health staff, and community organizations who assess whether high-scoring tracts match local knowledge. <em>Sensitivity analysis</em>: systematic weight perturbation with rank-stability reporting. <em>Convergent validity</em>: comparison of the Food Sovereignty Score against independent benchmarks — notably Map the Meal Gap county estimates and CDC PLACES health outcomes — with the explicit expectation of partial, not complete, correlation [7][9]. <em>Dimensionality testing</em>: principal component and factor analysis to test whether the six proposed dimensions are empirically separable or whether the weight structure should be revised.</p>
+<p><strong>AI evaluation.</strong> A held-out test set of geographies with known answers measures numeric fidelity, citation resolution rate, and prohibited-claim rate. Human raters score usefulness, clarity, tone, and absence of deficit framing on a defined rubric. Red-team prompts attempt to induce unsupported ROI claims, causal health assertions, and invented partner organizations. Multilingual outputs are reviewed by native speakers.</p>
+<p><strong>Outcome evaluation for pilots.</strong> Because causal attribution is the central risk, pilot evaluation is designed as a pre/post comparison with matched comparison geographies rather than a before-and-after claim. Primary process metrics include plan adoption, grant applications submitted and funded, interventions sited, and partner coordination frequency. Secondary indicators include change in retail access measures and program participation. Health and economic outcomes are treated as long-horizon and reported with explicit attribution caveats.</p>
+<hr />
+<h2 id="12-limitations">12. Limitations</h2>
+<p><em>Vintage heterogeneity.</em> Source data range from annual to multi-year to decennial. A tract's access measure may reflect 2025 retailer records while its demographic context reflects a 2019–2023 ACS five-year estimate [4][14].</p>
+<p><em>Modeled inputs.</em> Map the Meal Gap estimates are modeled from state-level relationships, not observed at the county or tract level, and carry estimation error that propagates into any composite [6].</p>
+<p><em>Modifiable areal unit problem.</em> Tract boundaries are administrative, not experiential. Aggregation can mask intra-tract variation, particularly in mixed-density neighborhoods.</p>
+<p><em>Composite index arbitrariness.</em> The v1 weights are judgment-based. Different defensible weights produce different rankings, which is why sensitivity analysis is mandatory and publishing the components is non-optional.</p>
+<p><em>Economic uncertainty.</em> Food relocalization multipliers are context-dependent [19]; leakage and local-capture estimates are indicative, not measured.</p>
+<p><em>Health attribution.</em> The expenditure differential associated with food insecurity [17] is associational and does not establish savings from any specific intervention.</p>
+<p><em>Model risk.</em> Gemma outputs can be fluent and wrong; guardrails reduce but do not eliminate this. Human review is a control, not a formality [27][28].</p>
+<p><em>Privacy.</em> The hackathon uses public aggregate data only. Any future integration of household-level administrative data would require governance not described here.</p>
+<hr />
+<h2 id="13-governance-and-ethics">13. Governance and Ethics</h2>
+<p><img alt="Governance and ethics flow" src="../../assets/diagrams/governance-flow.png" /></p>
+<p><em>Figure 11 — Governance flow from data intake through methodology publication, human review, release and monitoring.</em></p>
+<p><strong>Equity framing.</strong> Neighborhoods are described in terms of structural barriers and investable assets, not deficiency. Language is reviewed against a style guide, and community organizations participate in review before public release.</p>
+<p><strong>Transparency.</strong> Weights, formulas, source vintages, and validation results are published. Any user can reconstruct a score from the underlying indicators.</p>
+<p><strong>Accountability.</strong> Generated plans are drafts until a named human approver signs off. Audit logs preserve the full chain from raw data to published narrative for public-records and research purposes.</p>
+<p><strong>Language access.</strong> Multilingual generation is treated as a functional requirement, not a feature, because limited-English-proficiency households are disproportionately affected by access barriers — and translations are verified rather than assumed [14][27].</p>
+<p><strong>Data ethics and licensing.</strong> Only public aggregate sources are used in the prototype; source attribution and license terms are carried in the RAW schema and surfaced in exports. No individual-level or identifiable data is ingested.</p>
+<p><strong>Procurement and durability.</strong> A platform intended for public planning should not create new vendor lock-in. The architecture relies on open-weight models, documented schemas, and exportable data so that a jurisdiction can leave with its analytical assets intact.</p>
+<p><strong>Dual-use caution.</strong> Scores that rank neighborhoods can stigmatize them or be misused in lending, insurance, or policing contexts. NourishOS publishes a use-policy statement prohibiting such application and requires that any downstream redistribution of scores include the component indicators and uncertainty flags.</p>
+<hr />
+<h2 id="14-conclusion">14. Conclusion</h2>
+<p>The United States produces an extraordinary volume of public food-system data and comparatively little public food-system decision support. The result is that the communities with the greatest need are often the least equipped to assemble the evidence required to compete for the capital that could address it.</p>
+<p>NourishOS is a deliberate attempt to close that asymmetry. Its contribution is not a new dataset but a reproducible pipeline that turns authoritative sources into transparent derived indicators, a map that functions as an interface to planning, an intervention framework that connects need to feasibility and equity, and an evidence-constrained narrative layer that produces plans a city official can defend and a resident can use.</p>
+<p>The economic argument is stated carefully and should remain so. Food sovereignty plausibly supports local business activity, workforce stability, health-cost containment, and disaster continuity; the evidence for these links is real but conditional [17][18][19]. NourishOS therefore publishes scenarios with visible assumptions rather than promised returns.</p>
+<p>Most importantly, the composite index presented here is a <strong>prototype</strong>. It is offered with its weights exposed, its uncertainty labeled, and a validation agenda attached, on the premise that a transparent draft is more useful to a community than an opaque product — and that a tool built to support public decisions should be judged by whether the public can interrogate it.</p>
+<hr />
+<h2 id="references">References</h2>
+<ol>
+<li>USDA Economic Research Service. <em>Food Security in the U.S.: Key Statistics &amp; Graphics.</em> https://www.ers.usda.gov/topics/food-nutrition-assistance/food-security-in-the-us/key-statistics-graphics</li>
+<li>USDA Economic Research Service. <em>Household Food Security in the United States</em> (report 113622). https://www.ers.usda.gov/publications/113622</li>
+<li>USDA Economic Research Service. <em>Food Access Research Atlas — Overview.</em> https://ers.usda.gov/data-products/food-access-research-atlas</li>
+<li>USDA Economic Research Service. <em>Food Access Research Atlas — Download the Data.</em> https://ers.usda.gov/data-products/food-access-research-atlas/download-the-data</li>
+<li>USDA Economic Research Service. <em>Food Environment Atlas — Data Access and Documentation Downloads.</em> https://ers.usda.gov/data-products/food-environment-atlas/data-access-and-documentation-downloads</li>
+<li>Feeding America. <em>Map the Meal Gap — How We Got the Map Data.</em> https://www.feedingamerica.org/research/map-the-meal-gap/how-we-got-the-map-data</li>
+<li>Feeding America. <em>Map the Meal Gap — By County.</em> https://www.feedingamerica.org/research/map-the-meal-gap/by-county</li>
+<li>Feeding America. <em>Map the Meal Gap 2025 Report.</em> https://feedingamerica.org/sites/default/files/2025-05/Map%20the%20Meal%20Gap%202025%20Report.pdf</li>
+<li>Centers for Disease Control and Prevention. <em>PLACES: Data Portal.</em> https://www.cdc.gov/places/tools/data-portal.html</li>
+<li>Centers for Disease Control and Prevention. <em>PLACES Census Tract Data, GIS-Friendly Format (2025).</em> https://data.cdc.gov/500-Cities-Places/PLACES-Census-Tract-Data-GIS-Friendly-Format-2025-/yjkw-uj5s</li>
+<li>USDA Food and Nutrition Service. <em>SNAP Retailer Locator.</em> https://www.fna.usda.gov/snap/retailer-locator</li>
+<li>USDA Food and Nutrition Service. <em>SNAP Retailer Locator — Data.</em> https://www.fna.usda.gov/snap/retailer-locator/data</li>
+<li>USDA Food and Nutrition Service. <em>SNAP Retailer Location Data Feature Service.</em> https://services.arcgis.com/njFNhDsUCentVYJW/arcgis/rest/services/snap_retailer_location_data/FeatureServer/47</li>
+<li>U.S. Census Bureau. <em>American Community Survey — Data via API.</em> https://www.census.gov/programs-surveys/acs/data/data-via-api.html</li>
+<li>U.S. Census Bureau. <em>American Community Survey 5-Year Data.</em> https://www.census.gov/data/developers/data%2Dsets/acs%2D5year.html</li>
+<li>FEMA. <em>National Risk Index Data.</em> https://www.fema.gov/about/openfema/data-sets/national-risk-index-data</li>
+<li>Berkowitz SA, Basu S, Meigs JB, Seligman HK. State-Level and County-Level Estimates of Health Care Costs Associated with Food Insecurity. <em>Preventing Chronic Disease</em> (2019). https://pmc.ncbi.nlm.nih.gov/articles/PMC6741857/</li>
+<li>USDA Agricultural Marketing Service. <em>The Economics of Local Food Systems: A Toolkit to Guide Community Discussions, Assessments, and Choices.</em> https://www.ams.usda.gov/publications/content/economics-local-food-systems-toolkit-guide-community-discussions-assessments</li>
+<li><em>Sustainability</em> 12(9):3524 — systematic review of food relocalization multipliers. https://www.mdpi.com/2071-1050/12/9/3524</li>
+<li>USDA National Institute of Food and Agriculture. <em>Community Food Projects Competitive Grants Program.</em> https://www.nifa.usda.gov/grants/funding-opportunities/community-food-projects-competitive-grants-program</li>
+<li>USDA Agricultural Marketing Service. <em>Local Food Promotion Program.</em> https://www.ams.usda.gov/services/grants/lfpp</li>
+<li>Snowflake. <em>Trial Account Documentation.</em> https://docs.snowflake.com/en/user-guide/admin-trial-account</li>
+<li>Snowflake. <em>Pricing Options — Calculator FAQs.</em> https://www.snowflake.com/en/pricing-options/calculator/feedback-faqs/</li>
+<li>Snowflake. <em>Using Snowflake Cortex and Streamlit with Geospatial Data.</em> https://www.snowflake.com/en/developers/guides/using-snowflake-cortex-and-streamlit-with-geospatial-data/</li>
+<li>Snowflake. <em>Cortex Search — Overview.</em> https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview</li>
+<li>Snowflake. <em>Cortex Vector Embeddings.</em> https://docs.snowflake.com/en/user-guide/snowflake-cortex/vector-embeddings</li>
+<li>Hugging Face. <em>Welcome Gemma 3: Multimodal, Multilingual, and Long Context.</em> https://huggingface.co/blog/gemma3</li>
+<li>Google Developers Blog. <em>Introducing Gemma 3.</em> https://developers.googleblog.com/introducing-gemma3/</li>
+<li>Hugging Face. <em>Gemma 3 Release Collection.</em> https://huggingface.co/collections/google/gemma-3-release</li>
+</ol></main></body></html>

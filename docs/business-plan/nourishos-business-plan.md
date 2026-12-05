@@ -2,6 +2,10 @@
 
 ## Executive Summary
 
+![NourishOS system context](../../assets/diagrams/system-context.png)
+
+*Figure 1 — NourishOS converts public evidence into coordinated community and economic-development action.*
+
 NourishOS is a Food Sovereignty Intelligence Platform that turns fragmented public food-system data into a living geospatial map and evidence-bound development plans. It is built for the practical work of governments, community organizations and funders: deciding where food access is failing, what intervention makes sense, who must be coordinated, and how impact will be measured.
 
 The problem is not a lack of data. USDA publishes food-access atlases, SNAP retailer data, Food Environment Atlas variables and household food-security statistics [1][3][5][11]. Feeding America estimates local food insecurity and meal costs [6][7][8]. CDC PLACES provides local health-burden estimates [9][10]. FEMA provides hazard and resilience data [16]. The problem is that these datasets are fragmented, differently geocoded, differently dated and rarely translated into a costed, stakeholder-specific plan. Officials are asked to write multimillion-dollar food, health, resilience and economic-development proposals from spreadsheets that do not talk to each other.
@@ -235,6 +239,10 @@ Funding applications should emphasize public ROI, quality-of-life and economic-d
 | Cloud and AI cost creep | Auto-suspend, caching, batch inference, open models and usage caps |
 
 ## 18-Month Roadmap
+
+![NourishOS implementation roadmap](../../assets/diagrams/implementation-roadmap.png)
+
+*Figure 2 — Phased path from hackathon MVP to validated policy-grade platform.*
 
 | Period | Priorities | Milestones |
 |---|---|---|
