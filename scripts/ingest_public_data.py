@@ -141,8 +141,11 @@ def download_tiger_geoms(state_fips):
             ring = [[round(x, 6), round(y, 6)] for x, y in pts[start:end]]
             if len(ring) >= 4:
                 parts.append(ring)
+        # GeoJSON: Polygon coordinates = [ring]; MultiPolygon = [polygon, ...]
+        # where each polygon is [ring, ...]. Rings each stand as their own
+        # polygon part (TIGER shape.parts mixes outers and holes flat).
         geoms[geoid] = {"type": "Polygon" if len(parts) == 1 else "MultiPolygon",
-                        "coordinates": parts[0] if len(parts) == 1 else [parts]}
+                        "coordinates": parts if len(parts) == 1 else [[p] for p in parts]}
     log(f"TIGER: {len(geoms)} tracts in county {COUNTY_FIPS}")
     return geoms
 

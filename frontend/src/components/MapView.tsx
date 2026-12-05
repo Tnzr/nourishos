@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import maplibregl, { type Map as MLMap, type StyleSpecification, type ExpressionSpecification } from "maplibre-gl";
+import workerUrl from "maplibre-gl/dist/maplibre-gl-csp-worker.js?url";
 import type { TractCollection } from "../api/types";
 import type { LayerDef } from "../config";
 
@@ -65,6 +66,8 @@ interface Props {
   onSelect: (geoid: string) => void;
 }
 
+maplibregl.setWorkerUrl(workerUrl);
+
 export default function MapView({ tracts, activeLayer, selectedId, onSelect }: Props) {
   const mapRef = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
@@ -79,6 +82,7 @@ export default function MapView({ tracts, activeLayer, selectedId, onSelect }: P
       zoom: 9.6,
       attributionControl: false,
     });
+    (window as unknown as { __nourishosMap?: MLMap }).__nourishosMap = map.current;
     map.current.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
     map.current.addControl(
       new maplibregl.AttributionControl({ compact: true }),
@@ -99,22 +103,27 @@ export default function MapView({ tracts, activeLayer, selectedId, onSelect }: P
   useEffect(() => {
     const m = map.current;
     if (!m || !tracts) return;
-    const source = m.getSource("tracts") as maplibregl.GeoJSONSource | undefined;
-    if (source) {
-      source.setData(tracts as unknown as GeoJSON.FeatureCollection);
-    } else if (m.isStyleLoaded()) {
+
+    const addOrUpdateData = () => {
+      const source = m.getSource("tracts") as maplibregl.GeoJSONSource | undefined;
+      if (source) {
+        source.setData(tracts as unknown as GeoJSON.FeatureCollection);
+        return;
+      }
       m.addSource("tracts", {
         type: "geojson",
         data: tracts as unknown as GeoJSON.FeatureCollection,
         generateId: true,
       });
+      // Append after the raster reference tiles so the indicator visualization
+      // is visibly on top; partial opacity still reveals place labels beneath.
       m.addLayer({
         id: "tract-fill",
         type: "fill",
         source: "tracts",
         paint: {
           "fill-color": fillExpr(activeLayer),
-          "fill-opacity": 0.82,
+          "fill-opacity": 0.72,
         },
       });
       m.addLayer({
@@ -134,7 +143,10 @@ export default function MapView({ tracts, activeLayer, selectedId, onSelect }: P
       m.on("mouseleave", "tract-fill", () => {
         m.getCanvas().style.cursor = "";
       });
-    }
+    };
+
+    if (dataReady.current || m.isStyleLoaded()) addOrUpdateData();
+    else m.once("load", addOrUpdateData);
   }, [tracts, activeLayer, onSelect]);
 
   useEffect(() => {
