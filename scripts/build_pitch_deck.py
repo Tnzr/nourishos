@@ -74,8 +74,8 @@ slides_data=parse()
 prs=Presentation(); prs.slide_width=Inches(13.333); prs.slide_height=Inches(7.5)
 blank=prs.slide_layouts[6]
 image_map={
-1:'system-context.png',3:'data-pipeline.png',4:'system-context.png',5:'user-journey.png',
-6:'indicator-framework.png',7:'evidence-ai-loop.png',8:'snowflake-lineage.png',9:'scoring-pipeline.png',
+1:'system-context.png',3:'data-pipeline.png',4:'system-context.png',5:'map_default_cdp.png',
+6:'indicator-framework.png',7:'outreach_flyer_slide.png',8:'snowflake-lineage.png',9:'scoring-pipeline.png',
 10:'implementation-roadmap.png',11:'implementation-roadmap.png',12:'system-context.png'
 }
 
@@ -90,7 +90,7 @@ for idx,sd in enumerate(slides_data,1):
         add_text(s,0.68,1.95,7.0,0.75,'Food Sovereignty Intelligence Platform',26,C['ink'],True)
         add_text(s,0.7,2.72,6.8,0.6,'From fragmented food data to investable community plans.',19,C['muted'])
         add_rect(s,0.68,3.52,2.55,0.55,C['green'],radius=True)
-        add_text(s,0.88,3.66,2.15,0.25,'Snowflake + Gemma',14,C['white'],True)
+        add_text(s,0.82,3.66,2.28,0.25,'Snowflake-ready AI',13,C['white'],True)
         add_image(s,ROOT/'assets/diagrams/system-context.png',6.65,1.0,6.1,5.4)
         add_text(s,0.7,6.82,7.5,0.25,'Hackathon prototype · Social Innovation / Impact · December 2026',11,C['muted'])
     else:
@@ -101,7 +101,10 @@ for idx,sd in enumerate(slides_data,1):
         add_bullets(s,0.72,1.55,bw,4.8,sd['bullets'],17 if has_img else 19)
         if has_img:
             panel=add_rect(s,6.55,1.48,6.25,5.15,C['white'],C['light'],True)
-            add_image(s,ROOT/'assets/diagrams'/image_map[idx],6.75,1.68,5.85,4.65)
+            img=ROOT/'assets/diagrams'/image_map[idx]
+            if not img.exists():
+                img=ROOT/'assets/screenshots'/image_map[idx]
+            add_image(s,img,6.75,1.68,5.85,4.65)
         elif idx==2:
             add_rect(s,8.7,1.7,3.7,3.7,C['green'],radius=True)
             add_text(s,9.0,2.05,3.1,0.7,'13.7%',44,C['white'],True,PP_ALIGN.CENTER)

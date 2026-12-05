@@ -118,6 +118,7 @@ nourishos/
 - [Pitch deck PowerPoint](presentation/NourishOS-Pitch-Deck.pptx)
 - [Demo video script](demo-video/script.md)
 - [Devpost copy](devpost/nourishos-devpost.md)
+- [Judge links index](devpost/judge-links.md)
 - [Prototype setup](prototype/README.md)
 
 ## Principles
