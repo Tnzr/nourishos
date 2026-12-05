@@ -77,7 +77,7 @@ def main():
 
     for f in geojson.get("features", []):
         sc = f["properties"].get("scores", {})
-        v = sc.get(base_col)
+        v = sc.get(base_col) if sc.get(base_col) is not None else sc.get(f"score_{base_col}")
         f["properties"]["color"] = score_color(v, direction)
         f["properties"]["value"] = v
         f["properties"]["label"] = f"{base_layer[1]}: {v if v is not None else 'N/A'}"
