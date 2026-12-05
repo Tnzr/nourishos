@@ -23,6 +23,7 @@ LABELS = {
     "disability_rate": ("Disability prevalence", "percent"),
     "low_income_low_access_flag": ("Low-income/low-access tract (USDA SRAM)", "flag 0/1"),
     "low_access_population": ("Population in low-access area", "count"),
+    "low_income_low_access_share": ("Low-income low-access population share", "percent"),
     "nri_risk_score": ("FEMA NRI tract risk score", "index"),
     "nri_social_vulnerability_score": ("FEMA NRI social vulnerability", "index"),
     "nri_community_resilience_score": ("FEMA NRI community resilience", "index"),
