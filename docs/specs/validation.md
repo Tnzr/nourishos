@@ -16,6 +16,7 @@ Hackathon validation evidence. Newest first. Every claim lists how it was checke
   - `/api/outreach/12086011408` → HTTP 200, `Miami-Dade Census Tract 0114.08`, recommended `Greenhouse/hydroponic workforce pilot`, 6 seeded targets, petition goal 209.
   - `/api/outreach/12086011408/flyer.svg` → HTTP 200 `image/svg+xml`, approximately 33 kB personalized flyer with QR matrix.
 - Frontend leads UI now exposes an **Outreach packet** expansion per ranked lead with thesis metrics, scenario comparison, target qualification, copy/download actions and flyer preview.
+- Durable generated artifact captured at `assets/screenshots/outreach_flyer_example.svg`.
 
 ## 2026-12-05 — React/FastAPI vertical slice (feat/p0-mvp)
 
