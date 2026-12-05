@@ -17,9 +17,9 @@
 | README updated | Pass | `README.md` | Hackathon status section must be updated after implementation |
 | Diagram generation reproducible | Pass | `scripts/generate_diagrams.py` | 11 PNG diagrams regenerated successfully |
 | PDF rendering reproducible | Pass | `scripts/render_docs.py` | Browser headers/footers suppressed in final export |
-| App runs in demo mode | Not started | — | Implementation pending |
-| Map renders real geographies | Not started | — | Implementation pending |
-| Gemma integration tested | Not started | — | Credentials/provider not yet configured |
-| Deterministic fallback tested | Not started | — | Implementation pending |
-| Prototype setup verified | Not started | — | Implementation pending |
-| Demo screenshots/video | Not started | — | Implementation pending |
+| React/FastAPI app runs in demo mode | Pass | `backend/main.py`, `frontend/`, `prototype/README.md` | 706 Miami-Dade tracts served on port 8000; truthful demo-mode label |
+| Map renders real geographies | Pass | `assets/screenshots/react-map-clean.png` | 706 tract GeoJSON; permanent MapLibre worker and ring-nesting fixes verified |
+| Gemma integration tested | Blocked | — | Credentials/provider not configured; fallback is explicit |
+| Deterministic fallback tested | Pass | `tests/test_evidence_bound_output.py`, `assets/screenshots/react-plan-clean.png` | Labeled `template_fallback`, not Gemma |
+| Prototype setup verified | Pass | `python3 -m pytest tests -q`: 15 passed; `npm run build`: pass | FastAPI import check passes |
+| Demo screenshots/video | Pass | `assets/screenshots/`; `demo-video/NourishOS-UX-Walkthrough.mp4` | 2:18 narrated UX walkthrough, 1080p MP4, Edge neural-voice fallback |

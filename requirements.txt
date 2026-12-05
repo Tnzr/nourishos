@@ -1,0 +1,16 @@
+# Core prototype dependencies (demo mode requires only these)
+streamlit
+pandas
+pydeck
+pyyaml
+python-dotenv
+requests
+pyshp
+openpyxl
+pytest
+fastapi
+uvicorn[standard]
+
+# Optional live integrations (install separately):
+#   pip install -r requirements-snowflake.txt  (live Snowflake mode)
+#   pip install huggingface_hub                (live Gemma generation)

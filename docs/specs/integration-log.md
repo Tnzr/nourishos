@@ -23,17 +23,26 @@
 
 ### In progress
 
-- MVP implementation by OpenMel/multi-agent execution.
-- Live Snowflake ingestion and scoring.
-- Interactive map/detail/plan application.
-- Demo screenshots, screen recording, ElevenLabs narration and final MP4.
-- Final README/Devpost updates after prototype verification.
+- Final narrated 2:30 MP4 assembly from the verified UX recording and generated narration.
+- Final Devpost updates after demo-video completion.
+
+### Additional completed implementation updates
+
+- OpenMel-generated Miami-Dade data/scoring/application scaffold preserved and extended.
+- React + TypeScript + Vite frontend implemented as primary demo surface.
+- Python FastAPI backend implemented for summary, GeoJSON, geography evidence and plan endpoints.
+- Real frozen public-data extract loaded for 706 Miami-Dade tracts.
+- MapLibre worker packaging and GeoJSON polygon ring nesting fixed and re-verified.
+- Unit/evidence tests pass: 15/15.
+- React production build passes and serves through FastAPI.
+- Demo screenshots captured under `assets/screenshots/`.
+- Edge neural-voice fallback narration generated because the stored ElevenLabs key returned unauthorized.
 
 ### Blocked / needs decision
 
 - Snowflake account credentials are not yet available in this repository/session.
 - Gemma inference provider/credentials are not yet configured.
-- Exact Florida/Miami-Dade sample extract has not yet been ingested.
+- Census API key is unavailable, so Census economic/transport inputs remain documented gaps in the frozen extract.
 
 ### Important constraints
 

@@ -263,7 +263,7 @@ img + em, img + p em { font-size:8.8pt; }
 <p><em>Figure 5 — Snowflake medallion lineage separating raw evidence, canonical observations, feature marts, application views and metadata.</em></p>
 <p><img alt="Hackathon deployment architecture" src="../../assets/diagrams/deployment-architecture.png" /></p>
 <p><em>Figure 6 — Cost-conscious deployment architecture with live Snowflake access and cached demo fallback.</em></p>
-<p>Snowflake serves as the authoritative system of record. Trial accounts provide free evaluation usage, and production cost is consumption-based across storage, compute, and data transfer — a structure compatible with a cost-conscious pilot in a single county or metropolitan area [22][23]. Snowflake's native geospatial functions, Snowpark dataframes, Marketplace data, and Streamlit in Snowflake allow the entire analytical and presentation layer to run where the data lives [24]. Cortex Search provides low-latency hybrid vector and keyword retrieval over Snowflake data for retrieval-augmented applications, and Cortex vector embedding functions support semantic indexing of plans, policy documents, and prior grant narratives [25][26]. Gemma inference may run outside Snowflake without compromising the architecture, because the model never holds authoritative state.</p>
+<p>Snowflake serves as the authoritative system of record. Trial accounts provide free evaluation usage, and production cost is consumption-based across storage, compute, and data transfer — a structure compatible with a cost-conscious pilot in a single county or metropolitan area [22][23]. Snowflake's native geospatial functions, Snowpark dataframes, Marketplace data, and Cortex services allow the analytical layer to run where the data lives [24]. The hackathon implementation uses a Python FastAPI evidence service and hosted React + TypeScript frontend; Streamlit in Snowflake remains an optional lightweight operations surface. Cortex Search provides low-latency hybrid vector and keyword retrieval over Snowflake data for retrieval-augmented applications, and Cortex vector embedding functions support semantic indexing of plans, policy documents, and prior grant narratives [25][26]. Gemma inference may run outside Snowflake without compromising the architecture, because the model never holds authoritative state.</p>
 <pre><code class="language-mermaid">flowchart TB
     subgraph SRC[&quot;Public data sources&quot;]
         A1[&quot;USDA ERS Food Access Research Atlas / SRAM&quot;]
@@ -282,7 +282,7 @@ img + em, img + p em { font-size:8.8pt; }
         B3[&quot;FEATURES: normalized 0-100 indicators&quot;]
         B4[&quot;APP: serving views, composite index + Cortex Search&quot;]
         B5[&quot;META: weights, source registry, audit metadata&quot;]
-        B6[&quot;Streamlit in Snowflake: map, layers, detail panels&quot;]
+        B6[&quot;FastAPI + React/TypeScript: map, layers, detail panels&quot;]
     end
 
     C1[&quot;Evidence Pack Builder: deterministic JSON&quot;]
@@ -361,7 +361,7 @@ img + em, img + p em { font-size:8.8pt; }
 </tr>
 <tr>
 <td>1 — Map and detail</td>
-<td>Streamlit in Snowflake dashboard; geography selector; layer toggles; tract and county panels</td>
+<td>React + TypeScript dashboard served by FastAPI; geography selector; layer toggles; tract and county panels</td>
 <td>Live map; original-data table beside normalized scores; confidence flags</td>
 <td>A planner can answer "where is need highest?" unaided</td>
 </tr>

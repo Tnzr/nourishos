@@ -32,9 +32,17 @@ NourishOS connects three outcomes:
 
 ## Hackathon status
 
-Current repository state: **documentation, research, architecture and implementation specifications are prepared for multi-agent execution.** The MVP implementation is intentionally scoped in `roadmap/hackathon-plan.yaml` for completion before the 4:00 PM submission deadline.
+Current repository state: **working React + TypeScript / FastAPI MVP in truthful demo mode**, plus documentation, research, architecture and implementation specifications.
 
-Before final submission, update this section with the verified prototype status, screenshots, live demo link and video link.
+Verified locally on 2026-12-05:
+
+- 706 real Miami-Dade census tracts in the frozen public-data extract.
+- `python3 -m pytest tests -q`: **15 passed**.
+- `cd frontend && npm run build`: **passes**.
+- UI walkthrough verified: choropleth map, derived-layer toggles, tract evidence panel and deterministic plan generation.
+- Live Snowflake and Gemma are **not yet configured**; demo mode and `template_fallback` are labeled explicitly.
+
+![NourishOS React MVP](assets/screenshots/react-map-clean.png)
 
 ## Documentation
 
@@ -83,7 +91,7 @@ Snowflake RAW → STAGED → FEATURES → APP views
         ↓
 Evidence-pack builder
         ↓
-Map dashboard + Gemma stakeholder plans
+React/FastAPI dashboard + evidence-bound stakeholder plans
         ↓
 Community, city/county and state development actions
 ```
@@ -95,16 +103,22 @@ Snowflake is the source of truth. Gemma does not calculate or retrieve facts ind
 ```text
 nourishos/
 ├── AGENTS.md              # agent operating context and deadline constraints
+├── app/                   # Streamlit fallback/reference implementation
 ├── assets/diagrams/       # generated technical diagrams
+├── assets/screenshots/    # verified demo screenshots
+├── backend/               # FastAPI backend serving evidence, GeoJSON and plans
 ├── config/                # scoring/methodology configuration
+├── data/                  # frozen real public-data extracts and scored tracts
 ├── demo-video/            # 2:30 walkthrough script and production plan
 ├── devpost/               # submission copy
 ├── docs/                  # research, white paper, business plan, dev plan, specs
 ├── presentation/          # pitch deck source and PowerPoint
+├── frontend/              # React + TypeScript + Vite primary demo frontend
 ├── prompts/               # AI system prompts and guardrails
 ├── prototype/             # setup instructions
 ├── roadmap/               # machine-readable hackathon execution plan
-├── scripts/               # documentation/diagram generation utilities
+├── scripts/               # ingestion, scoring, documentation and diagram utilities
+├── tests/                 # scoring and evidence-bound output tests
 └── sql/                   # Snowflake schemas, tables and app views
 ```
 
@@ -112,6 +126,7 @@ nourishos/
 
 - [Pitch deck source](presentation/nourishos-pitch-deck.md)
 - [Pitch deck PowerPoint](presentation/NourishOS-Pitch-Deck.pptx)
+- [Narrated UX walkthrough MP4](demo-video/NourishOS-UX-Walkthrough.mp4)
 - [Demo video script](demo-video/script.md)
 - [Devpost copy](devpost/nourishos-devpost.md)
 - [Prototype setup](prototype/README.md)

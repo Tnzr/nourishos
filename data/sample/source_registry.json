@@ -1,0 +1,62 @@
+[
+  {
+    "source_id": "tiger_tracts_2023",
+    "source_name": "TIGER/Line Cartographic Boundary File, 2023 Census Tracts (FL)",
+    "publisher": "U.S. Census Bureau",
+    "url": "https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_12_tract_500k.zip",
+    "data_vintage": "2023",
+    "geography_level": "tract",
+    "license_terms": "public domain",
+    "notes": "Geometry only; no attributes.",
+    "loaded_at": "2026-12-05T18:52:54.837156+00:00"
+  },
+  {
+    "source_id": "census_acs_2023",
+    "source_name": "American Community Survey 5-Year Estimates (2023)",
+    "publisher": "U.S. Census Bureau",
+    "url": "https://www.census.gov/programs-surveys/acs/data/data-via-api.html",
+    "data_vintage": "2019-2023",
+    "geography_level": "tract",
+    "license_terms": "public domain",
+    "notes": "Population, income, poverty, vehicle access, internet access.",
+    "loaded_at": "2026-12-05T18:52:54.837156+00:00"
+  },
+  {
+    "source_id": "cdc_places_2025",
+    "source_name": "PLACES: Census Tract Data (GIS Friendly Format), 2025 release",
+    "publisher": "CDC",
+    "url": "https://data.cdc.gov/500-Cities-Places/PLACES-Census-Tract-Data-GIS-Friendly-Format-2025-/yjkw-uj5s",
+    "data_vintage": "2025 release (model-based estimates)",
+    "geography_level": "tract",
+    "license_terms": "public domain (CDC Socrata open data)",
+    "notes": "Model-based small-area estimates; is_estimate=true. Includes food insecurity and SNAP-participation social-need measures.",
+    "loaded_at": "2026-12-05T18:52:54.837156+00:00"
+  },
+  {
+    "source_id": "usda_sram_2025",
+    "source_name": "SNAP-authorized Retailer Access Map (SRAM) 2025",
+    "publisher": "USDA Economic Research Service",
+    "url": "https://ers.usda.gov/data-products/food-access-research-atlas/download-the-data",
+    "data_vintage": "2025 SRAM release",
+    "geography_level": "tract",
+    "license_terms": "public domain (USDA ERS)",
+    "notes": "Tract-level food-access measures based on 2020 tract polygons.",
+    "loaded_at": "2026-12-05T18:52:54.837156+00:00"
+  },
+  {
+    "source_id": "fema_nri_tracts",
+    "source_name": "FEMA National Risk Index, Census Tracts (ArcGIS feature service)",
+    "publisher": "FEMA",
+    "url": "https://www.arcgis.com/home/item.html?id=9da4eeb936544335a6db0cd7a8448a51",
+    "data_vintage": "NRI 2024 release",
+    "geography_level": "tract",
+    "license_terms": "public domain (FEMA)",
+    "notes": "Tract-level risk/social-vulnerability/community-resilience/expected-annual-loss scores.",
+    "loaded_at": "2026-12-05T18:52:54.837156+00:00"
+  },
+  {
+    "source_id": "ingest_gaps",
+    "notes": "census_acs_2023: Census API requires a key; set CENSUS_API_KEY and rerun to add median income, poverty and vehicle-access fields",
+    "loaded_at": "2026-12-05T18:52:54.837156+00:00"
+  }
+]
