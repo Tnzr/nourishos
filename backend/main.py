@@ -240,7 +240,7 @@ def plan(req: PlanRequest, request: Request):
     meta["provider_status"] = provider_status
     result = {"plan_markdown": text, "meta": meta, "geography_id": str(req.geography_id),
               "audience": audience, "language": req.language}
-    if len(PLAN_CACHE) < 1000:
+    if len(PLAN_CACHE) < 1000 and "gemma_error" not in meta:
         PLAN_CACHE[cache_key] = result
     return result
 
