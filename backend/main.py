@@ -91,6 +91,58 @@ def summary():
     }
 
 
+@app.get("/api/leads")
+def leads(limit: int = 12, lila_only: bool = False):
+    """Ranked economic-development leads: where unmet need meets production
+    opportunity. Prototype heuristic (see methodology_note) — not a validated
+    economic index, and every figure comes straight from the scored extract.
+    """
+    need_dims = [
+        ("score_food_access_gap_score", "Food Access Gap"),
+        ("score_affordability_need_score", "Affordability Need"),
+        ("score_nutrition_health_burden_score", "Nutrition-Health Burden"),
+    ]
+    out = []
+    for r in provider.scores:
+        if lila_only and _f(r.get("low_income_low_access_flag")) != 1.0:
+            continue
+        need_vals = [(lbl, _f(r.get(col))) for col, lbl in need_dims]
+        need_vals = [(lbl, v) for lbl, v in need_vals if v is not None]
+        opportunity = _f(r.get("score_production_opportunity_score"))
+        if not need_vals or opportunity is None:
+            continue
+        need_index = round(sum(v for _, v in need_vals) / len(need_vals), 1)
+        lead_score = round(0.55 * need_index + 0.45 * opportunity, 1)
+        drivers = sorted(need_vals, key=lambda kv: kv[1], reverse=True)[:2]
+        out.append({
+            "geography_id": r["geography_id"],
+            "lead_score": lead_score,
+            "need_index": need_index,
+            "opportunity_index": round(opportunity, 1),
+            "intervention_priority_score": _f(r.get("score_intervention_priority_score")),
+            "population": _f(r.get("population")),
+            "low_income_low_access": _f(r.get("low_income_low_access_flag")) == 1.0,
+            "median_income": _f(r.get("median_income")),
+            "poverty_rate": _f(r.get("poverty_rate")),
+            "drivers": [{"label": lbl, "value": round(v, 1)} for lbl, v in drivers],
+            "rationale": (
+                f"Need {need_index} (driven by {drivers[0][0]}) with production "
+                f"opportunity {round(opportunity, 1)} — unmet demand and land/"
+                f"production leverage coincide."
+            ),
+        })
+    out.sort(key=lambda d: d["lead_score"], reverse=True)
+    return {
+        "methodology_note": (
+            "Prototype lead score = 0.55 × mean(access gap, affordability need, "
+            "nutrition-health burden) + 0.45 × production opportunity. A screening "
+            "heuristic to prioritise outreach, not a forecast of impact."
+        ),
+        "count": len(out),
+        "leads": out[: max(1, min(limit, 200))],
+    }
+
+
 @app.get("/api/geojson")
 def geojson():
     fc = provider.scored_geometry()

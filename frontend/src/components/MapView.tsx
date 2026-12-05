@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import maplibregl, { type Map as MLMap, type StyleSpecification, type ExpressionSpecification } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-csp-worker.js?url";
 import type { TractCollection } from "../api/types";
@@ -59,6 +59,18 @@ function fillExpr(layer: LayerDef): ExpressionSpecification {
   ] as unknown as ExpressionSpecification;
 }
 
+const EMPTY_FILTER = ["==", ["get", "geography_id"], "\u0000"] as unknown as ExpressionSpecification;
+
+interface Hover {
+  x: number;
+  y: number;
+  geoid: string;
+  value: number | null;
+  accessGap: number | null;
+  priority: number | null;
+  population: number | null;
+}
+
 interface Props {
   tracts: TractCollection | null;
   activeLayer: LayerDef;
@@ -72,6 +84,10 @@ export default function MapView({ tracts, activeLayer, selectedId, onSelect }: P
   const mapRef = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
   const dataReady = useRef(false);
+  const handlersBound = useRef(false);
+  const activeLayerRef = useRef(activeLayer);
+  activeLayerRef.current = activeLayer;
+  const [hover, setHover] = useState<Hover | null>(null);
 
   useEffect(() => {
     if (map.current || !mapRef.current) return;
@@ -90,19 +106,14 @@ export default function MapView({ tracts, activeLayer, selectedId, onSelect }: P
     );
     map.current.on("load", () => {
       dataReady.current = true;
-      tryAdd();
     });
-
-    function tryAdd() {
-      const m = map.current;
-      if (!m || !dataReady.current) return;
-      // data may still be loading; the [tracts] effect retries via setData
-    }
   }, []);
 
   useEffect(() => {
     const m = map.current;
     if (!m || !tracts) return;
+
+    const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
     const addOrUpdateData = () => {
       const source = m.getSource("tracts") as maplibregl.GeoJSONSource | undefined;
@@ -115,14 +126,14 @@ export default function MapView({ tracts, activeLayer, selectedId, onSelect }: P
         data: tracts as unknown as GeoJSON.FeatureCollection,
         generateId: true,
       });
-      // Append after the raster reference tiles so the indicator visualization
-      // is visibly on top; partial opacity still reveals place labels beneath.
+      // Appended after the raster reference tiles so indicators sit on top;
+      // partial opacity still lets place labels read through.
       m.addLayer({
         id: "tract-fill",
         type: "fill",
         source: "tracts",
         paint: {
-          "fill-color": fillExpr(activeLayer),
+          "fill-color": fillExpr(activeLayerRef.current),
           "fill-opacity": 0.72,
         },
       });
@@ -132,16 +143,53 @@ export default function MapView({ tracts, activeLayer, selectedId, onSelect }: P
         source: "tracts",
         paint: { "line-color": "#0f172a", "line-width": 0.6 },
       });
+      m.addLayer({
+        id: "tract-hover",
+        type: "line",
+        source: "tracts",
+        filter: EMPTY_FILTER,
+        paint: { "line-color": "#38bdf8", "line-width": 2 },
+      });
+      m.addLayer({
+        id: "tract-selected",
+        type: "line",
+        source: "tracts",
+        filter: EMPTY_FILTER,
+        paint: { "line-color": "#f8fafc", "line-width": 3 },
+      });
+
+      if (handlersBound.current) return;
+      handlersBound.current = true;
+
       m.on("click", "tract-fill", (e) => {
         const f = e.features?.[0];
         const gid = f?.properties?.geography_id;
         if (typeof gid === "string") onSelect(gid);
       });
-      m.on("mouseenter", "tract-fill", () => {
+      m.on("mousemove", "tract-fill", (e) => {
+        const f = e.features?.[0];
+        if (!f) return;
+        const p = (f.properties ?? {}) as Record<string, unknown>;
+        const gid = p.geography_id;
+        if (typeof gid !== "string") return;
         m.getCanvas().style.cursor = "pointer";
+        if (m.getLayer("tract-hover")) {
+          m.setFilter("tract-hover", ["==", ["get", "geography_id"], gid]);
+        }
+        setHover({
+          x: e.point.x,
+          y: e.point.y,
+          geoid: gid,
+          value: num(p[activeLayerRef.current.column]),
+          accessGap: num(p["score_food_access_gap_score"]),
+          priority: num(p["score_intervention_priority_score"]),
+          population: num(p["population"]),
+        });
       });
       m.on("mouseleave", "tract-fill", () => {
         m.getCanvas().style.cursor = "";
+        if (m.getLayer("tract-hover")) m.setFilter("tract-hover", EMPTY_FILTER);
+        setHover(null);
       });
     };
 
@@ -157,6 +205,15 @@ export default function MapView({ tracts, activeLayer, selectedId, onSelect }: P
 
   useEffect(() => {
     const m = map.current;
+    if (!m || !m.getLayer("tract-selected")) return;
+    m.setFilter(
+      "tract-selected",
+      selectedId ? ["==", ["get", "geography_id"], selectedId] : EMPTY_FILTER,
+    );
+  }, [selectedId, tracts]);
+
+  useEffect(() => {
+    const m = map.current;
     if (!m || !selectedId || !m.getLayer("tract-fill")) return;
     const f = tracts?.features.find((ft) => ft.properties.geography_id === selectedId);
     if (!f) return;
@@ -169,10 +226,34 @@ export default function MapView({ tracts, activeLayer, selectedId, onSelect }: P
   }, [selectedId, tracts]);
 
   const stops = ramp(activeLayer.goodHigh);
+  const fmt = (v: number | null) => (v === null ? "N/A" : Math.round(v * 10) / 10);
 
   return (
     <div className="map-wrap">
       <div ref={mapRef} className="map" />
+      {hover && (
+        <div className="map-tooltip" style={{ left: hover.x + 14, top: hover.y + 14 }}>
+          <div className="tooltip-geoid">
+            <code>{hover.geoid}</code>
+            {hover.population !== null && (
+              <span className="tooltip-pop">pop {Math.round(hover.population).toLocaleString()}</span>
+            )}
+          </div>
+          <div className="tooltip-row tooltip-active">
+            <span>{activeLayer.label}</span>
+            <strong>{fmt(hover.value)}</strong>
+          </div>
+          <div className="tooltip-row">
+            <span>Food Access Gap</span>
+            <strong>{fmt(hover.accessGap)}</strong>
+          </div>
+          <div className="tooltip-row">
+            <span>Intervention Priority</span>
+            <strong>{fmt(hover.priority)}</strong>
+          </div>
+          <div className="tooltip-hint">Click for the full evidence pack</div>
+        </div>
+      )}
       <div className="legend">
         <div className="legend-title">{activeLayer.label}</div>
         <div className="legend-bar" style={{ background: `linear-gradient(to right, ${stops.map(([v, c]) => `${c} ${(v / 100) * 100}%`).join(", ")})` }} />

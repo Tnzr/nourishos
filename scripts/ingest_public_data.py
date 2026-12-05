@@ -17,7 +17,9 @@ import argparse
 import csv
 import io
 import json
+import os
 import sys
+import urllib.request
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -42,6 +44,17 @@ NRI_URLS = [
     "https://hazards.fema.gov/nri/Content/Static/Data/DataTables/NRI_Table_CensusTracts/NRI_Table_CensusTracts.csv",
 ]
 ACS_BASE = "https://api.census.gov/data/2023/acs/acs5"
+# Key-free mirror (Census Reporter). The Census API has required a key since 2025
+# and returns an HTML "Missing Key" page with HTTP 200 for keyless requests, so
+# this mirror is the default path and ACS_BASE is only used when a key is set.
+ACS_REPORTER = "https://api.censusreporter.org/1.0/data/show/latest"
+ACS_REPORTER_TABLES = {
+    "B01003": {"estimate": {"B01003001": "population"}},
+    "B19013": {"estimate": {"B19013001": "median_income"}},
+    "B17001": {"estimate": {"B17001001": "poverty_universe", "B17001002": "poverty_count"}},
+    "B08201": {"estimate": {"B08201001": "households_total", "B08201002": "households_no_vehicle"}},
+    "B28002": {"estimate": {"B28002001": "internet_universe", "B28002013": "internet_none"}},
+}
 
 # ACS 5-year (2023) variables used by scoring
 ACS_VARS = {
@@ -52,7 +65,7 @@ ACS_VARS = {
     "B08201_001E": "households_total",
     "B08201_002E": "households_no_vehicle",
     "B28002_001E": "internet_universe",
-    "B28002_002E": "internet_none",
+    "B28002_013E": "internet_none",
 }
 
 SOURCES = {
@@ -114,6 +127,52 @@ def fetch(url, **kw):
     return r
 
 
+def _ring_area(ring):
+    return sum((ring[i][0] * ring[(i + 1) % len(ring)][1] -
+                ring[(i + 1) % len(ring)][0] * ring[i][1])
+               for i in range(len(ring))) / 2.0
+
+
+def _point_in_ring(point, ring):
+    x, y = point
+    inside = False
+    j = len(ring) - 1
+    for i in range(len(ring)):
+        xi, yi = ring[i]
+        xj, yj = ring[j]
+        if ((yi > y) != (yj > y)) and (x < (xj - xi) * (y - yi) / ((yj - yi) or 1e-12) + xi):
+            inside = not inside
+        j = i
+    return inside
+
+
+def group_polygon_rings(rings):
+    """Return GeoJSON polygons: exterior rings plus correctly nested holes.
+
+    TIGER shapefile parts may include disjoint exterior rings. Treating all
+    parts as rings of one Polygon makes disjoint land areas look like holes.
+    Shapefile polygon orientation identifies exteriors and holes; holes are
+    assigned to the exterior ring containing their first point.
+    """
+    exteriors, holes = [], []
+    for ring in rings:
+        # In lon/lat coordinates TIGER exterior rings are clockwise (negative signed area).
+        (exteriors if _ring_area(ring) < 0 else holes).append(ring)
+    if not exteriors and rings:
+        exteriors, holes = rings[:1], rings[1:]
+    polygons = [[ring] for ring in exteriors]
+    for hole in holes:
+        target = 0
+        point = hole[0]
+        for idx, polygon in enumerate(polygons):
+            if _point_in_ring(point, polygon[0]):
+                target = idx
+                break
+        if polygons:
+            polygons[target].append(hole)
+    return polygons
+
+
 def download_tiger_geoms(state_fips):
     """Download TIGER cartographic tracts, return {geoid: geometry (list of rings)}."""
     log(f"downloading TIGER tracts for state {state_fips} ...")
@@ -133,32 +192,79 @@ def download_tiger_geoms(state_fips):
         geoid = f"{rec['STATEFP']}{rec['COUNTYFP']}{rec['TRACTCE']}"
         if rec["COUNTYFP"] != COUNTY_FIPS[2:]:
             continue
-        parts = []
+        rings = []
         shape = sr.shape
         pts = shape.points
         for i, start in enumerate(shape.parts):
             end = shape.parts[i + 1] if i + 1 < len(shape.parts) else len(pts)
             ring = [[round(x, 6), round(y, 6)] for x, y in pts[start:end]]
             if len(ring) >= 4:
-                parts.append(ring)
-        # GeoJSON: Polygon coordinates = [ring]; MultiPolygon = [polygon, ...]
-        # where each polygon is [ring, ...]. Rings each stand as their own
-        # polygon part (TIGER shape.parts mixes outers and holes flat).
-        geoms[geoid] = {"type": "Polygon" if len(parts) == 1 else "MultiPolygon",
-                        "coordinates": parts if len(parts) == 1 else [[p] for p in parts]}
+                rings.append(ring)
+        polygons = group_polygon_rings(rings)
+        geoms[geoid] = {"type": "Polygon" if len(polygons) == 1 else "MultiPolygon",
+                        "coordinates": polygons[0] if len(polygons) == 1 else polygons}
     log(f"TIGER: {len(geoms)} tracts in county {COUNTY_FIPS}")
     return geoms
 
 
 def fetch_acs_tracts():
+    census_key = os.environ.get("CENSUS_API_KEY")
+    if census_key:
+        return _fetch_acs_census_api(census_key)
+    return _fetch_acs_census_reporter()
+
+
+def _fetch_acs_census_reporter():
+    """Key-free ACS 5-year pull via Census Reporter, for tracts in our county."""
+    geo = f"140|05000US{STATE_FIPS}{COUNTY_FIPS[2:]}"
+    url = (f"{ACS_REPORTER}?table_ids={','.join(ACS_REPORTER_TABLES)}"
+           f"&geo_ids={geo}")
+    log("downloading ACS 5-year tract data (Census Reporter mirror) ...")
+    from urllib.parse import quote
+
+    req = urllib.request.Request(
+        url.replace("|", quote("|")),
+        headers={"User-Agent": "NourishOS-ingest/1.0 (+https://github.com/Tnzr/nourishos)"},
+    )
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        payload = json.load(resp)
+    log(f"ACS release: {payload.get('release', {}).get('name', 'unknown')}")
+    out = {}
+    for geoid_full, tables in payload.get("data", {}).items():
+        geoid = geoid_full.replace("14000US", "")
+        rec = {}
+        for table, spec in ACS_REPORTER_TABLES.items():
+            estimates = (tables.get(table) or {}).get("estimate") or {}
+            for col_id, field in spec["estimate"].items():
+                v = estimates.get(col_id)
+                if v is None or (isinstance(v, (int, float)) and v < 0):
+                    continue  # negative = Census "not available" sentinel
+                rec[field] = float(v)
+        _derive_acs_rates(rec)
+        out[geoid] = rec
+    log(f"ACS: {len(out)} tracts")
+    return out
+
+
+def _derive_acs_rates(rec):
+    if rec.get("poverty_universe") and rec.get("poverty_count") is not None:
+        rec["poverty_rate"] = round(100.0 * rec["poverty_count"] / rec["poverty_universe"], 2)
+    if rec.get("households_total") and rec.get("households_no_vehicle") is not None:
+        rec["no_vehicle_rate"] = round(100.0 * rec["households_no_vehicle"] / rec["households_total"], 2)
+    if rec.get("internet_universe") and rec.get("internet_none") is not None:
+        rec["no_internet_rate"] = round(100.0 * rec["internet_none"] / rec["internet_universe"], 2)
+
+
+def _fetch_acs_census_api(census_key):
     get = "NAME," + ",".join(ACS_VARS)
     url = (f"{ACS_BASE}?get={get}&for=tract:*&in=state:{STATE_FIPS}+county:{COUNTY_FIPS[2:]}")
+    url += f"&key={census_key}"
     log("downloading ACS 2023 5-year tract data ...")
     try:
         rows = fetch(url).json()
     except Exception as e:  # noqa: BLE001 - Census API requires a key since 2025
         log(f"ACS unavailable ({e.__class__.__name__}); socioeconomic fields "
-            "will be documented as a gap. Set CENSUS_API_KEY to enable.")
+            "will be documented as a gap.")
         return {}
     header, data = rows[0], rows[1:]
     out = {}
@@ -169,6 +275,7 @@ def fetch_acs_tracts():
         for var, col in ACS_VARS.items():
             v = d[var]
             rec[col] = None if v in (-666666666, -666666668, "-666666666", "-666666668", "") else float(v)
+        _derive_acs_rates(rec)
         rec["name"] = d["NAME"]
         out[geoid] = rec
     log(f"ACS: {len(out)} tracts")
@@ -248,10 +355,13 @@ def fetch_sram_tracts():
             def num(c):
                 return _f(row[c]) if c else None
 
+            low_access_share = num(lila1_col)
+            if low_access_share is not None and not 0.0 <= low_access_share <= 100.0:
+                low_access_share = None
             out[tract] = {
                 "low_income_low_access_flag": num(liaccess_col),
                 "low_access_population": num(lapop_col),
-                "low_income_low_access_share": num(lila1_col),
+                "low_income_low_access_share": low_access_share,
             }
     log(f"SRAM: {len(out)} tracts (columns parsed from {csv_name})")
     if not out:

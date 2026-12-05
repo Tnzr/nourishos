@@ -6,6 +6,7 @@ import type {
   EvidencePack,
   GeographyListItem,
   Health,
+  LeadsResponse,
   PlanResponse,
   Summary,
   TractCollection,
@@ -75,6 +76,12 @@ export const api = {
     request<GeographyListItem[]>("/api/geographies", (raw) => {
       if (!Array.isArray(raw)) throw new Error("bad geographies");
       return raw as GeographyListItem[];
+    }),
+
+  leads: (limit = 12) =>
+    request<LeadsResponse>(`/api/leads?limit=${limit}`, (raw) => {
+      if (!isRecord(raw) || !Array.isArray(raw.leads)) throw new Error("bad leads");
+      return raw as unknown as LeadsResponse;
     }),
 
   evidencePack: (geoid: string) =>

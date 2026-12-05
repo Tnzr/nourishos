@@ -1,0 +1,12 @@
+{
+  "mode": "public_source_fixture",
+  "retrieved_at": "2026-12-05T18:45:41.700512+00:00",
+  "county_count": 67,
+  "geometry_count": 67,
+  "not_snowflake_export": true,
+  "missing_sources": [
+    "Direct ACS API requires a key; USDA published socioeconomic estimates used instead.",
+    "FEMA download returned HTTP 403; hazard scores remain missing.",
+    "Resilience is a social/access proxy, NOT a FEMA hazard score."
+  ]
+}

@@ -41,6 +41,7 @@ INDICATORS = [
     ("snap_participation_rate", "SNAP participation (social-need measure)", "percent", "2025", "cdc_places_2025", "higher_need", "medium", True),
     ("disability_rate", "Disability prevalence", "percent", "2025", "cdc_places_2025", "higher_need", "medium", True),
     ("low_income_low_access_flag", "Low-income/low-access tract flag (SRAM)", "flag 0/1", "2025", "usda_sram_2025", "higher_need", "high", False),
+    ("low_income_low_access_share", "Low-income population share beyond food access threshold (SRAM)", "percent", "2025", "usda_sram_2025", "higher_need", "high", False),
     ("low_access_population", "Population in low-access area", "count", "2025", "usda_sram_2025", "higher_need", "high", False),
     ("nri_risk_score", "FEMA NRI tract risk score", "index", "2024", "fema_nri_tracts", "higher_need", "high", False),
     ("nri_social_vulnerability_score", "FEMA NRI social vulnerability", "index", "2024", "fema_nri_tracts", "higher_need", "high", False),
@@ -55,6 +56,7 @@ DERIVED = {
             "no_vehicle_rate": "need",
             "poverty_rate": "need",
             "low_income_low_access_flag": "need",
+            "low_income_low_access_share": "need",
             "low_access_population": "need",
             "snap_participation_rate": "need",
         },
@@ -118,14 +120,13 @@ def derive_score(row, inputs, percentiles):
             continue
         value = pct if need_dir == "need" else 100.0 - pct
         parts.append(value)
-    if not parts or len(parts) < max(1, len(inputs) // 2):
+    if not parts or len(parts) < max(1, (len(inputs) + 1) // 2):
         return None, missing
     return round(sum(parts) / len(parts), 1), missing
 
 
 def food_sovereignty_score(scores, weights):
-    """Weighted composite. Capacity-oriented components are used directly;
-    need-oriented components are inverted (100 - score)."""
+    """Weighted composite, re-normalized over available components."""
     mapping = {
         "access_capacity": ("food_access_gap_score", True),
         "affordability_security": ("affordability_need_score", True),
@@ -134,21 +135,21 @@ def food_sovereignty_score(scores, weights):
         "distribution_infrastructure": (None, False),
         "resilience_capacity": ("resilience_risk_score", True),
     }
-    total, wsum = 0.0, 0.0
-    used_raw = {}
+    available = []
     for key, (score_id, invert) in mapping.items():
-        w = weights[key]
-        if score_id is None or scores.get(score_id) is None:
-            continue  # missing component: reweight over available, documented
+        if score_id is not None and scores.get(score_id) is not None:
+            available.append((key, score_id, invert, weights[key]))
+    wsum = sum(item[3] for item in available)
+    if wsum == 0:
+        return None, {}
+    total = 0.0
+    used = {}
+    for key, score_id, invert, w in available:
         v = scores[score_id]
         if invert:
             v = 100.0 - v
         total += w * v
-        wsum += w
-        used_raw[key] = w
-    if wsum == 0:
-        return None, {}
-    used = {k: round(w / wsum, 3) for k, w in used_raw.items()}
+        used[key] = round(w / wsum, 3)
     return round(total / wsum, 1), used
 
 
@@ -173,7 +174,8 @@ def score_rows(rows, weights_cfg):
     percentiles = {}
     for ind in INDICATORS:
         col, direction = ind[0], ind[5]
-        if direction == "context":
+        used_in_derived = any(col in spec["inputs"] for spec in DERIVED.values())
+        if direction == "context" and not used_in_derived:
             continue
         pcts = {id(r): _percentile(raw_matrix[col], r.get(col)) for r in rows}
         percentiles[col] = pcts

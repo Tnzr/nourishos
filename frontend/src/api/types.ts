@@ -110,3 +110,29 @@ export interface PlanResponse {
   audience: string;
   language: string;
 }
+
+/** Ranked economic-development lead (prototype screening heuristic). */
+export interface LeadDriver {
+  label: string;
+  value: number;
+}
+
+export interface Lead {
+  geography_id: string;
+  lead_score: number;
+  need_index: number;
+  opportunity_index: number;
+  intervention_priority_score: number | null;
+  population: number | null;
+  low_income_low_access: boolean;
+  median_income: number | null;
+  poverty_rate: number | null;
+  drivers: LeadDriver[];
+  rationale: string;
+}
+
+export interface LeadsResponse {
+  methodology_note: string;
+  count: number;
+  leads: Lead[];
+}

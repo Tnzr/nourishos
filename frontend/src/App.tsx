@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { EvidencePack, GeographyListItem, Health, Summary, TractCollection } from "./api/types";
+import type { EvidencePack, GeographyListItem, Health, LeadsResponse, Summary, TractCollection } from "./api/types";
 import { api, postPlan, type Result } from "./api/client";
 import { LAYERS, type LayerDef } from "./config";
 import MapView from "./components/MapView";
@@ -12,10 +12,16 @@ export default function App() {
   const [tracts, setTracts] = useState<TractCollection | null>(null);
   const [geographies, setGeographies] = useState<GeographyListItem[] | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
-  const [activeLayer, setActiveLayer] = useState<LayerDef>(LAYERS[0]);
+  const [activeLayer, setActiveLayer] = useState<LayerDef>(() => {
+    const want = new URLSearchParams(window.location.search).get("layer");
+    return LAYERS.find((l) => l.short.toLowerCase().replace(/\s+/g, "-") === want) ?? LAYERS[0];
+  });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [pack, setPack] = useState<EvidencePack | null>(null);
   const [packLoading, setPackLoading] = useState(false);
+  const [leads, setLeads] = useState<LeadsResponse | null>(null);
+  const [leadsLoading, setLeadsLoading] = useState(true);
+  const [leadsError, setLeadsError] = useState<string | null>(null);
 
   useEffect(() => {
     const fromUrl = new URLSearchParams(window.location.search).get("geoid");
@@ -37,6 +43,18 @@ export default function App() {
       else if ((v as Summary).tract_count !== undefined) setSummary(v as Summary);
       else setTracts(v as TractCollection);
     }
+  }, []);
+
+  useEffect(() => {
+    void api.leads(12).then((r) => {
+      setLeadsLoading(false);
+      if (r.ok) {
+        setLeads(r.value);
+        setLeadsError(null);
+      } else {
+        setLeadsError(r.error.detail);
+      }
+    });
   }, []);
 
   useEffect(() => {
@@ -91,6 +109,10 @@ export default function App() {
           summary={summary}
           geographies={geographies}
           tracts={tracts}
+          leads={leads}
+          leadsLoading={leadsLoading}
+          leadsError={leadsError}
+          selectedId={selectedId}
           onJump={setSelectedId}
         />
         <MapView tracts={tracts} activeLayer={activeLayer} selectedId={selectedId} onSelect={setSelectedId} />

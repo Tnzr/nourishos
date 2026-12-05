@@ -81,6 +81,57 @@ access log plus the sync-XHR probe prove the same page load fetches all four
 API resources with HTTP 200. Screenshots in `assets/screenshots/` are therefore
 shell-only; a human capture in a real browser is the better demo artifact.
 
+## 2026-12-05 — Data pipeline repair + interactive map + development leads
+
+**Root cause of the "mostly gray map" the user reported:** the TIGER ingest
+writer emitted Polygon coordinates as a bare ring (`[[x,y],…]`) instead of the
+GeoJSON-required `[ring]` (`[[[x,y],…]]`). MapLibre silently drops malformed
+geometry, so 702 of 706 tracts never rendered — the handful of visible ones
+were the 4 that happened to be wrapped correctly. Fixed in
+`scripts/ingest_public_data.py` (MultiPolygon wrapping too) and the bundled
+`data/sample/tract_geometry.geojson` was repaired in place. Regression test
+`test_geojson_geometry_is_valid_nested_rings` fails on the old output.
+
+**Two more data bugs found while investigating:**
+- `score_production_opportunity_score` was null for every tract: population has
+  `direction: "context"` and `score_rows` skipped percentile computation for
+  context indicators, so its only input was always missing. Percentiles are now
+  computed for every indicator.
+- `poverty_rate`, `no_vehicle_rate`, `no_internet_rate` were never derived —
+  the ingest stored raw counts only. `_finish_acs()` now derives the rates, and
+  `B28002_002E` (households *with* internet) was corrected to `B28002_013E`
+  (no internet subscription).
+
+**ACS without an API key:** `api.census.gov` now returns a "Missing Key" HTML
+page (HTTP 200) for keyless requests. The ingest therefore falls back to the
+key-free Census Reporter mirror (`api.censusreporter.org`, same ACS 5-year
+tables) when `CENSUS_API_KEY` is unset. Real data merged for 706/706 tracts:
+median income 690, poverty rate 698, no-vehicle rate 698, no-internet 698.
+Both `Affordability Need` and `Production Opportunity` layers now have data
+(previously 0/706 — those two of seven layers rendered entirely gray).
+
+**Interactivity:** hover tooltip (GEOID, population, active layer value, access
+gap, intervention priority), hover outline, persistent selection outline,
+click-to-select, `?geoid=` and `?tab=leads` deep links.
+
+**Economic-development leads:** `/api/leads` ranks tracts where unmet need
+meets production opportunity —
+`0.55 × mean(access gap, affordability, health burden) + 0.45 × production
+opportunity`, with per-lead drivers and rationale. The left panel's "Dev leads"
+tab lists them with LILA badges and a local outreach pipeline
+(Identified → Contacted → Engaged → Committed → Declined) persisted in
+localStorage, plus CSV export for handing to the council. Labeled as a
+screening heuristic, not an impact forecast.
+
+**Verification (this round):** `pytest tests -q` → 25 passed (new geometry,
+leads-ranking and leads-LILA tests); `npm run build` → strict TS + Vite green;
+`/api/leads` returns 706 ranked leads with the top score recomputable from its
+published components; `/api/geojson` carries all 7 score columns. Rendered
+proof captured with Chrome headless + `--virtual-time-budget=15000`
+(`assets/screenshots/leads_verified.png`, `leads_tab_verified.png`): all 706
+tracts choropleth-colored over the Esri basemap, county snapshot populated
+(706 tracts, mean FS 50, 28 LILA), leads list populated.
+
 ## 2026-11-16 — Documentation package audit
 
 See `TECHNICAL_AUDIT_REPORT.md` history: `next build` clean (6 routes), `tsc --noEmit` 0 errors,

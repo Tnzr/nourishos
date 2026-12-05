@@ -31,7 +31,7 @@ export const LAYERS: LayerDef[] = [
     short: "Affordability",
     goodHigh: false,
     group: "Need & access",
-    blurb: "Income, poverty and vehicle-access economic need. Higher = greater need.",
+    blurb: "Poverty rate and median household income (Census ACS 2019–2023). Higher = greater economic need.",
   },
   {
     column: "score_nutrition_health_burden_score",
@@ -47,7 +47,7 @@ export const LAYERS: LayerDef[] = [
     short: "Production",
     goodHigh: true,
     group: "Opportunity & risk",
-    blurb: "Land/urban-rural opportunity signals for local production. Higher = stronger opportunity.",
+    blurb: "Local market size (population percentile) as a production-opportunity proxy. Land-use and infrastructure inputs are planned post-hackathon.",
   },
   {
     column: "score_resilience_risk_score",
