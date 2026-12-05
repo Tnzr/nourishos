@@ -37,7 +37,7 @@ A resident can understand local resources and organizing opportunities. A nonpro
 - **Snowpark/SQL:** indicator transformations, feature marts, scoring and data-quality lineage.
 - **Gemma:** multilingual, stakeholder-specific plan narratives generated only from structured evidence packs.
 - **Python:** ingestion, scoring, validation and export pipeline.
-- **Streamlit/PyDeck or compatible map frontend:** geographic visualization and detail panels.
+- **React + TypeScript frontend with Python FastAPI backend:** hosted geographic visualization, evidence panels and plan workflow; Streamlit retained only as fallback.
 - **Public data sources:** USDA, Census ACS, CDC PLACES, FEMA National Risk Index and SNAP retailer data.
 
 The architecture and documentation are designed so the demo can run live against Snowflake or in a documented demo mode using cached extracts produced by the same schema.
@@ -52,7 +52,8 @@ The hardest problem was not visualizing data; it was making fragmented public ev
 - Created a transparent indicator framework connecting food access, affordability, health, production, distribution and resilience.
 - Produced a visual learning white paper, business plan, development plan and technical diagram library.
 - Defined an evidence-bound Gemma workflow with explicit anti-hallucination guardrails.
-- Prepared multi-agent implementation specifications that convert the concept into a focused hackathon MVP.
+- Built a working React + TypeScript / FastAPI MVP over a frozen real Miami-Dade extract: 706 census tracts, seven derived map layers, tract evidence panels and deterministic plan generation.
+- Verified the demo end-to-end: unit/evidence tests pass, production frontend build passes, map interaction and evidence-bound fallback planning pass.
 
 ## What we learned
 
@@ -68,12 +69,12 @@ Food-system innovation is as much a data-governance problem as an AI problem. A 
 
 ## Built with
 
-Snowflake, Snowpark, Python, Gemma, Streamlit, PyDeck, USDA Food Access Research Atlas, USDA Food Environment Atlas, Census ACS, CDC PLACES, FEMA National Risk Index, USDA SNAP Retailer Locator.
+Snowflake, Snowpark, Python, FastAPI, React, TypeScript, Effect-style typed services, MapLibre GL, Gemma, USDA Food Access Research Atlas, USDA Food Environment Atlas, Census ACS, CDC PLACES, FEMA National Risk Index, USDA SNAP Retailer Locator.
 
 ## Links
 
 - GitHub repository: https://github.com/Tnzr/nourishos
-- Demo video: add final public link before submission
+- Demo video: [`demo-video/NourishOS-UX-Walkthrough.mp4`](../demo-video/NourishOS-UX-Walkthrough.mp4) — 2:18 narrated UX walkthrough
 - Pitch deck: [`presentation/NourishOS-Pitch-Deck.pptx`](../presentation/NourishOS-Pitch-Deck.pptx)
 - White paper: [`docs/whitepaper/nourishos-whitepaper.md`](../docs/whitepaper/nourishos-whitepaper.md)
 - Business plan: [`docs/business-plan/nourishos-business-plan.md`](../docs/business-plan/nourishos-business-plan.md)

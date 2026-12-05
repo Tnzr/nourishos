@@ -1,3 +1,14 @@
+
+## Implementation Pivot Addendum — 2026-12-05
+
+The original hackathon plan selected Streamlit in Snowflake for implementation speed. During execution the product direction changed to a hosted-ready **React + TypeScript frontend with a Python FastAPI backend**. The verified implementation now uses:
+
+- `frontend/` — React, TypeScript, Vite, MapLibre GL and Effect-style typed API service boundaries.
+- `backend/main.py` — FastAPI summary, GeoJSON, geography evidence and deterministic plan endpoints.
+- `app/` — Streamlit fallback/reference implementation only.
+
+The Snowflake medallion architecture, evidence-pack contract, scoring methodology, validation gates and roadmap governance in this document remain authoritative. Streamlit-specific MVP deployment language should be read as the fallback path, not the primary product surface.
+
 # NourishOS Development Plan: From Hackathon MVP to Policy-Grade Food Sovereignty Intelligence
 
 **Version 1.0** · Prepared for OpenMel/multi-agent developers, hackathon judges, technical partners, and Bryan's venture team

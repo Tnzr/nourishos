@@ -1,151 +1,134 @@
 # NourishOS Prototype Setup Guide
 
-> Status note: implementation is being executed from the specifications in `docs/specs/` and `roadmap/hackathon-plan.yaml`. This guide defines the intended run path and must be updated by the implementation agent once commands are verified.
+## Current verified status
+
+The hackathon MVP is a **React + TypeScript frontend** with a **Python FastAPI backend** running in truthful demo mode against a frozen real Miami-Dade public-data extract. Streamlit remains in `app/main.py` as a fallback/reference implementation, not the primary demo surface.
+
+Verified locally on 2026-12-05:
+
+- 706 Miami-Dade census tracts load in demo mode.
+- `python3 -m pytest tests -q`: **15 passed**.
+- `cd frontend && npm run build`: **passes**.
+- FastAPI serves the built React app and API on port 8000.
+- UI walkthrough verified: map renders, layer toggles work, tract evidence panel opens, deterministic `template_fallback` plan generation works.
+- Live Snowflake and Gemma are **not** configured; the UI labels this honestly.
 
 ## Prerequisites
 
-| Tool | Version | Check with | Install |
-|------|---------|-----------|---------|
-| Python | 3.11+ | `python --version` | https://python.org |
-| Git | any | `git --version` | https://git-scm.com |
-| Snowflake account | trial or paid | — | https://www.snowflake.com |
-| Hugging Face token | optional for Gemma | — | https://huggingface.co |
+| Tool | Version | Check with |
+|------|---------|-----------|
+| Python | 3.11+ | `python --version` |
+| Node.js | 20+ | `node --version` |
+| npm | 10+ | `npm --version` |
+| Git | any | `git --version` |
+| Snowflake account | optional for live mode | — |
+| Hugging Face token | optional for Gemma | — |
 
-## 1. Clone the repository
+## 1. Clone and install
 
 ```bash
 git clone https://github.com/Tnzr/nourishos.git
 cd nourishos
-```
 
-## 2. Install dependencies
-
-Target dependency install once the app scaffold lands:
-
-```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+
+cd frontend
+npm install
+cd ..
 ```
 
-Minimum expected packages:
-
-```text
-streamlit
-pandas
-pydeck
-pyyaml
-snowflake-connector-python
-snowflake-snowpark-python
-python-dotenv
-requests
-```
-
-## 3. Configure environment variables
+## 2. Configure environment variables
 
 ```bash
 cp .env.example .env
 ```
 
-For hackathon demo mode, the minimum configuration is:
+For the verified hackathon demo path:
 
 ```bash
 DEMO_MODE=true
 GEMMA_PROVIDER=disabled
 ```
 
-For live Snowflake mode, fill:
+For future live Snowflake mode, fill the Snowflake variables in `.env`. For future Gemma generation, configure `GEMMA_PROVIDER`, `GEMMA_MODEL` and the provider credential. Never commit `.env`.
+
+## 3. Rebuild the data extract (optional)
+
+The repository includes the verified frozen extract. To regenerate it from public sources:
 
 ```bash
-SNOWFLAKE_ACCOUNT=
-SNOWFLAKE_USER=
-SNOWFLAKE_PASSWORD=
-SNOWFLAKE_ROLE=
-SNOWFLAKE_WAREHOUSE=
-SNOWFLAKE_DATABASE=NOURISHOS
-SNOWFLAKE_SCHEMA=APP
+python scripts/ingest_public_data.py --county 12086 --state 12
+python scripts/score_indicators.py --county 12086
 ```
 
-For Gemma generation, configure one provider path:
+Current known data gap: Census API access requires a key in this environment, so income/poverty/vehicle/internet inputs remain missing and are displayed as `N/A` rather than zero. Set `CENSUS_API_KEY` when available.
+
+## 4. Build the frontend
 
 ```bash
-GEMMA_PROVIDER=huggingface
-GEMMA_MODEL=google/gemma-3-4b-it
-HF_TOKEN=
-# or
-GEMMA_PROVIDER=endpoint
-GEMMA_ENDPOINT_URL=
+cd frontend
+npm run build
+cd ..
 ```
 
-Never commit `.env` or real credentials.
+The build emits the React application and the required MapLibre worker into `frontend/dist/`.
 
-## 4. Initialize Snowflake
-
-With a permitted Snowflake role, run in order:
-
-```sql
--- sql/001_create_schemas.sql
--- sql/002_create_tables.sql
--- sql/003_feature_marts.sql
-```
-
-The table DDL is idempotent. Rerunning setup must not erase loaded data.
-
-## 5. Load and score data
-
-Target commands once implementation lands:
+## 5. Run the primary React + FastAPI demo
 
 ```bash
-python scripts/ingest_public_data.py --geography florida --county 12086
-python scripts/score_indicators.py --geography florida --county 12086
+python3 -m uvicorn backend.main:app --host 0.0.0.0 --port 8000
 ```
 
-Data coverage must be real or explicitly labeled as a limited extract. Do not fabricate numeric data.
+Open:
 
-## 6. Run the prototype
+```text
+http://localhost:8000/
+```
 
-Target command:
+Useful API endpoints:
+
+- `GET /api/health`
+- `GET /api/summary`
+- `GET /api/geojson`
+- `GET /api/geographies`
+- `GET /api/geography/{geoid}`
+- `POST /api/plan`
+
+## 6. Run the Streamlit fallback (optional)
 
 ```bash
 streamlit run app/main.py
 ```
 
-Then open the local URL shown by Streamlit.
+Use this only as a fallback/reference implementation. The primary demo is the React application.
 
-## 7. 30-second test path
+## 7. 60-second test path
 
-1. Open the map.
-2. Select Florida/Miami-Dade.
-3. Toggle Food Access Gap, Nutrition-Health Burden, Production Opportunity and Resilience layers.
-4. Select a geography.
-5. Confirm original indicators, derived scores, source vintages and missing-data flags appear.
+1. Open `http://localhost:8000/`.
+2. Confirm the header says demo mode, not live Snowflake.
+3. Toggle Food Access Gap, Nutrition-Health Burden and Food Sovereignty Score.
+4. Click a tract or select a highest-priority tract.
+5. Confirm original indicators, normalized scores, completeness, missing-data warning and caveats appear.
 6. Generate a city/county planner plan.
-7. Generate a community organization plan.
-8. Export or copy the resulting plan.
+7. Confirm the plan is labeled deterministic `template_fallback`, not Gemma output.
 
-## Fallback demo mode
-
-If Snowflake or Gemma credentials are unavailable, run with:
+## Validation commands
 
 ```bash
-DEMO_MODE=true
+python3 -m pytest tests -q
+cd frontend && npm run build
+python3 - <<'PY'
+from backend.main import app, ROWS
+print('rows', len(ROWS), 'routes', len(app.routes))
+PY
 ```
 
-Demo mode must use cached extracts exported from the same schema or clearly documented sample fixtures. It must not pretend to be a live Snowflake session. Capture screenshots or video before presentation as demo insurance.
+## Demo limitations to state honestly
 
-## Troubleshooting
-
-- **Missing Snowflake credentials** → use `DEMO_MODE=true` and document the limitation.
-- **Gemma unavailable** → use deterministic evidence rendering and do not describe it as Gemma-generated.
-- **GEOID joins fail** → verify GEOIDs are strings, not integers; preserve leading zeroes.
-- **Map does not load** → confirm geometry files/extracts exist and the selected geography has data.
-- **Missing data appears as zero** → fix ingestion/scoring; missing values must remain null or `N/A`.
-
-## Implementation notes
-
-Authoritative implementation requirements live in:
-
-- `docs/specs/README.md`
-- `docs/specs/data-contract.md`
-- `roadmap/hackathon-plan.yaml`
-- `AGENTS.md`
+- Demo mode uses a frozen real public-data extract, not a live Snowflake session.
+- Gemma is not configured; generated plans are deterministic template output.
+- Several Census economic/transport inputs are missing because the Census API required a key during ingestion.
+- Production opportunity is a prototype proxy until land-use, zoning and site-suitability inputs are added.
+- Scores are percentile prototypes for hackathon decision support, not validated policy indices.

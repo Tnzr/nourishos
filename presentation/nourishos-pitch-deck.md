@@ -102,7 +102,7 @@
 
 - Ingest USDA, Census, CDC, FEMA and SNAP data into Snowflake RAW.
 - Snowpark and SQL transforms build STAGED, FEATURES and APP views with GEOID keys.
-- Streamlit in Snowflake renders maps, original indicators and derived scores.
+- React + TypeScript renders the hosted decision surface; FastAPI serves governed evidence and GeoJSON.
 - Evidence pack JSON constrains Gemma 3 4B IT to cited, multilingual plans.
 - Cortex Search retrieves source context; exports flow to PDF/Markdown.
 
@@ -116,7 +116,8 @@ flowchart LR
   R --> S[STAGED<br/>normalize GEOID + vintage]
   S --> F[FEATURES<br/>original + derived indicators]
   F --> V[APP<br/>serving views + governance metadata]
-  V --> G[Streamlit in Snowflake<br/>map layers + detail panel]
+  V --> API[FastAPI evidence service<br/>GeoJSON + indicator APIs]
+  API --> G[React + TypeScript<br/>map layers + detail panel]
   F --> H[Evidence Pack JSON<br/>values, ranks, sources, caveats]
   H --> I[Gemma 3 4B IT<br/>stakeholder narratives]
   F --> J[Cortex Search<br/>source retrieval]
@@ -125,7 +126,7 @@ flowchart LR
   G --> K
 ```
 
-**Speaker notes:** The architecture is intentionally boring where it matters. Snowflake is the authoritative system: RAW, STAGED, FEATURES, APP and META schemas keyed by GEOID and vintage. USDA, Census, CDC, FEMA and SNAP retailer data land in RAW. Snowpark and SQL transforms normalize geography and build features. Streamlit in Snowflake renders the map and detail panels. For AI, we build a deterministic evidence pack JSON with values, ranks, sources and caveats. Gemma 3 4B IT receives only that pack and writes stakeholder narratives. Cortex Search retrieves source context. The model cannot invent numbers because the evidence pack is the only numeric source. Plans export to Markdown or PDF. This keeps the demo reproducible and the AI auditable. Snowflake stores and governs the data; Gemma explains it.
+**Speaker notes:** The architecture is intentionally boring where it matters. Snowflake is the authoritative system: RAW, STAGED, FEATURES, APP and META schemas keyed by GEOID and vintage. USDA, Census, CDC, FEMA and SNAP retailer data land in RAW. Snowpark and SQL transforms normalize geography and build features. FastAPI exposes governed evidence, GeoJSON and plan endpoints; the React + TypeScript frontend renders the hosted map and detail panels. Streamlit remains only a rapid fallback path. For AI, we build a deterministic evidence pack JSON with values, ranks, sources and caveats. Gemma 3 4B IT receives only that pack and writes stakeholder narratives. Cortex Search retrieves source context. The model cannot invent numbers because the evidence pack is the only numeric source. Plans export to Markdown or PDF. This keeps the demo reproducible and the AI auditable. Snowflake stores and governs the data; FastAPI serves it; React makes it usable; Gemma explains it.
 
 **Visual direction:** Use the Mermaid diagram as the hero; highlight Snowflake as the governed source of truth, Gemma as the constrained narrative layer, and the evidence pack as the guardrail.
 
