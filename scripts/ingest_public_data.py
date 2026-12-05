@@ -17,6 +17,7 @@ import argparse
 import csv
 import io
 import json
+import os
 import sys
 import zipfile
 from datetime import datetime, timezone
@@ -114,6 +115,52 @@ def fetch(url, **kw):
     return r
 
 
+def _ring_area(ring):
+    return sum((ring[i][0] * ring[(i + 1) % len(ring)][1] -
+                ring[(i + 1) % len(ring)][0] * ring[i][1])
+               for i in range(len(ring))) / 2.0
+
+
+def _point_in_ring(point, ring):
+    x, y = point
+    inside = False
+    j = len(ring) - 1
+    for i in range(len(ring)):
+        xi, yi = ring[i]
+        xj, yj = ring[j]
+        if ((yi > y) != (yj > y)) and (x < (xj - xi) * (y - yi) / ((yj - yi) or 1e-12) + xi):
+            inside = not inside
+        j = i
+    return inside
+
+
+def group_polygon_rings(rings):
+    """Return GeoJSON polygons: exterior rings plus correctly nested holes.
+
+    TIGER shapefile parts may include disjoint exterior rings. Treating all
+    parts as rings of one Polygon makes disjoint land areas look like holes.
+    Shapefile polygon orientation identifies exteriors and holes; holes are
+    assigned to the exterior ring containing their first point.
+    """
+    exteriors, holes = [], []
+    for ring in rings:
+        # In lon/lat coordinates TIGER exterior rings are clockwise (negative signed area).
+        (exteriors if _ring_area(ring) < 0 else holes).append(ring)
+    if not exteriors and rings:
+        exteriors, holes = rings[:1], rings[1:]
+    polygons = [[ring] for ring in exteriors]
+    for hole in holes:
+        target = 0
+        point = hole[0]
+        for idx, polygon in enumerate(polygons):
+            if _point_in_ring(point, polygon[0]):
+                target = idx
+                break
+        if polygons:
+            polygons[target].append(hole)
+    return polygons
+
+
 def download_tiger_geoms(state_fips):
     """Download TIGER cartographic tracts, return {geoid: geometry (list of rings)}."""
     log(f"downloading TIGER tracts for state {state_fips} ...")
@@ -133,16 +180,17 @@ def download_tiger_geoms(state_fips):
         geoid = f"{rec['STATEFP']}{rec['COUNTYFP']}{rec['TRACTCE']}"
         if rec["COUNTYFP"] != COUNTY_FIPS[2:]:
             continue
-        parts = []
+        rings = []
         shape = sr.shape
         pts = shape.points
         for i, start in enumerate(shape.parts):
             end = shape.parts[i + 1] if i + 1 < len(shape.parts) else len(pts)
             ring = [[round(x, 6), round(y, 6)] for x, y in pts[start:end]]
             if len(ring) >= 4:
-                parts.append(ring)
-        geoms[geoid] = {"type": "Polygon" if len(parts) == 1 else "MultiPolygon",
-                        "coordinates": parts if len(parts) == 1 else [parts]}
+                rings.append(ring)
+        polygons = group_polygon_rings(rings)
+        geoms[geoid] = {"type": "Polygon" if len(polygons) == 1 else "MultiPolygon",
+                        "coordinates": polygons[0] if len(polygons) == 1 else polygons}
     log(f"TIGER: {len(geoms)} tracts in county {COUNTY_FIPS}")
     return geoms
 
@@ -150,6 +198,9 @@ def download_tiger_geoms(state_fips):
 def fetch_acs_tracts():
     get = "NAME," + ",".join(ACS_VARS)
     url = (f"{ACS_BASE}?get={get}&for=tract:*&in=state:{STATE_FIPS}+county:{COUNTY_FIPS[2:]}")
+    census_key = os.environ.get("CENSUS_API_KEY")
+    if census_key:
+        url += f"&key={census_key}"
     log("downloading ACS 2023 5-year tract data ...")
     try:
         rows = fetch(url).json()
