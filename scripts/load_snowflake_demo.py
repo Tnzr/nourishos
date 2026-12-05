@@ -47,7 +47,16 @@ def connect():
     return snowflake.connector.connect(**kwargs)
 
 
+def table_exists(cur, database, schema, table):
+    cur.execute(
+        f"SELECT COUNT(*) FROM {database}.INFORMATION_SCHEMA.TABLES "
+        "WHERE TABLE_SCHEMA = %s AND TABLE_NAME = %s",
+        (schema.upper(), table.upper()))
+    return cur.fetchone()[0] > 0
+
+
 def main():
+    replace_demo = "--replace-demo" in sys.argv
     database = require_identifier(os.getenv("SNOWFLAKE_DATABASE", "NOURISHOS"), "database name")
     rows = list(csv.DictReader(SCORES_CSV.open(encoding="utf-8")))
     if not rows:
@@ -70,8 +79,22 @@ def main():
         cur.execute(f"CREATE SCHEMA IF NOT EXISTS {database}.APP")
         cur.execute(f"CREATE SCHEMA IF NOT EXISTS {database}.META")
 
+        protected = [
+            table_exists(cur, database, "RAW", "PUBLIC_TRACT_SCORES"),
+            table_exists(cur, database, "FEATURES", "GEOGRAPHY_FOOD_SYSTEM"),
+            table_exists(cur, database, "META", "SOURCE_REGISTRY"),
+        ]
+        if any(protected) and not replace_demo:
+            raise RuntimeError(
+                "NourishOS Snowflake tables already exist; refusing to overwrite possible live data. "
+                "Re-run with --replace-demo only when intentionally replacing the hackathon fixture.")
+
+        create_raw = "CREATE OR REPLACE TABLE" if replace_demo else "CREATE TABLE"
+        create_feature = "CREATE OR REPLACE TABLE" if replace_demo else "CREATE TABLE"
+        create_registry = "CREATE OR REPLACE TABLE" if replace_demo else "CREATE TABLE"
+
         col_sql = ", ".join(f"{c.upper()} STRING" for c in columns)
-        cur.execute(f"CREATE OR REPLACE TABLE {database}.RAW.PUBLIC_TRACT_SCORES ({col_sql})")
+        cur.execute(f"{create_raw} {database}.RAW.PUBLIC_TRACT_SCORES ({col_sql})")
         insert_sql = (
             f"INSERT INTO {database}.RAW.PUBLIC_TRACT_SCORES "
             f"({', '.join(c.upper() for c in columns)}) VALUES "
@@ -83,12 +106,12 @@ def main():
             cur.executemany(insert_sql, [[r.get(c) for c in columns] for r in batch])
 
         cur.execute(
-            f"CREATE OR REPLACE TABLE {database}.FEATURES.GEOGRAPHY_FOOD_SYSTEM AS "
+            f"{create_feature} {database}.FEATURES.GEOGRAPHY_FOOD_SYSTEM AS "
             f"SELECT * FROM {database}.RAW.PUBLIC_TRACT_SCORES"
         )
 
         reg_sql = ", ".join(f"{c.upper()} STRING" for c in registry_columns)
-        cur.execute(f"CREATE OR REPLACE TABLE {database}.META.SOURCE_REGISTRY ({reg_sql})")
+        cur.execute(f"{create_registry} {database}.META.SOURCE_REGISTRY ({reg_sql})")
         if registry:
             reg_insert = (
                 f"INSERT INTO {database}.META.SOURCE_REGISTRY "
@@ -116,6 +139,7 @@ def main():
             "tract_rows": count,
             "affordability_rows": affordability,
             "source_rows": len(registry),
+            "replace_demo": replace_demo,
         }))
     finally:
         conn.close()

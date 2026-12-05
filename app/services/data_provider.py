@@ -104,8 +104,8 @@ class SnowflakeProvider:
                 "user": self.cfg["SNOWFLAKE_USER"],
                 "role": self.cfg.get("SNOWFLAKE_ROLE") or None,
                 "warehouse": self.cfg.get("SNOWFLAKE_WAREHOUSE") or None,
-                "database": self.cfg.get("SNOWFLAKE_DATABASE", "NOURISHOS"),
-                "schema": self.cfg.get("SNOWFLAKE_SCHEMA", "APP"),
+                "database": self.cfg.get("SNOWFLAKE_DATABASE") or "NOURISHOS",
+                "schema": self.cfg.get("SNOWFLAKE_SCHEMA") or "APP",
             }
             if self.cfg.get("SNOWFLAKE_PAT"):
                 kwargs["token"] = self.cfg["SNOWFLAKE_PAT"]
