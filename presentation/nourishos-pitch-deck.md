@@ -101,7 +101,7 @@
 ## Slide 8 — Snowflake + Gemma Architecture
 
 - Ingest USDA, Census, CDC, FEMA and SNAP data into Snowflake RAW.
-- Snowpark and SQL transforms build STAGED and FEATURE_MART with GEOID keys.
+- Snowpark and SQL transforms build STAGED, FEATURES and APP views with GEOID keys.
 - Streamlit in Snowflake renders maps, original indicators and derived scores.
 - Evidence pack JSON constrains Gemma 3 4B IT to cited, multilingual plans.
 - Cortex Search retrieves source context; exports flow to PDF/Markdown.
@@ -114,8 +114,9 @@ flowchart LR
   D[FEMA NRI] --> R
   E[SNAP Retailers] --> R
   R --> S[STAGED<br/>normalize GEOID + vintage]
-  S --> F[FEATURE_MART<br/>original + derived indicators]
-  F --> G[Streamlit in Snowflake<br/>map layers + detail panel]
+  S --> F[FEATURES<br/>original + derived indicators]
+  F --> A[APP<br/>serving views + governance metadata]
+  A --> G[Streamlit in Snowflake<br/>map layers + detail panel]
   F --> H[Evidence Pack JSON<br/>values, ranks, sources, caveats]
   H --> I[Gemma 3 4B IT<br/>stakeholder narratives]
   F --> J[Cortex Search<br/>source retrieval]
@@ -124,7 +125,7 @@ flowchart LR
   G --> K
 ```
 
-**Speaker notes:** The architecture is intentionally boring where it matters. Snowflake is the authoritative system: RAW, STAGED and FEATURE_MART schemas keyed by GEOID and vintage. USDA, Census, CDC, FEMA and SNAP retailer data land in RAW. Snowpark and SQL transforms normalize geography and build features. Streamlit in Snowflake renders the map and detail panels. For AI, we build a deterministic evidence pack JSON with values, ranks, sources and caveats. Gemma 3 4B IT receives only that pack and writes stakeholder narratives. Cortex Search retrieves source context. The model cannot invent numbers because the evidence pack is the only numeric source. Plans export to Markdown or PDF. This keeps the demo reproducible and the AI auditable. Snowflake stores and governs the data; Gemma explains it.
+**Speaker notes:** The architecture is intentionally boring where it matters. Snowflake is the authoritative system: RAW, STAGED, FEATURES, APP and META schemas keyed by GEOID and vintage. USDA, Census, CDC, FEMA and SNAP retailer data land in RAW. Snowpark and SQL transforms normalize geography and build features. Streamlit in Snowflake renders the map and detail panels. For AI, we build a deterministic evidence pack JSON with values, ranks, sources and caveats. Gemma 3 4B IT receives only that pack and writes stakeholder narratives. Cortex Search retrieves source context. The model cannot invent numbers because the evidence pack is the only numeric source. Plans export to Markdown or PDF. This keeps the demo reproducible and the AI auditable. Snowflake stores and governs the data; Gemma explains it.
 
 **Visual direction:** Use the Mermaid diagram as the hero; highlight Snowflake as the governed source of truth, Gemma as the constrained narrative layer, and the evidence pack as the guardrail.
 
@@ -160,13 +161,13 @@ flowchart LR
 
 ## Slide 11 — Roadmap and Asks
 
-- Now: working Florida demo with Snowflake, Gemma, map layers and exportable plans.
+- Now: documentation and implementation specifications complete; Florida demo build in progress.
 - 30 days: validate indicators with a county food council and community partners.
 - 90 days: Miami-Dade pilot, three plans, grant submission, baseline metrics.
 - Asks: Snowflake credits, Gemma inference, public-data partners, pilot host, policy mentors.
 - Next: national tract-level coverage, collaborative proposals, public-comment workflow.
 
-**Speaker notes:** We are not pitching a future prototype. The Florida demo works today: Snowflake pipeline, map layers, original and derived indicators, Gemma-generated plans and export. The next 30 days are validation with a county food council and community partners. The 90-day pilot turns the demo into three real plans and a grant submission. To get there we need Snowflake credits, Gemma inference, public-data partners, a pilot host and policy mentors. After the pilot, we expand to national tract-level coverage, collaborative proposals and a public-comment workflow. The roadmap is staged because trust is staged. We prove the method in one county, document it, and then scale the same reproducible pipeline. That is how a hackathon project becomes public infrastructure.
+**Speaker notes:** We are pitching a focused implementation path, not a vague concept. The documentation, data contracts, Snowflake architecture, Gemma guardrails and multi-agent build plan are complete; the Florida demo is the immediate implementation milestone. The next 30 days are validation with a county food council and community partners. The 90-day pilot turns the demo into three real plans and a grant submission. To get there we need Snowflake credits, Gemma inference, public-data partners, a pilot host and policy mentors. After the pilot, we expand to national tract-level coverage, collaborative proposals and a public-comment workflow. The roadmap is staged because trust is staged. We prove the method in one county, document it, and then scale the same reproducible pipeline. That is how a hackathon project becomes public infrastructure.
 
 **Visual direction:** Three-horizon roadmap—now, 30 days, 90 days—with asks displayed as five partner icons and a national-scale horizon line.
 

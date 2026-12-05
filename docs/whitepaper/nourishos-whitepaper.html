@@ -280,8 +280,8 @@ img + em, img + p em { font-size:8.8pt; }
         B1[&quot;RAW: immutable landing, source metadata&quot;]
         B2[&quot;STAGED: typed, GEOID-keyed, vintage registry&quot;]
         B3[&quot;FEATURES: normalized 0-100 indicators&quot;]
-        B4[&quot;MARTS: derived signals, composite index&quot;]
-        B5[&quot;SERVING: API views + Cortex Search index&quot;]
+        B4[&quot;APP: serving views, composite index + Cortex Search&quot;]
+        B5[&quot;META: weights, source registry, audit metadata&quot;]
         B6[&quot;Streamlit in Snowflake: map, layers, detail panels&quot;]
     end
 
@@ -301,10 +301,10 @@ img + em, img + p em { font-size:8.8pt; }
     B1 --&gt; B2
     B2 --&gt; B3
     B3 --&gt; B4
-    B4 --&gt; B5
-    B5 --&gt; B6
-    B5 --&gt; C1
+    B4 --&gt; B6
     B4 --&gt; C1
+    B3 --&gt; C1
+    B5 -. weights + lineage .-&gt; B3
     B6 --&gt; C1
     C1 --&gt; C2
     C2 --&gt; C3
@@ -356,7 +356,7 @@ img + em, img + p em { font-size:8.8pt; }
 <tr>
 <td>0 — Data foundation</td>
 <td>Florida subset ingest: ACS, FARA/SRAM, Food Environment Atlas, CDC PLACES, FEMA NRI, SNAP retailers [3][5][9][11][14][16]</td>
-<td>RAW/STAGED/FEATURES/MARTS schemas; vintage registry; lineage documentation</td>
+<td>RAW/STAGED/FEATURES/APP/META schemas; vintage registry; lineage documentation</td>
 <td>Every table reproducible from a documented script</td>
 </tr>
 <tr>

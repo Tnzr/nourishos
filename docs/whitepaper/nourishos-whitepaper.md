@@ -189,8 +189,8 @@ flowchart TB
         B1["RAW: immutable landing, source metadata"]
         B2["STAGED: typed, GEOID-keyed, vintage registry"]
         B3["FEATURES: normalized 0-100 indicators"]
-        B4["MARTS: derived signals, composite index"]
-        B5["SERVING: API views + Cortex Search index"]
+        B4["APP: serving views, composite index + Cortex Search"]
+        B5["META: weights, source registry, audit metadata"]
         B6["Streamlit in Snowflake: map, layers, detail panels"]
     end
 
@@ -210,10 +210,10 @@ flowchart TB
     B1 --> B2
     B2 --> B3
     B3 --> B4
-    B4 --> B5
-    B5 --> B6
-    B5 --> C1
+    B4 --> B6
     B4 --> C1
+    B3 --> C1
+    B5 -. weights + lineage .-> B3
     B6 --> C1
     C1 --> C2
     C2 --> C3
@@ -275,7 +275,7 @@ Gemma 3 open-weight models are available in 1B, 4B, 12B, and 27B parameter sizes
 
 | Phase | Scope | Key deliverables | Exit criteria |
 |---|---|---|---|
-| 0 — Data foundation | Florida subset ingest: ACS, FARA/SRAM, Food Environment Atlas, CDC PLACES, FEMA NRI, SNAP retailers [3][5][9][11][14][16] | RAW/STAGED/FEATURES/MARTS schemas; vintage registry; lineage documentation | Every table reproducible from a documented script |
+| 0 — Data foundation | Florida subset ingest: ACS, FARA/SRAM, Food Environment Atlas, CDC PLACES, FEMA NRI, SNAP retailers [3][5][9][11][14][16] | RAW/STAGED/FEATURES/APP/META schemas; vintage registry; lineage documentation | Every table reproducible from a documented script |
 | 1 — Map and detail | Streamlit in Snowflake dashboard; geography selector; layer toggles; tract and county panels | Live map; original-data table beside normalized scores; confidence flags | A planner can answer "where is need highest?" unaided |
 | 2 — Evidence and narrative | Evidence pack builder; Gemma integration; guardrail validator | Four audience narratives with field citations; validator test suite | Numeric whitelist rejects 100% of injected unsupported figures |
 | 3 — Planning outputs | Scenario comparison; plan export; policy brief export | Markdown/PDF development plan; one-page proposal | Exported plan passes human review against a rubric |

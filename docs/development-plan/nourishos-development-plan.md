@@ -99,7 +99,7 @@ The data workstream implements White Paper §4.1 and §7. Three schemas carry th
 | `STAGED.INDICATOR_LONG` | GEOID × indicator × vintage | `geoid, geo_level, indicator_id, value, unit, source_id, vintage, confidence, license` | GEOID regex; non-null indicator_id; unit whitelist |
 | `FEATURES.INDICATOR_NORMALIZED` | GEOID × indicator × comparison cohort | `raw_value, percentile_0_100, orientation, cohort_geoid, weights_version` | Percentile bounds 0–100; cohort coverage ≥ 95% |
 | `FEATURES.GEO_SIGNAL` | GEOID × signal | `signal_id, score_0_100, components_json, weights_version, computed_at, freshness_days` | Weights version exists; components sum correctly |
-| `APP.GEO_PROFILE_V1` | GEOID | join of signals, raw indicators, confidence | Row count matches MARTS |
+| `APP.GEO_PROFILE_V1` | GEOID | join of signals, raw indicators, confidence | Row count matches FEATURES.GEO_SIGNAL |
 
 `STAGED.INDICATOR_LONG` is the integration contract. Every new source must emit this shape through `nourishos/ingest/registry.py`, which registers source ID, native geography, vintage, license, and refresh cadence. The data dictionary in `docs/data-dictionary.md` is generated from the registry—not hand-maintained.
 
@@ -188,7 +188,7 @@ The AI workstream implements White Paper §8. The evidence pack is produced by `
 3. **Prohibited constructions.** Reject causal health-cost claims, definitive ROI statements, and deficit framing.
 4. **Uncertainty statements.** Require low-confidence or stale inputs to be described as such.
 5. **Human review.** Mark output `status: draft` until a named reviewer approves.
-6. **Audit logging.** Persist prompt, evidence pack, model version, output, and validation result to `MARTS.AI_AUDIT_LOG`.
+6. **Audit logging.** Persist prompt, evidence pack, model version, output, and validation result to `META.AI_AUDIT_LOG`.
 
 `nourishos/ai/audit.py` writes the audit record; `tests/redteam/` holds prompts designed to induce invented partners, unsupported ROI, and causal health claims.
 
@@ -219,7 +219,7 @@ Two interfaces are sufficient for the MVP and stable through the pilot.
 
 `nourishos/api/models.py` defines Pydantic models for both contracts. `nourishos/api/service.py` exposes them via FastAPI for local development; in Snowflake, the same functions are called from Streamlit and from a Snowpark Python stored procedure. `GET /health` returns schema versions, weights versions, and last refresh timestamp.
 
-Scenario comparison uses `scenario_id` values from `MARTS.SCENARIO_REGISTRY` (`mobile_market`, `community_garden`, `hydroponic_greenhouse`, `snap_incentive`, `food_hub`, `transit_improvement`). Scenario parameters are user-adjustable and always labeled as assumptions (White Paper §6, §12).
+Scenario comparison uses `scenario_id` values from `META.SCENARIO_REGISTRY` (`mobile_market`, `community_garden`, `hydroponic_greenhouse`, `snap_incentive`, `food_hub`, `transit_improvement`). Scenario parameters are user-adjustable and always labeled as assumptions (White Paper §6, §12).
 
 ---
 
@@ -262,7 +262,7 @@ The critical path is the shortest sequence that produces a defensible two-minute
 | Window | Task | Owner | Done when |
 |---|---|---|---|
 | T-180 to T-150 | Freeze scope: Miami-Dade county plus three tracts; four layers; two narratives; one export | Product Lead | Scope written in `docs/demo-script.md`; no new features admitted |
-| T-150 to T-105 | Create `RAW`, `STAGED`, `FEATURES`, `MARTS`; load ACS, PLACES, SNAP retailers, FARA/SRAM for Florida | Data Lead | `SELECT count(*)` returns expected row counts; GEOID coverage check passes |
+| T-150 to T-105 | Create `RAW`, `STAGED`, `FEATURES`, `APP`, `META`; load ACS, PLACES, SNAP retailers, FARA/SRAM for Florida | Data Lead | `SELECT count(*)` returns expected row counts; GEOID coverage check passes |
 | T-105 to T-75 | Compute Access Gap, Nutrition–Health Burden, Production Opportunity, Resilience, Food Sovereignty Score with `food_sovereignty_v1.0.0` | Scoring Lead | Three tracts return scores; components visible |
 | T-75 to T-50 | Build Streamlit map, layer toggles, detail panel with raw-beside-derived table | Frontend Lead | A judge can select a tract and see evidence without assistance |
 | T-50 to T-30 | Build evidence pack for selected tract; call Gemma; render city plan and Spanish resident summary | AI Lead | Numeric whitelist passes; no unsupported figures |
@@ -347,7 +347,7 @@ Controls include: source attribution and license notes carried in RAW and surfac
 | Gemma invents numbers or partners | Medium | High | Numeric whitelist; citation resolution; red-team regression; human review |
 | Overclaimed ROI or causal health benefit | Medium | High | Prohibited-construction checks; scenario labels; associational language only |
 | Deficit framing of neighborhoods | Medium | Medium | Style guide; validator blocklist; community review before public release |
-| Snowflake cost overrun in pilot | Low | Medium | Consumption monitoring; trial account for demo; query budgets in `SERVING` |
+| Snowflake cost overrun in pilot | Low | Medium | Consumption monitoring; trial account for demo; query budgets in `APP` |
 | Data license restricts redistribution | Medium | Medium | License notes in RAW; export review; no redistribution without terms |
 | Demo failure on hackathon day | Medium | High | Template fallback; pre-loaded data; two rehearsals; backup recording |
 

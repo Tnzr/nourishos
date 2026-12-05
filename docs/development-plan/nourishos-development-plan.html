@@ -214,7 +214,7 @@ scripts/
 <td><code>APP.GEO_PROFILE_V1</code></td>
 <td>GEOID</td>
 <td>join of signals, raw indicators, confidence</td>
-<td>Row count matches MARTS</td>
+<td>Row count matches FEATURES.GEO_SIGNAL</td>
 </tr>
 </tbody>
 </table>
@@ -282,7 +282,7 @@ scripts/
 <li><strong>Prohibited constructions.</strong> Reject causal health-cost claims, definitive ROI statements, and deficit framing.</li>
 <li><strong>Uncertainty statements.</strong> Require low-confidence or stale inputs to be described as such.</li>
 <li><strong>Human review.</strong> Mark output <code>status: draft</code> until a named reviewer approves.</li>
-<li><strong>Audit logging.</strong> Persist prompt, evidence pack, model version, output, and validation result to <code>MARTS.AI_AUDIT_LOG</code>.</li>
+<li><strong>Audit logging.</strong> Persist prompt, evidence pack, model version, output, and validation result to <code>META.AI_AUDIT_LOG</code>.</li>
 </ol>
 <p><code>nourishos/ai/audit.py</code> writes the audit record; <code>tests/redteam/</code> holds prompts designed to induce invented partners, unsupported ROI, and causal health claims.</p>
 <hr />
@@ -320,7 +320,7 @@ scripts/
 </tbody>
 </table>
 <p><code>nourishos/api/models.py</code> defines Pydantic models for both contracts. <code>nourishos/api/service.py</code> exposes them via FastAPI for local development; in Snowflake, the same functions are called from Streamlit and from a Snowpark Python stored procedure. <code>GET /health</code> returns schema versions, weights versions, and last refresh timestamp.</p>
-<p>Scenario comparison uses <code>scenario_id</code> values from <code>MARTS.SCENARIO_REGISTRY</code> (<code>mobile_market</code>, <code>community_garden</code>, <code>hydroponic_greenhouse</code>, <code>snap_incentive</code>, <code>food_hub</code>, <code>transit_improvement</code>). Scenario parameters are user-adjustable and always labeled as assumptions (White Paper §6, §12).</p>
+<p>Scenario comparison uses <code>scenario_id</code> values from <code>META.SCENARIO_REGISTRY</code> (<code>mobile_market</code>, <code>community_garden</code>, <code>hydroponic_greenhouse</code>, <code>snap_incentive</code>, <code>food_hub</code>, <code>transit_improvement</code>). Scenario parameters are user-adjustable and always labeled as assumptions (White Paper §6, §12).</p>
 <hr />
 <h2 id="9-documentation-and-qa-workstreams">9. Documentation and QA Workstreams</h2>
 <p>Documentation is a ship-blocking deliverable, not an afterthought. <code>docs/runbook.md</code> must let a judge clone the repository, set four environment variables, run <code>scripts/bootstrap.sql</code>, <code>python scripts/load_all.py --state FL</code>, and launch the app without asking a question. <code>docs/methodology.md</code> publishes weights, formulas, sensitivity method, and limitations. <code>docs/data-dictionary.md</code> is generated from the ingest registry.</p>
@@ -419,7 +419,7 @@ scripts/
 </tr>
 <tr>
 <td>T-150 to T-105</td>
-<td>Create <code>RAW</code>, <code>STAGED</code>, <code>FEATURES</code>, <code>MARTS</code>; load ACS, PLACES, SNAP retailers, FARA/SRAM for Florida</td>
+<td>Create <code>RAW</code>, <code>STAGED</code>, <code>FEATURES</code>, <code>APP</code>, <code>META</code>; load ACS, PLACES, SNAP retailers, FARA/SRAM for Florida</td>
 <td>Data Lead</td>
 <td><code>SELECT count(*)</code> returns expected row counts; GEOID coverage check passes</td>
 </tr>
@@ -587,7 +587,7 @@ scripts/
 <td>Snowflake cost overrun in pilot</td>
 <td>Low</td>
 <td>Medium</td>
-<td>Consumption monitoring; trial account for demo; query budgets in <code>SERVING</code></td>
+<td>Consumption monitoring; trial account for demo; query budgets in <code>APP</code></td>
 </tr>
 <tr>
 <td>Data license restricts redistribution</td>
