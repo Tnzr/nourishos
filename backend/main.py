@@ -1,0 +1,252 @@
+"""
+NourishOS FastAPI backend (primary demo surface).
+
+Serves the Miami-Dade tract extract from data/processed/tract_scores.csv and
+data/sample/tract_geometry.geojson in demo mode, reusing the same evidence-pack
+and planner services as the Streamlit reference implementation (app/).
+
+Mode labeling is contractual:
+  - DEMO_MODE=true (default) -> bundled public-data extract, NOT a live
+    Snowflake session.
+  - Live Snowflake only when credentials exist in .env and DEMO_MODE=false.
+"""
+import hashlib
+import json
+import os
+import sys
+import time
+from pathlib import Path
+from threading import Lock
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from fastapi import FastAPI, HTTPException, Request, Response  # noqa: E402
+from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
+from fastapi.middleware.gzip import GZipMiddleware  # noqa: E402
+from fastapi.staticfiles import StaticFiles  # noqa: E402
+from pydantic import BaseModel, Field  # noqa: E402
+
+from app.services.ai_planner import LANGS, STAKEHOLDERS, get_planner  # noqa: E402
+from app.services.data_provider import get_provider  # noqa: E402
+from app.services.evidence_pack import build_evidence_pack  # noqa: E402
+from app.services.outreach import build_outreach_packet, flyer_svg  # noqa: E402
+
+app = FastAPI(title="NourishOS API", version="prototype.v0.1")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # hackathon demo: frontend runs on any local/static host
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
+)
+app.add_middleware(GZipMiddleware, minimum_size=1024)
+
+LAYER_COLUMNS = [
+    ("score_food_access_gap_score", "Food Access Gap", "higher_need"),
+    ("score_affordability_need_score", "Affordability Need", "higher_need"),
+    ("score_nutrition_health_burden_score", "Nutrition-Health Burden", "higher_need"),
+    ("score_production_opportunity_score", "Production Opportunity", "higher_opportunity"),
+    ("score_resilience_risk_score", "Resilience Risk", "higher_risk"),
+    ("score_food_sovereignty_score", "Food Sovereignty Score", "higher_need"),
+    ("score_intervention_priority_score", "Intervention Priority", "higher_priority"),
+]
+
+provider = get_provider()
+
+
+def _f(v):
+    try:
+        return float(v) if v not in (None, "") else None
+    except (TypeError, ValueError):
+        return None
+
+
+@app.get("/api/health")
+def health():
+    return {
+        "status": "ok",
+        "mode": provider.mode,
+        "mode_label": provider.mode_label,
+        "methodology_version": "prototype.v0.1",
+        "tracts": len(provider.scores),
+        "layers": [c for c, _, _ in LAYER_COLUMNS],
+    }
+
+
+@app.get("/api/summary")
+def summary():
+    rows = provider.scores
+    fs = [_f(r.get("score_food_sovereignty_score")) for r in rows]
+    fs = [v for v in fs if v is not None]
+    priority = sorted(
+        ({"geography_id": r["geography_id"],
+          "intervention_priority_score": _f(r.get("score_intervention_priority_score")),
+          "food_sovereignty_score": _f(r.get("score_food_sovereignty_score"))}
+         for r in rows),
+        key=lambda d: d["intervention_priority_score"] or 0, reverse=True)[:10]
+    return {
+        "mode": provider.mode,
+        "mode_label": provider.mode_label,
+        "methodology_version": "prototype.v0.1",
+        "tract_count": len(rows),
+        "mean_food_sovereignty_score": round(sum(fs) / len(fs), 1) if fs else None,
+        "lila_tracts": sum(1 for r in rows if _f(r.get("low_income_low_access_flag")) == 1.0),
+        "top_priority_geographies": priority,
+        "sources": provider.source_registry(),
+    }
+
+
+@app.get("/api/leads")
+def leads(limit: int = 12, lila_only: bool = False):
+    """Ranked economic-development leads: where unmet need meets production
+    opportunity. Prototype heuristic (see methodology_note) — not a validated
+    economic index, and every figure comes straight from the scored extract.
+    """
+    need_dims = [
+        ("score_food_access_gap_score", "Food Access Gap"),
+        ("score_affordability_need_score", "Affordability Need"),
+        ("score_nutrition_health_burden_score", "Nutrition-Health Burden"),
+    ]
+    out = []
+    for r in provider.scores:
+        if lila_only and _f(r.get("low_income_low_access_flag")) != 1.0:
+            continue
+        need_vals = [(lbl, _f(r.get(col))) for col, lbl in need_dims]
+        need_vals = [(lbl, v) for lbl, v in need_vals if v is not None]
+        opportunity = _f(r.get("score_production_opportunity_score"))
+        if not need_vals or opportunity is None:
+            continue
+        need_index = round(sum(v for _, v in need_vals) / len(need_vals), 1)
+        lead_score = round(0.55 * need_index + 0.45 * opportunity, 1)
+        drivers = sorted(need_vals, key=lambda kv: kv[1], reverse=True)[:2]
+        out.append({
+            "geography_id": r["geography_id"],
+            "lead_score": lead_score,
+            "need_index": need_index,
+            "opportunity_index": round(opportunity, 1),
+            "intervention_priority_score": _f(r.get("score_intervention_priority_score")),
+            "population": _f(r.get("population")),
+            "low_income_low_access": _f(r.get("low_income_low_access_flag")) == 1.0,
+            "median_income": _f(r.get("median_income")),
+            "poverty_rate": _f(r.get("poverty_rate")),
+            "drivers": [{"label": lbl, "value": round(v, 1)} for lbl, v in drivers],
+            "rationale": (
+                f"Need {need_index} (driven by {drivers[0][0]}) with production "
+                f"opportunity {round(opportunity, 1)} — unmet demand and land/"
+                f"production leverage coincide."
+            ),
+        })
+    out.sort(key=lambda d: d["lead_score"], reverse=True)
+    return {
+        "methodology_note": (
+            "Prototype lead score = 0.55 × mean(access gap, affordability need, "
+            "nutrition-health burden) + 0.45 × production opportunity. A screening "
+            "heuristic to prioritise outreach, not a forecast of impact."
+        ),
+        "count": len(out),
+        "leads": out[: max(1, min(limit, 200))],
+    }
+
+
+@app.get("/api/outreach/{geoid}")
+def outreach(geoid: str, request: Request):
+    row = provider.get_geography(str(geoid))
+    if row is None:
+        raise HTTPException(404, f"Unknown geography {geoid}")
+    return build_outreach_packet(row, str(request.base_url))
+
+
+@app.get("/api/outreach/{geoid}/flyer.svg")
+def outreach_flyer(geoid: str, request: Request):
+    row = provider.get_geography(str(geoid))
+    if row is None:
+        raise HTTPException(404, f"Unknown geography {geoid}")
+    packet = build_outreach_packet(row, str(request.base_url))
+    return Response(content=flyer_svg(packet), media_type="image/svg+xml")
+
+
+@app.get("/api/geojson")
+def geojson():
+    fc = provider.scored_geometry()
+    # Flatten scores to top-level properties for MapLibre data expressions.
+    for f in fc.get("features", []):
+        scores = f["properties"].pop("scores", {})
+        f["properties"].update(scores)
+    return fc
+
+
+@app.get("/api/geographies")
+def geographies():
+    return provider.list_geographies()
+
+
+@app.get("/api/geography/{geoid}")
+def geography(geoid: str):
+    row = provider.get_geography(str(geoid))  # GEOIDs stay strings end to end
+    if row is None:
+        raise HTTPException(404, f"Unknown geography {geoid}")
+    return build_evidence_pack(row)
+
+
+class PlanRequest(BaseModel):
+    geography_id: str = Field(min_length=11, max_length=11)  # tract GEOID, kept as string
+    audience: str
+    language: str = "en"
+
+
+# Plan generation can call a paid inference endpoint when Gemma is configured.
+# Cache repeat requests and apply a conservative process-local rate limit so the
+# unauthenticated hackathon demo cannot be used to drain operator quota.
+PLAN_CACHE = {}
+PLAN_REQUEST_TIMES = {}
+PLAN_LOCK = Lock()
+PLAN_RATE_LIMIT = int(os.getenv("PLAN_RATE_LIMIT_PER_MINUTE", "12"))
+
+
+def _plan_rate_check(client_key):
+    now = time.monotonic()
+    with PLAN_LOCK:
+        times = PLAN_REQUEST_TIMES.setdefault(client_key, [])
+        while times and now - times[0] > 60:
+            times.pop(0)
+        if len(times) >= PLAN_RATE_LIMIT:
+            raise HTTPException(429, "Plan generation rate limit reached; retry in a minute")
+        times.append(now)
+        if len(PLAN_REQUEST_TIMES) > 5000:
+            PLAN_REQUEST_TIMES.pop(next(iter(PLAN_REQUEST_TIMES)), None)
+
+
+def _evidence_fingerprint(row):
+    payload = json.dumps(row, sort_keys=True, default=str, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:24]
+
+
+@app.post("/api/plan")
+def plan(req: PlanRequest, request: Request):
+    audience = {"state_econ_dev": "state"}.get(req.audience, req.audience)
+    if audience not in STAKEHOLDERS or req.language not in LANGS:
+        raise HTTPException(422, "Unsupported audience or language")
+    row = provider.get_geography(str(req.geography_id))
+    if row is None:
+        raise HTTPException(404, f"Unknown geography {req.geography_id}")
+    cache_key = (str(req.geography_id), audience, req.language, _evidence_fingerprint(row))
+    if cache_key in PLAN_CACHE:
+        return PLAN_CACHE[cache_key]
+    client_host = request.client.host if request.client else "unknown"
+    _plan_rate_check(client_host)
+    pack = build_evidence_pack(row)
+    planner, provider_status = get_planner()
+    text, meta = planner.generate(pack, audience, req.language)
+    meta["provider_status"] = provider_status
+    result = {"plan_markdown": text, "meta": meta, "geography_id": str(req.geography_id),
+              "audience": audience, "language": req.language}
+    if len(PLAN_CACHE) < 1000:
+        PLAN_CACHE[cache_key] = result
+    return result
+
+
+# Static hosting of the built frontend (npm run build) — one process serves the
+# UI and the API on the same origin. Mounted last so /api routes take priority.
+_DIST = ROOT / "frontend" / "dist"
+if _DIST.is_dir():
+    app.mount("/", StaticFiles(directory=str(_DIST), html=True), name="frontend")

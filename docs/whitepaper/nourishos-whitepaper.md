@@ -303,7 +303,7 @@ The hackathon demonstration covers Phases 0 through 3 on Miami-Dade within the t
 
 ## 12. Limitations
 
-*Vintage heterogeneity.* Source data range from annual to multi-year to decennial. A tract's access measure may reflect 2025 retailer records while its demographic context reflects a 2019–2023 ACS five-year estimate [4][14].
+*Vintage heterogeneity.* Source data range from annual to multi-year to decennial. A tract's access measure may reflect 2025 retailer records while its demographic context reflects a 2020–2024 ACS five-year estimate [4][14].
 
 *Modeled inputs.* Map the Meal Gap estimates are modeled from state-level relationships, not observed at the county or tract level, and carry estimation error that propagates into any composite [6].
 

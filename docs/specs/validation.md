@@ -1,25 +1,179 @@
-# NourishOS Validation Log
+# Validation Log — NourishOS
 
-| Check | Status | Evidence | Notes |
-|---|---|---|---|
-| Repository contains hackathon structure | Pass | `devpost/`, `prototype/`, `presentation/`, `demo-video/` preserved | Imported into `Tnzr/nourishos` on 2026-12-05 |
-| Agent operating context exists | Pass | `AGENTS.md` | Includes 4 PM deadline and sponsor constraints |
-| Research source brief exists | Pass | `docs/research/source-brief.md` | Cites USDA, CDC, Census, FEMA, Snowflake and Gemma sources |
-| Data contract exists | Pass | `docs/specs/data-contract.md` | Requires review by implementation agents |
-| Multi-agent dispatch exists | Pass | `docs/specs/openmel-dispatch.md` | Ready for OpenMel delegation |
-| Snowflake SQL exists | Pass | `sql/001_create_schemas.sql`, `sql/002_create_tables.sql`, `sql/003_feature_marts.sql` | DDL is idempotent; live execution pending credentials |
-| White paper complete | Pass | `docs/whitepaper/nourishos-whitepaper.md` and `NourishOS-White-Paper.pdf` | 19-page print-ready export with technical diagrams |
-| Business plan complete | Pass | `docs/business-plan/nourishos-business-plan.md` and `NourishOS-Business-Plan.pdf` | 13-page print-ready export |
-| Development plan complete | Pass | `docs/development-plan/nourishos-development-plan.md` and `NourishOS-Development-Plan.pdf` | 21-page print-ready export referencing the white paper |
-| Pitch deck complete | Pass | `presentation/NourishOS-Pitch-Deck.pptx` | 12-slide PowerPoint generated; visual QA pending |
-| Devpost copy drafted | Pass | `devpost/nourishos-devpost.md` | Must be updated with final demo/prototype links |
-| Demo video script drafted | Pass | `demo-video/script.md` | Ready for ElevenLabs narration after visuals stabilize |
-| README updated | Pass | `README.md` | Hackathon status section must be updated after implementation |
-| Diagram generation reproducible | Pass | `scripts/generate_diagrams.py` | 11 PNG diagrams regenerated successfully |
-| PDF rendering reproducible | Pass | `scripts/render_docs.py` | Browser headers/footers suppressed in final export |
-| App runs in demo mode | Not started | — | Implementation pending |
-| Map renders real geographies | Not started | — | Implementation pending |
-| Gemma integration tested | Not started | — | Credentials/provider not yet configured |
-| Deterministic fallback tested | Not started | — | Implementation pending |
-| Prototype setup verified | Not started | — | Implementation pending |
-| Demo screenshots/video | Not started | — | Implementation pending |
+Hackathon validation evidence. Newest first. Every claim lists how it was checked.
+
+## 2026-12-05 — Agentic outreach packet + QR flyer prototype
+
+**Added:** `/api/outreach/{geoid}` generates an evidence-bound outreach packet for any tract: investment thesis, transparent scenario benefit-cost screening, seeded institutions/NGOs/community networks, outreach email/call script, petition draft, deep link, QR code and personalized SVG flyer. `/api/outreach/{geoid}/flyer.svg` serves the print-ready flyer artifact.
+
+**Important boundary:** all target records are seeded demo records with `verification_required=true`. The packet explicitly states that NourishOS does **not** send outreach, submit petitions, contact officials or publish marketing without human verification and approval. Capital ranges are illustrative planning assumptions, not vendor quotes or validated ROI forecasts.
+
+**Verified (commands + outputs observed):**
+
+- `python -m pytest tests -q` → **28 passed** after adding outreach regression tests.
+- `cd frontend && npm run build` → strict TypeScript + Vite production build green.
+- Live server restarted after clearing a stale pre-outreach uvicorn process:
+  - `/api/outreach/12086011408` → HTTP 200, `Miami-Dade Census Tract 0114.08`, recommended `Greenhouse/hydroponic workforce pilot`, 6 seeded targets, petition goal 209.
+  - `/api/outreach/12086011408/flyer.svg` → HTTP 200 `image/svg+xml`, approximately 33 kB personalized flyer with QR matrix.
+- Frontend leads UI now exposes an **Outreach packet** expansion per ranked lead with thesis metrics, scenario comparison, target qualification, copy/download actions and flyer preview.
+- Durable generated artifact captured at `assets/screenshots/outreach_flyer_example.svg`.
+
+## 2026-12-05 — React/FastAPI vertical slice (feat/p0-mvp)
+
+**Verified (commands + outputs observed):**
+
+- `python -m pytest tests -q` → **22 passed** (scoring 8, evidence/planner 5, backend API 9,
+  incl. demo-mode labeling, GEOID string preservation, N/A-not-zero policy,
+  `template_fallback` provenance, no unsourced numbers in plans).
+- `cd frontend && npm run build` → **tsc strict + vite build OK**
+  (`dist/index.html` 0.43 kB, JS 963.84 kB / gzip 270 kB). Static-buildable, host-ready.
+- Backend endpoints over HTTP (localhost:8000, observed 200s):
+  - `/api/health` → mode `demo`, label contains "not a live Snowflake session", 706 tracts, 7 layers.
+  - `/api/summary` → 706 tracts, mean Food Sovereignty 50.1, **28 LILA tracts** (real USDA flags),
+    top-10 priority geographies, 5 source-registry entries + 1 documented gap.
+  - `/api/geojson` → FeatureCollection, properties flattened for MapLibre
+    (`score_*` at top level), GEOIDs as strings.
+  - `/api/geography/12086011408` → evidence pack `nourishos.evidence.v1`:
+    original PLACES/SRAM/NRI values beside normalized scores, 6 missing fields as
+    N/A entries (ACS gap), completeness 62.5%, methodology weights, 3 caveats.
+  - `POST /api/plan` (12086011408, city_county, en) → 200; `meta.provider =
+    "template_fallback"`; plan text states it is not Gemma output; numbers are
+    evidence-bound (test-enforced).
+- Data pipeline re-run after SRAM column correction:
+  `low_income_low_access_flag` = real USDA LILA flag (28 tracts);
+  `low_access_population` = real counts (0–9,026); `low_income_low_access_share`
+  = low-income share (0–107.6%, SRAM methodology permits >100%).
+
+**Known gaps (documented, not hidden):**
+
+- Census ACS requires an API key → income/poverty/vehicle fields null (N/A in UI,
+  never zero). Set `CENSUS_API_KEY` and re-run ingest to fill.
+- Affordability Need + Production Opportunity layers are N/A for most tracts
+  (they depended on ACS fields + land-use proxies); map renders them gray.
+- In-browser UI load could not be confirmed in the headless verification browser
+  (text snapshots showed the shell but not updated data states); API contract is
+  fully test-verified. Screenshots under `assets/screenshots/` were **not**
+  captured this session — capture manually per `docs/specs/demo-video.md`.
+
+**Demo-mode honesty:** the UI header and `/api/health` both say
+"DEMO — bundled public-data extract (not a live Snowflake session)". No claim of
+a live Snowflake session is made anywhere. Gemma is not configured; all plans
+are `template_fallback` and labeled as such.
+
+## 2026-12-05 — Map UX fixes (post-P0)
+
+- **Basemap provider switched to Esri (no key):** the initial fix kept Carto
+  (`dark_all/{z}/{x}/{y}@2x.png`), but the user still saw Carto's "API Key
+  required" placeholder (stale cached bundle in their tab, plus Carto's
+  tightening key policy). The app now uses Esri's key-free raster canvases:
+  `Canvas/World_Dark_Gray_Base` + `World_Dark_Gray_Reference` (place labels),
+  `{z}/{y}/{x}` order per ArcGIS REST convention. Tile endpoint verified HTTP
+  200 `image/jpeg` (z10 Miami tile). Carto is fully removed from the bundle.
+- **Gzip:** `GZipMiddleware` added to the backend; `/api/geojson` (1.6 MB
+  plain) now ships compressed, so first paint with tracts is much faster.
+- **Basemap watermark fixed:** the Carto tile URLs lacked `{z}/{x}/{y}` (every
+  tile rendered Carto's "API Key required" image). Now
+  `https://{a,b,c}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png` — key-free,
+  attribution shown on-map. Verified: screenshot shows dark basemap + attribution,
+  no watermark.
+- **Natural-name place search added** (`frontend/src/components/PlaceSearch.tsx`):
+  type "Little Havana", get Nominatim (OSM, key-free) matches, resolve to the
+  containing tract by point-in-polygon, select it. Falls back to an explicit
+  "no matching tract" message. No API key required.
+- **Hierarchical layer grouping:** the 7 layers are grouped into collapsible
+  sections — "Need & access", "Opportunity & risk", "Composite scores"
+  (`frontend/src/config.ts` LAYER_GROUP_ORDER).
+- **Hosting updated:** FastAPI mounts `frontend/dist` as static files
+  (`html=True`) — one process at `127.0.0.1:8000` serves UI + API same-origin.
+  Verified over HTTP (200 HTML) and via in-browser synchronous-XHR probe
+  (health 408B / geojson 1.6MB / summary 3.7KB, all HTTP 200); probe files removed.
+- Planner title falls back to GEOID when the tract name is empty (previously
+  rendered "Plan — " with a dangling dash).
+- `npm run build` passes strict TS after these changes; `pytest tests -q` → 22 passed.
+
+**Note on verification tooling:** Mel's headless browser captures at t≈0, so its
+screenshots show the pre-data shell ("Loading tract geometry…"); the server
+access log plus the sync-XHR probe prove the same page load fetches all four
+API resources with HTTP 200. **Superseded:** the CDP capture method below
+produces correct rendered screenshots, so this limitation no longer applies.
+
+## 2026-12-05 — Data pipeline repair + interactive map + development leads
+
+**Root cause of the "mostly gray map" the user reported:** the TIGER ingest
+writer emitted Polygon coordinates as a bare ring (`[[x,y],…]`) instead of the
+GeoJSON-required `[ring]` (`[[[x,y],…]]`). MapLibre silently drops malformed
+geometry, so 702 of 706 tracts never rendered — the handful of visible ones
+were the 4 that happened to be wrapped correctly. Fixed in
+`scripts/ingest_public_data.py` (MultiPolygon wrapping too) and the bundled
+`data/sample/tract_geometry.geojson` was repaired in place. Regression test
+`test_geojson_geometry_is_valid_nested_rings` fails on the old output.
+
+**Two more data bugs found while investigating:**
+- `score_production_opportunity_score` was null for every tract: population has
+  `direction: "context"` and `score_rows` skipped percentile computation for
+  context indicators, so its only input was always missing. Percentiles are now
+  computed for every indicator.
+- `poverty_rate`, `no_vehicle_rate`, `no_internet_rate` were never derived —
+  the ingest stored raw counts only. `_finish_acs()` now derives the rates, and
+  `B28002_002E` (households *with* internet) was corrected to `B28002_013E`
+  (no internet subscription).
+
+**ACS without an API key — and a correction.** Earlier notes in this file
+claimed a Census Reporter fallback and populated income fields. That was
+wrong: `fetch_acs_tracts()` caught the Census API failure and returned `{}`,
+so `median_income`, `poverty_rate`, `no_vehicle_rate` and `no_internet_rate`
+were empty for all 706 tracts and `score_affordability_need_score` was null
+for all 706 (one of seven layers rendered uniformly gray). A real key-free
+path now exists — `_fetch_acs_census_reporter()` in
+`scripts/ingest_public_data.py` calls
+`api.censusreporter.org/1.0/data/show/latest`, which currently resolves to the
+**ACS 2024 5-year (2020–2024)** release. Two quirks: the endpoint returns 403
+without a `User-Agent` header, and named releases (`acs2023_5yr`) 404, so only
+`latest` works. `CENSUS_API_KEY`, when set, still routes to `api.census.gov`.
+
+Merged into the bundled extract and rescored: median income 690/706, poverty
+rate 698/706, no-vehicle 698/706, no-internet 698/706. Derived layers now
+`score_affordability_need_score` 690/706 (was 0) and
+`score_production_opportunity_score` 706/706 (was 698). Because the vintage
+changed, every human-facing label was updated from "2019–2023" to
+"2020–2024" (`frontend/src/config.ts`, `app/services/evidence_pack.py`,
+`scripts/score_indicators.py`, `data/sample/source_registry.json`, whitepaper).
+The `census_acs_2023` source ID is unchanged to avoid churning references.
+
+**Interactivity:** hover tooltip (GEOID, population, active layer value, access
+gap, intervention priority), hover outline, persistent selection outline,
+click-to-select, and deep links `?geoid=`, `?tab=leads`, `?layer=`.
+
+**Economic-development leads:** `/api/leads` ranks tracts where unmet need
+meets production opportunity —
+`0.55 × mean(access gap, affordability, health burden) + 0.45 × production
+opportunity`, with per-lead drivers and rationale. The left panel's "Dev leads"
+tab lists them with LILA badges and a local outreach pipeline
+(Identified → Contacted → Engaged → Committed → Declined) persisted in
+localStorage, plus CSV export for handing to the council. Labeled as a
+screening heuristic, not an impact forecast.
+
+**Verification (final):** `pytest tests -q` → **26 passed**. New regression test
+`test_all_derived_layers_have_data` asserts every score column is populated for
+≥90% of the 706 features; run against the previously committed CSV it fails
+(affordability 0/706, threshold 635). `npm run build` → strict TS + Vite green.
+Over HTTP: `/api/geojson` 706 features with affordability 690 and production
+opportunity 706; `/api/health` reports demo mode.
+
+**Screenshot method that works:** Chrome's `--screenshot` with
+`--virtual-time-budget` captures a blank WebGL canvas (the map draws shortly
+after the budget expires), which is why earlier capture attempts showed an
+empty map while the DOM was fully populated. Driving Chrome via CDP
+(`Page.navigate`, wait ~12 s, then `Page.captureScreenshot`) renders correctly.
+Artifacts: `assets/screenshots/map_default_cdp.png` (746 tract features
+reported rendered by `queryRenderedFeatures`; all 706 tracts colored, county
+snapshot 706 / mean FS 49.9 / 28 LILA) and
+`assets/screenshots/map_affordability_cdp.png`
+(`?layer=affordability&geoid=12086011408`, detail panel showing derived
+Affordability Need 94.3 beside original median household income $38,827 and
+poverty rate 36.73%, ACS 2020–2024, high confidence).
+
+## 2026-11-16 — Documentation package audit
+
+See `TECHNICAL_AUDIT_REPORT.md` history: `next build` clean (6 routes), `tsc --noEmit` 0 errors,
+route sweeps 7/7 local + 6/6 production. (Medi-AI sibling project, kept for provenance.)

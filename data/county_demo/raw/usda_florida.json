@@ -1,0 +1,5161 @@
+[
+  {
+    "FIPS": "12001",
+    "State": "FL",
+    "County": "Alachua",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "7.211268425"
+  },
+  {
+    "FIPS": "12001",
+    "State": "FL",
+    "County": "Alachua",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "2.240209818"
+  },
+  {
+    "FIPS": "12003",
+    "State": "FL",
+    "County": "Baker",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "17.07492447"
+  },
+  {
+    "FIPS": "12003",
+    "State": "FL",
+    "County": "Baker",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "1.224196076"
+  },
+  {
+    "FIPS": "12005",
+    "State": "FL",
+    "County": "Bay",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "10.33615303"
+  },
+  {
+    "FIPS": "12005",
+    "State": "FL",
+    "County": "Bay",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "2.7385571"
+  },
+  {
+    "FIPS": "12007",
+    "State": "FL",
+    "County": "Bradford",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "0.374181718"
+  },
+  {
+    "FIPS": "12007",
+    "State": "FL",
+    "County": "Bradford",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "5.07033968"
+  },
+  {
+    "FIPS": "12009",
+    "State": "FL",
+    "County": "Brevard",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "12.05688858"
+  },
+  {
+    "FIPS": "12009",
+    "State": "FL",
+    "County": "Brevard",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "1.958485365"
+  },
+  {
+    "FIPS": "12011",
+    "State": "FL",
+    "County": "Broward",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "2.378798962"
+  },
+  {
+    "FIPS": "12011",
+    "State": "FL",
+    "County": "Broward",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "0.382564813"
+  },
+  {
+    "FIPS": "12013",
+    "State": "FL",
+    "County": "Calhoun",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "20.48007011"
+  },
+  {
+    "FIPS": "12013",
+    "State": "FL",
+    "County": "Calhoun",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "4.639886379"
+  },
+  {
+    "FIPS": "12015",
+    "State": "FL",
+    "County": "Charlotte",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "13.80422306"
+  },
+  {
+    "FIPS": "12015",
+    "State": "FL",
+    "County": "Charlotte",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "1.62271297"
+  },
+  {
+    "FIPS": "12017",
+    "State": "FL",
+    "County": "Citrus",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "15.66366291"
+  },
+  {
+    "FIPS": "12017",
+    "State": "FL",
+    "County": "Citrus",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "3.700417519"
+  },
+  {
+    "FIPS": "12019",
+    "State": "FL",
+    "County": "Clay",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "8.584723473"
+  },
+  {
+    "FIPS": "12019",
+    "State": "FL",
+    "County": "Clay",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "1.297540903"
+  },
+  {
+    "FIPS": "12021",
+    "State": "FL",
+    "County": "Collier",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "7.018535614"
+  },
+  {
+    "FIPS": "12021",
+    "State": "FL",
+    "County": "Collier",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "1.272983313"
+  },
+  {
+    "FIPS": "12023",
+    "State": "FL",
+    "County": "Columbia",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "4.449868202"
+  },
+  {
+    "FIPS": "12023",
+    "State": "FL",
+    "County": "Columbia",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "3.249281168"
+  },
+  {
+    "FIPS": "12027",
+    "State": "FL",
+    "County": "DeSoto",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "7.043897629"
+  },
+  {
+    "FIPS": "12027",
+    "State": "FL",
+    "County": "DeSoto",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "2.626457691"
+  },
+  {
+    "FIPS": "12029",
+    "State": "FL",
+    "County": "Dixie",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "3.005890846"
+  },
+  {
+    "FIPS": "12029",
+    "State": "FL",
+    "County": "Dixie",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "6.400686264"
+  },
+  {
+    "FIPS": "12031",
+    "State": "FL",
+    "County": "Duval",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "9.746009827"
+  },
+  {
+    "FIPS": "12031",
+    "State": "FL",
+    "County": "Duval",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "1.906889439"
+  },
+  {
+    "FIPS": "12033",
+    "State": "FL",
+    "County": "Escambia",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "12.30762386"
+  },
+  {
+    "FIPS": "12033",
+    "State": "FL",
+    "County": "Escambia",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "1.794287562"
+  },
+  {
+    "FIPS": "12035",
+    "State": "FL",
+    "County": "Flagler",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "17.90522957"
+  },
+  {
+    "FIPS": "12035",
+    "State": "FL",
+    "County": "Flagler",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "2.221353054"
+  },
+  {
+    "FIPS": "12037",
+    "State": "FL",
+    "County": "Franklin",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "0.674056947"
+  },
+  {
+    "FIPS": "12037",
+    "State": "FL",
+    "County": "Franklin",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "1.677447438"
+  },
+  {
+    "FIPS": "12039",
+    "State": "FL",
+    "County": "Gadsden",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "2.694962978"
+  },
+  {
+    "FIPS": "12039",
+    "State": "FL",
+    "County": "Gadsden",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "8.811958313"
+  },
+  {
+    "FIPS": "12041",
+    "State": "FL",
+    "County": "Gilchrist",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "0.073040895"
+  },
+  {
+    "FIPS": "12041",
+    "State": "FL",
+    "County": "Gilchrist",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "3.213350773"
+  },
+  {
+    "FIPS": "12043",
+    "State": "FL",
+    "County": "Glades",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "23.92137718"
+  },
+  {
+    "FIPS": "12043",
+    "State": "FL",
+    "County": "Glades",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "4.202515125"
+  },
+  {
+    "FIPS": "12045",
+    "State": "FL",
+    "County": "Gulf",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "1.889889002"
+  },
+  {
+    "FIPS": "12045",
+    "State": "FL",
+    "County": "Gulf",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "2.027644873"
+  },
+  {
+    "FIPS": "12047",
+    "State": "FL",
+    "County": "Hamilton",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "9.512290001"
+  },
+  {
+    "FIPS": "12047",
+    "State": "FL",
+    "County": "Hamilton",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "6.625957966"
+  },
+  {
+    "FIPS": "12049",
+    "State": "FL",
+    "County": "Hardee",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "13.02270699"
+  },
+  {
+    "FIPS": "12049",
+    "State": "FL",
+    "County": "Hardee",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "3.910314798"
+  },
+  {
+    "FIPS": "12051",
+    "State": "FL",
+    "County": "Hendry",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "7.249657154"
+  },
+  {
+    "FIPS": "12051",
+    "State": "FL",
+    "County": "Hendry",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "3.815711021"
+  },
+  {
+    "FIPS": "12053",
+    "State": "FL",
+    "County": "Hernando",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "12.33898544"
+  },
+  {
+    "FIPS": "12053",
+    "State": "FL",
+    "County": "Hernando",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "2.336402416"
+  },
+  {
+    "FIPS": "12055",
+    "State": "FL",
+    "County": "Highlands",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "17.70815086"
+  },
+  {
+    "FIPS": "12055",
+    "State": "FL",
+    "County": "Highlands",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "2.474072933"
+  },
+  {
+    "FIPS": "12057",
+    "State": "FL",
+    "County": "Hillsborough",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "8.219137192"
+  },
+  {
+    "FIPS": "12057",
+    "State": "FL",
+    "County": "Hillsborough",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "1.287387848"
+  },
+  {
+    "FIPS": "12059",
+    "State": "FL",
+    "County": "Holmes",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "18.65050316"
+  },
+  {
+    "FIPS": "12059",
+    "State": "FL",
+    "County": "Holmes",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "5.70334053"
+  },
+  {
+    "FIPS": "12061",
+    "State": "FL",
+    "County": "Indian River",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "13.37899494"
+  },
+  {
+    "FIPS": "12061",
+    "State": "FL",
+    "County": "Indian River",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "2.210208178"
+  },
+  {
+    "FIPS": "12063",
+    "State": "FL",
+    "County": "Jackson",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "5.433339119"
+  },
+  {
+    "FIPS": "12063",
+    "State": "FL",
+    "County": "Jackson",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "4.048228741"
+  },
+  {
+    "FIPS": "12065",
+    "State": "FL",
+    "County": "Jefferson",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "5.80290699"
+  },
+  {
+    "FIPS": "12065",
+    "State": "FL",
+    "County": "Jefferson",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "2.312966347"
+  },
+  {
+    "FIPS": "12067",
+    "State": "FL",
+    "County": "Lafayette",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "4.558428288"
+  },
+  {
+    "FIPS": "12067",
+    "State": "FL",
+    "County": "Lafayette",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "5.275715828"
+  },
+  {
+    "FIPS": "12069",
+    "State": "FL",
+    "County": "Lake",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "11.84397411"
+  },
+  {
+    "FIPS": "12069",
+    "State": "FL",
+    "County": "Lake",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "2.853016853"
+  },
+  {
+    "FIPS": "12071",
+    "State": "FL",
+    "County": "Lee",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "11.99537563"
+  },
+  {
+    "FIPS": "12071",
+    "State": "FL",
+    "County": "Lee",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "1.747885823"
+  },
+  {
+    "FIPS": "12073",
+    "State": "FL",
+    "County": "Leon",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "9.398458481"
+  },
+  {
+    "FIPS": "12073",
+    "State": "FL",
+    "County": "Leon",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "1.467048883"
+  },
+  {
+    "FIPS": "12075",
+    "State": "FL",
+    "County": "Levy",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "4.210308552"
+  },
+  {
+    "FIPS": "12075",
+    "State": "FL",
+    "County": "Levy",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "3.62834239"
+  },
+  {
+    "FIPS": "12077",
+    "State": "FL",
+    "County": "Liberty",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "10.06955051"
+  },
+  {
+    "FIPS": "12077",
+    "State": "FL",
+    "County": "Liberty",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "3.954022169"
+  },
+  {
+    "FIPS": "12079",
+    "State": "FL",
+    "County": "Madison",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "11.58192348"
+  },
+  {
+    "FIPS": "12079",
+    "State": "FL",
+    "County": "Madison",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "5.397536278"
+  },
+  {
+    "FIPS": "12081",
+    "State": "FL",
+    "County": "Manatee",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "6.141537666"
+  },
+  {
+    "FIPS": "12081",
+    "State": "FL",
+    "County": "Manatee",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "1.031934023"
+  },
+  {
+    "FIPS": "12083",
+    "State": "FL",
+    "County": "Marion",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "11.87595463"
+  },
+  {
+    "FIPS": "12083",
+    "State": "FL",
+    "County": "Marion",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "2.666998386"
+  },
+  {
+    "FIPS": "12085",
+    "State": "FL",
+    "County": "Martin",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "10.2407589"
+  },
+  {
+    "FIPS": "12085",
+    "State": "FL",
+    "County": "Martin",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "2.000523329"
+  },
+  {
+    "FIPS": "12086",
+    "State": "FL",
+    "County": "Miami-Dade",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "1.818706393"
+  },
+  {
+    "FIPS": "12086",
+    "State": "FL",
+    "County": "Miami-Dade",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "0.220268995"
+  },
+  {
+    "FIPS": "12087",
+    "State": "FL",
+    "County": "Monroe",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "9.090139389"
+  },
+  {
+    "FIPS": "12087",
+    "State": "FL",
+    "County": "Monroe",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "2.276450396"
+  },
+  {
+    "FIPS": "12089",
+    "State": "FL",
+    "County": "Nassau",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "12.12796593"
+  },
+  {
+    "FIPS": "12089",
+    "State": "FL",
+    "County": "Nassau",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "2.925857782"
+  },
+  {
+    "FIPS": "12091",
+    "State": "FL",
+    "County": "Okaloosa",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "11.10424137"
+  },
+  {
+    "FIPS": "12091",
+    "State": "FL",
+    "County": "Okaloosa",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "2.035473585"
+  },
+  {
+    "FIPS": "12093",
+    "State": "FL",
+    "County": "Okeechobee",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "27.29127884"
+  },
+  {
+    "FIPS": "12093",
+    "State": "FL",
+    "County": "Okeechobee",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "2.541403055"
+  },
+  {
+    "FIPS": "12095",
+    "State": "FL",
+    "County": "Orange",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "7.180061817"
+  },
+  {
+    "FIPS": "12095",
+    "State": "FL",
+    "County": "Orange",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "1.007262945"
+  },
+  {
+    "FIPS": "12097",
+    "State": "FL",
+    "County": "Osceola",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "14.88173962"
+  },
+  {
+    "FIPS": "12097",
+    "State": "FL",
+    "County": "Osceola",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "1.312375546"
+  },
+  {
+    "FIPS": "12099",
+    "State": "FL",
+    "County": "Palm Beach",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "4.130144596"
+  },
+  {
+    "FIPS": "12099",
+    "State": "FL",
+    "County": "Palm Beach",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "0.701447606"
+  },
+  {
+    "FIPS": "12101",
+    "State": "FL",
+    "County": "Pasco",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "12.07172489"
+  },
+  {
+    "FIPS": "12101",
+    "State": "FL",
+    "County": "Pasco",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "1.808921218"
+  },
+  {
+    "FIPS": "12103",
+    "State": "FL",
+    "County": "Pinellas",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "5.120915413"
+  },
+  {
+    "FIPS": "12103",
+    "State": "FL",
+    "County": "Pinellas",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "0.894691586"
+  },
+  {
+    "FIPS": "12105",
+    "State": "FL",
+    "County": "Polk",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "13.44119263"
+  },
+  {
+    "FIPS": "12105",
+    "State": "FL",
+    "County": "Polk",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "2.302746058"
+  },
+  {
+    "FIPS": "12107",
+    "State": "FL",
+    "County": "Putnam",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "6.702661514"
+  },
+  {
+    "FIPS": "12107",
+    "State": "FL",
+    "County": "Putnam",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "4.902416229"
+  },
+  {
+    "FIPS": "12109",
+    "State": "FL",
+    "County": "St. Johns",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "5.476187706"
+  },
+  {
+    "FIPS": "12109",
+    "State": "FL",
+    "County": "St. Johns",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "1.520120025"
+  },
+  {
+    "FIPS": "12111",
+    "State": "FL",
+    "County": "St. Lucie",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "15.21819687"
+  },
+  {
+    "FIPS": "12111",
+    "State": "FL",
+    "County": "St. Lucie",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "1.882192135"
+  },
+  {
+    "FIPS": "12113",
+    "State": "FL",
+    "County": "Santa Rosa",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "9.511779785"
+  },
+  {
+    "FIPS": "12113",
+    "State": "FL",
+    "County": "Santa Rosa",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "1.956749439"
+  },
+  {
+    "FIPS": "12115",
+    "State": "FL",
+    "County": "Sarasota",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "7.110692501"
+  },
+  {
+    "FIPS": "12115",
+    "State": "FL",
+    "County": "Sarasota",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "1.11702168"
+  },
+  {
+    "FIPS": "12117",
+    "State": "FL",
+    "County": "Seminole",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "6.127510071"
+  },
+  {
+    "FIPS": "12117",
+    "State": "FL",
+    "County": "Seminole",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "0.769424379"
+  },
+  {
+    "FIPS": "12119",
+    "State": "FL",
+    "County": "Sumter",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "5.988216877"
+  },
+  {
+    "FIPS": "12119",
+    "State": "FL",
+    "County": "Sumter",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "2.133079767"
+  },
+  {
+    "FIPS": "12121",
+    "State": "FL",
+    "County": "Suwannee",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "5.375207424"
+  },
+  {
+    "FIPS": "12121",
+    "State": "FL",
+    "County": "Suwannee",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "4.130424023"
+  },
+  {
+    "FIPS": "12123",
+    "State": "FL",
+    "County": "Taylor",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "14.7476263"
+  },
+  {
+    "FIPS": "12123",
+    "State": "FL",
+    "County": "Taylor",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "3.829626799"
+  },
+  {
+    "FIPS": "12125",
+    "State": "FL",
+    "County": "Union",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "19.49677086"
+  },
+  {
+    "FIPS": "12125",
+    "State": "FL",
+    "County": "Union",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "4.391070843"
+  },
+  {
+    "FIPS": "12127",
+    "State": "FL",
+    "County": "Volusia",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "10.84035587"
+  },
+  {
+    "FIPS": "12127",
+    "State": "FL",
+    "County": "Volusia",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "1.74916935"
+  },
+  {
+    "FIPS": "12129",
+    "State": "FL",
+    "County": "Wakulla",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "3.236619711"
+  },
+  {
+    "FIPS": "12129",
+    "State": "FL",
+    "County": "Wakulla",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "2.568379402"
+  },
+  {
+    "FIPS": "12131",
+    "State": "FL",
+    "County": "Walton",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "10.07321072"
+  },
+  {
+    "FIPS": "12131",
+    "State": "FL",
+    "County": "Walton",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "4.100586891"
+  },
+  {
+    "FIPS": "12133",
+    "State": "FL",
+    "County": "Washington",
+    "Variable_Code": "PCT_LACCESS_LOWI19",
+    "Value": "21.71642113"
+  },
+  {
+    "FIPS": "12133",
+    "State": "FL",
+    "County": "Washington",
+    "Variable_Code": "PCT_LACCESS_HHNV19",
+    "Value": "4.155536175"
+  },
+  {
+    "FIPS": "12001",
+    "State": "FL",
+    "County": "Alachua",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "113"
+  },
+  {
+    "FIPS": "12001",
+    "State": "FL",
+    "County": "Alachua",
+    "Variable_Code": "FMRKT18",
+    "Value": "8"
+  },
+  {
+    "FIPS": "12001",
+    "State": "FL",
+    "County": "Alachua",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.029634459"
+  },
+  {
+    "FIPS": "12001",
+    "State": "FL",
+    "County": "Alachua",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "86"
+  },
+  {
+    "FIPS": "12003",
+    "State": "FL",
+    "County": "Baker",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "18"
+  },
+  {
+    "FIPS": "12003",
+    "State": "FL",
+    "County": "Baker",
+    "Variable_Code": "FMRKT18",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12003",
+    "State": "FL",
+    "County": "Baker",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12003",
+    "State": "FL",
+    "County": "Baker",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "15"
+  },
+  {
+    "FIPS": "12005",
+    "State": "FL",
+    "County": "Bay",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "36"
+  },
+  {
+    "FIPS": "12005",
+    "State": "FL",
+    "County": "Bay",
+    "Variable_Code": "FMRKT18",
+    "Value": "5"
+  },
+  {
+    "FIPS": "12005",
+    "State": "FL",
+    "County": "Bay",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.026985163"
+  },
+  {
+    "FIPS": "12005",
+    "State": "FL",
+    "County": "Bay",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "2"
+  },
+  {
+    "FIPS": "12007",
+    "State": "FL",
+    "County": "Bradford",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "27"
+  },
+  {
+    "FIPS": "12007",
+    "State": "FL",
+    "County": "Bradford",
+    "Variable_Code": "FMRKT18",
+    "Value": "2"
+  },
+  {
+    "FIPS": "12007",
+    "State": "FL",
+    "County": "Bradford",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.072118849"
+  },
+  {
+    "FIPS": "12007",
+    "State": "FL",
+    "County": "Bradford",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "17"
+  },
+  {
+    "FIPS": "12009",
+    "State": "FL",
+    "County": "Brevard",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "91"
+  },
+  {
+    "FIPS": "12009",
+    "State": "FL",
+    "County": "Brevard",
+    "Variable_Code": "FMRKT18",
+    "Value": "6"
+  },
+  {
+    "FIPS": "12009",
+    "State": "FL",
+    "County": "Brevard",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.010052794"
+  },
+  {
+    "FIPS": "12009",
+    "State": "FL",
+    "County": "Brevard",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "11"
+  },
+  {
+    "FIPS": "12011",
+    "State": "FL",
+    "County": "Broward",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "87"
+  },
+  {
+    "FIPS": "12011",
+    "State": "FL",
+    "County": "Broward",
+    "Variable_Code": "FMRKT18",
+    "Value": "11"
+  },
+  {
+    "FIPS": "12011",
+    "State": "FL",
+    "County": "Broward",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.005637383"
+  },
+  {
+    "FIPS": "12011",
+    "State": "FL",
+    "County": "Broward",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "27"
+  },
+  {
+    "FIPS": "12013",
+    "State": "FL",
+    "County": "Calhoun",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "7"
+  },
+  {
+    "FIPS": "12013",
+    "State": "FL",
+    "County": "Calhoun",
+    "Variable_Code": "FMRKT18",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12013",
+    "State": "FL",
+    "County": "Calhoun",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12013",
+    "State": "FL",
+    "County": "Calhoun",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "11"
+  },
+  {
+    "FIPS": "12015",
+    "State": "FL",
+    "County": "Charlotte",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "18"
+  },
+  {
+    "FIPS": "12015",
+    "State": "FL",
+    "County": "Charlotte",
+    "Variable_Code": "FMRKT18",
+    "Value": "3"
+  },
+  {
+    "FIPS": "12015",
+    "State": "FL",
+    "County": "Charlotte",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.016216392"
+  },
+  {
+    "FIPS": "12015",
+    "State": "FL",
+    "County": "Charlotte",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "15"
+  },
+  {
+    "FIPS": "12017",
+    "State": "FL",
+    "County": "Citrus",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "72"
+  },
+  {
+    "FIPS": "12017",
+    "State": "FL",
+    "County": "Citrus",
+    "Variable_Code": "FMRKT18",
+    "Value": "1"
+  },
+  {
+    "FIPS": "12017",
+    "State": "FL",
+    "County": "Citrus",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.00676"
+  },
+  {
+    "FIPS": "12017",
+    "State": "FL",
+    "County": "Citrus",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "6"
+  },
+  {
+    "FIPS": "12019",
+    "State": "FL",
+    "County": "Clay",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "14"
+  },
+  {
+    "FIPS": "12019",
+    "State": "FL",
+    "County": "Clay",
+    "Variable_Code": "FMRKT18",
+    "Value": "1"
+  },
+  {
+    "FIPS": "12019",
+    "State": "FL",
+    "County": "Clay",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.004628087"
+  },
+  {
+    "FIPS": "12019",
+    "State": "FL",
+    "County": "Clay",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "4"
+  },
+  {
+    "FIPS": "12021",
+    "State": "FL",
+    "County": "Collier",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "13"
+  },
+  {
+    "FIPS": "12021",
+    "State": "FL",
+    "County": "Collier",
+    "Variable_Code": "FMRKT18",
+    "Value": "9"
+  },
+  {
+    "FIPS": "12021",
+    "State": "FL",
+    "County": "Collier",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.023778826"
+  },
+  {
+    "FIPS": "12021",
+    "State": "FL",
+    "County": "Collier",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "12"
+  },
+  {
+    "FIPS": "12023",
+    "State": "FL",
+    "County": "Columbia",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "56"
+  },
+  {
+    "FIPS": "12023",
+    "State": "FL",
+    "County": "Columbia",
+    "Variable_Code": "FMRKT18",
+    "Value": "1"
+  },
+  {
+    "FIPS": "12023",
+    "State": "FL",
+    "County": "Columbia",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.014183793"
+  },
+  {
+    "FIPS": "12023",
+    "State": "FL",
+    "County": "Columbia",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "33"
+  },
+  {
+    "FIPS": "12027",
+    "State": "FL",
+    "County": "DeSoto",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "39"
+  },
+  {
+    "FIPS": "12027",
+    "State": "FL",
+    "County": "DeSoto",
+    "Variable_Code": "FMRKT18",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12027",
+    "State": "FL",
+    "County": "DeSoto",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12027",
+    "State": "FL",
+    "County": "DeSoto",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "15"
+  },
+  {
+    "FIPS": "12029",
+    "State": "FL",
+    "County": "Dixie",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "10"
+  },
+  {
+    "FIPS": "12029",
+    "State": "FL",
+    "County": "Dixie",
+    "Variable_Code": "FMRKT18",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12029",
+    "State": "FL",
+    "County": "Dixie",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12029",
+    "State": "FL",
+    "County": "Dixie",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "14"
+  },
+  {
+    "FIPS": "12031",
+    "State": "FL",
+    "County": "Duval",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "51"
+  },
+  {
+    "FIPS": "12031",
+    "State": "FL",
+    "County": "Duval",
+    "Variable_Code": "FMRKT18",
+    "Value": "10"
+  },
+  {
+    "FIPS": "12031",
+    "State": "FL",
+    "County": "Duval",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.01052431"
+  },
+  {
+    "FIPS": "12031",
+    "State": "FL",
+    "County": "Duval",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "22"
+  },
+  {
+    "FIPS": "12033",
+    "State": "FL",
+    "County": "Escambia",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "75"
+  },
+  {
+    "FIPS": "12033",
+    "State": "FL",
+    "County": "Escambia",
+    "Variable_Code": "FMRKT18",
+    "Value": "5"
+  },
+  {
+    "FIPS": "12033",
+    "State": "FL",
+    "County": "Escambia",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.015846154"
+  },
+  {
+    "FIPS": "12033",
+    "State": "FL",
+    "County": "Escambia",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "25"
+  },
+  {
+    "FIPS": "12035",
+    "State": "FL",
+    "County": "Flagler",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "4"
+  },
+  {
+    "FIPS": "12035",
+    "State": "FL",
+    "County": "Flagler",
+    "Variable_Code": "FMRKT18",
+    "Value": "2"
+  },
+  {
+    "FIPS": "12035",
+    "State": "FL",
+    "County": "Flagler",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.017846467"
+  },
+  {
+    "FIPS": "12035",
+    "State": "FL",
+    "County": "Flagler",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "5"
+  },
+  {
+    "FIPS": "12037",
+    "State": "FL",
+    "County": "Franklin",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12037",
+    "State": "FL",
+    "County": "Franklin",
+    "Variable_Code": "FMRKT18",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12037",
+    "State": "FL",
+    "County": "Franklin",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12037",
+    "State": "FL",
+    "County": "Franklin",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12039",
+    "State": "FL",
+    "County": "Gadsden",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "23"
+  },
+  {
+    "FIPS": "12039",
+    "State": "FL",
+    "County": "Gadsden",
+    "Variable_Code": "FMRKT18",
+    "Value": "1"
+  },
+  {
+    "FIPS": "12039",
+    "State": "FL",
+    "County": "Gadsden",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.02178934"
+  },
+  {
+    "FIPS": "12039",
+    "State": "FL",
+    "County": "Gadsden",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "40"
+  },
+  {
+    "FIPS": "12041",
+    "State": "FL",
+    "County": "Gilchrist",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "19"
+  },
+  {
+    "FIPS": "12041",
+    "State": "FL",
+    "County": "Gilchrist",
+    "Variable_Code": "FMRKT18",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12041",
+    "State": "FL",
+    "County": "Gilchrist",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12041",
+    "State": "FL",
+    "County": "Gilchrist",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "26"
+  },
+  {
+    "FIPS": "12043",
+    "State": "FL",
+    "County": "Glades",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "5"
+  },
+  {
+    "FIPS": "12043",
+    "State": "FL",
+    "County": "Glades",
+    "Variable_Code": "FMRKT18",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12043",
+    "State": "FL",
+    "County": "Glades",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12043",
+    "State": "FL",
+    "County": "Glades",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "2"
+  },
+  {
+    "FIPS": "12045",
+    "State": "FL",
+    "County": "Gulf",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12045",
+    "State": "FL",
+    "County": "Gulf",
+    "Variable_Code": "FMRKT18",
+    "Value": "2"
+  },
+  {
+    "FIPS": "12045",
+    "State": "FL",
+    "County": "Gulf",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.123731747"
+  },
+  {
+    "FIPS": "12045",
+    "State": "FL",
+    "County": "Gulf",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "1"
+  },
+  {
+    "FIPS": "12047",
+    "State": "FL",
+    "County": "Hamilton",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "13"
+  },
+  {
+    "FIPS": "12047",
+    "State": "FL",
+    "County": "Hamilton",
+    "Variable_Code": "FMRKT18",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12047",
+    "State": "FL",
+    "County": "Hamilton",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12047",
+    "State": "FL",
+    "County": "Hamilton",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "14"
+  },
+  {
+    "FIPS": "12049",
+    "State": "FL",
+    "County": "Hardee",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "47"
+  },
+  {
+    "FIPS": "12049",
+    "State": "FL",
+    "County": "Hardee",
+    "Variable_Code": "FMRKT18",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12049",
+    "State": "FL",
+    "County": "Hardee",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12049",
+    "State": "FL",
+    "County": "Hardee",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "28"
+  },
+  {
+    "FIPS": "12051",
+    "State": "FL",
+    "County": "Hendry",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "13"
+  },
+  {
+    "FIPS": "12051",
+    "State": "FL",
+    "County": "Hendry",
+    "Variable_Code": "FMRKT18",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12051",
+    "State": "FL",
+    "County": "Hendry",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12051",
+    "State": "FL",
+    "County": "Hendry",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "17"
+  },
+  {
+    "FIPS": "12053",
+    "State": "FL",
+    "County": "Hernando",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "73"
+  },
+  {
+    "FIPS": "12053",
+    "State": "FL",
+    "County": "Hernando",
+    "Variable_Code": "FMRKT18",
+    "Value": "4"
+  },
+  {
+    "FIPS": "12053",
+    "State": "FL",
+    "County": "Hernando",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.02095722"
+  },
+  {
+    "FIPS": "12053",
+    "State": "FL",
+    "County": "Hernando",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "17"
+  },
+  {
+    "FIPS": "12055",
+    "State": "FL",
+    "County": "Highlands",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "55"
+  },
+  {
+    "FIPS": "12055",
+    "State": "FL",
+    "County": "Highlands",
+    "Variable_Code": "FMRKT18",
+    "Value": "1"
+  },
+  {
+    "FIPS": "12055",
+    "State": "FL",
+    "County": "Highlands",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.009485506"
+  },
+  {
+    "FIPS": "12055",
+    "State": "FL",
+    "County": "Highlands",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "15"
+  },
+  {
+    "FIPS": "12057",
+    "State": "FL",
+    "County": "Hillsborough",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "172"
+  },
+  {
+    "FIPS": "12057",
+    "State": "FL",
+    "County": "Hillsborough",
+    "Variable_Code": "FMRKT18",
+    "Value": "10"
+  },
+  {
+    "FIPS": "12057",
+    "State": "FL",
+    "County": "Hillsborough",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.006959485"
+  },
+  {
+    "FIPS": "12057",
+    "State": "FL",
+    "County": "Hillsborough",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "134"
+  },
+  {
+    "FIPS": "12059",
+    "State": "FL",
+    "County": "Holmes",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "27"
+  },
+  {
+    "FIPS": "12059",
+    "State": "FL",
+    "County": "Holmes",
+    "Variable_Code": "FMRKT18",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12059",
+    "State": "FL",
+    "County": "Holmes",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12059",
+    "State": "FL",
+    "County": "Holmes",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "28"
+  },
+  {
+    "FIPS": "12061",
+    "State": "FL",
+    "County": "Indian River",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "45"
+  },
+  {
+    "FIPS": "12061",
+    "State": "FL",
+    "County": "Indian River",
+    "Variable_Code": "FMRKT18",
+    "Value": "3"
+  },
+  {
+    "FIPS": "12061",
+    "State": "FL",
+    "County": "Indian River",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.019058146"
+  },
+  {
+    "FIPS": "12061",
+    "State": "FL",
+    "County": "Indian River",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "7"
+  },
+  {
+    "FIPS": "12063",
+    "State": "FL",
+    "County": "Jackson",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "65"
+  },
+  {
+    "FIPS": "12063",
+    "State": "FL",
+    "County": "Jackson",
+    "Variable_Code": "FMRKT18",
+    "Value": "1"
+  },
+  {
+    "FIPS": "12063",
+    "State": "FL",
+    "County": "Jackson",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.02070179"
+  },
+  {
+    "FIPS": "12063",
+    "State": "FL",
+    "County": "Jackson",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "85"
+  },
+  {
+    "FIPS": "12065",
+    "State": "FL",
+    "County": "Jefferson",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "41"
+  },
+  {
+    "FIPS": "12065",
+    "State": "FL",
+    "County": "Jefferson",
+    "Variable_Code": "FMRKT18",
+    "Value": "1"
+  },
+  {
+    "FIPS": "12065",
+    "State": "FL",
+    "County": "Jefferson",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.069988802"
+  },
+  {
+    "FIPS": "12065",
+    "State": "FL",
+    "County": "Jefferson",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "34"
+  },
+  {
+    "FIPS": "12067",
+    "State": "FL",
+    "County": "Lafayette",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "7"
+  },
+  {
+    "FIPS": "12067",
+    "State": "FL",
+    "County": "Lafayette",
+    "Variable_Code": "FMRKT18",
+    "Value": "1"
+  },
+  {
+    "FIPS": "12067",
+    "State": "FL",
+    "County": "Lafayette",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.114521302"
+  },
+  {
+    "FIPS": "12067",
+    "State": "FL",
+    "County": "Lafayette",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "11"
+  },
+  {
+    "FIPS": "12069",
+    "State": "FL",
+    "County": "Lake",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "98"
+  },
+  {
+    "FIPS": "12069",
+    "State": "FL",
+    "County": "Lake",
+    "Variable_Code": "FMRKT18",
+    "Value": "5"
+  },
+  {
+    "FIPS": "12069",
+    "State": "FL",
+    "County": "Lake",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.014025442"
+  },
+  {
+    "FIPS": "12069",
+    "State": "FL",
+    "County": "Lake",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "24"
+  },
+  {
+    "FIPS": "12071",
+    "State": "FL",
+    "County": "Lee",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "102"
+  },
+  {
+    "FIPS": "12071",
+    "State": "FL",
+    "County": "Lee",
+    "Variable_Code": "FMRKT18",
+    "Value": "15"
+  },
+  {
+    "FIPS": "12071",
+    "State": "FL",
+    "County": "Lee",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.019877817"
+  },
+  {
+    "FIPS": "12071",
+    "State": "FL",
+    "County": "Lee",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "44"
+  },
+  {
+    "FIPS": "12073",
+    "State": "FL",
+    "County": "Leon",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "40"
+  },
+  {
+    "FIPS": "12073",
+    "State": "FL",
+    "County": "Leon",
+    "Variable_Code": "FMRKT18",
+    "Value": "11"
+  },
+  {
+    "FIPS": "12073",
+    "State": "FL",
+    "County": "Leon",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.037606582"
+  },
+  {
+    "FIPS": "12073",
+    "State": "FL",
+    "County": "Leon",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "27"
+  },
+  {
+    "FIPS": "12075",
+    "State": "FL",
+    "County": "Levy",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "38"
+  },
+  {
+    "FIPS": "12075",
+    "State": "FL",
+    "County": "Levy",
+    "Variable_Code": "FMRKT18",
+    "Value": "1"
+  },
+  {
+    "FIPS": "12075",
+    "State": "FL",
+    "County": "Levy",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.024527838"
+  },
+  {
+    "FIPS": "12075",
+    "State": "FL",
+    "County": "Levy",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "29"
+  },
+  {
+    "FIPS": "12077",
+    "State": "FL",
+    "County": "Liberty",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "7"
+  },
+  {
+    "FIPS": "12077",
+    "State": "FL",
+    "County": "Liberty",
+    "Variable_Code": "FMRKT18",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12077",
+    "State": "FL",
+    "County": "Liberty",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12077",
+    "State": "FL",
+    "County": "Liberty",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "5"
+  },
+  {
+    "FIPS": "12079",
+    "State": "FL",
+    "County": "Madison",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "23"
+  },
+  {
+    "FIPS": "12079",
+    "State": "FL",
+    "County": "Madison",
+    "Variable_Code": "FMRKT18",
+    "Value": "1"
+  },
+  {
+    "FIPS": "12079",
+    "State": "FL",
+    "County": "Madison",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.053969454"
+  },
+  {
+    "FIPS": "12079",
+    "State": "FL",
+    "County": "Madison",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "24"
+  },
+  {
+    "FIPS": "12081",
+    "State": "FL",
+    "County": "Manatee",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "51"
+  },
+  {
+    "FIPS": "12081",
+    "State": "FL",
+    "County": "Manatee",
+    "Variable_Code": "FMRKT18",
+    "Value": "3"
+  },
+  {
+    "FIPS": "12081",
+    "State": "FL",
+    "County": "Manatee",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.007597726"
+  },
+  {
+    "FIPS": "12081",
+    "State": "FL",
+    "County": "Manatee",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "36"
+  },
+  {
+    "FIPS": "12083",
+    "State": "FL",
+    "County": "Marion",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "158"
+  },
+  {
+    "FIPS": "12083",
+    "State": "FL",
+    "County": "Marion",
+    "Variable_Code": "FMRKT18",
+    "Value": "4"
+  },
+  {
+    "FIPS": "12083",
+    "State": "FL",
+    "County": "Marion",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.011111821"
+  },
+  {
+    "FIPS": "12083",
+    "State": "FL",
+    "County": "Marion",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "104"
+  },
+  {
+    "FIPS": "12085",
+    "State": "FL",
+    "County": "Martin",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "57"
+  },
+  {
+    "FIPS": "12085",
+    "State": "FL",
+    "County": "Martin",
+    "Variable_Code": "FMRKT18",
+    "Value": "1"
+  },
+  {
+    "FIPS": "12085",
+    "State": "FL",
+    "County": "Martin",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.006214577"
+  },
+  {
+    "FIPS": "12085",
+    "State": "FL",
+    "County": "Martin",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "43"
+  },
+  {
+    "FIPS": "12086",
+    "State": "FL",
+    "County": "Miami-Dade",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "495"
+  },
+  {
+    "FIPS": "12086",
+    "State": "FL",
+    "County": "Miami-Dade",
+    "Variable_Code": "FMRKT18",
+    "Value": "35"
+  },
+  {
+    "FIPS": "12086",
+    "State": "FL",
+    "County": "Miami-Dade",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.0126739"
+  },
+  {
+    "FIPS": "12086",
+    "State": "FL",
+    "County": "Miami-Dade",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "169"
+  },
+  {
+    "FIPS": "12087",
+    "State": "FL",
+    "County": "Monroe",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "2"
+  },
+  {
+    "FIPS": "12087",
+    "State": "FL",
+    "County": "Monroe",
+    "Variable_Code": "FMRKT18",
+    "Value": "1"
+  },
+  {
+    "FIPS": "12087",
+    "State": "FL",
+    "County": "Monroe",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.013328535"
+  },
+  {
+    "FIPS": "12087",
+    "State": "FL",
+    "County": "Monroe",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12089",
+    "State": "FL",
+    "County": "Nassau",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "18"
+  },
+  {
+    "FIPS": "12089",
+    "State": "FL",
+    "County": "Nassau",
+    "Variable_Code": "FMRKT18",
+    "Value": "2"
+  },
+  {
+    "FIPS": "12089",
+    "State": "FL",
+    "County": "Nassau",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.023301333"
+  },
+  {
+    "FIPS": "12089",
+    "State": "FL",
+    "County": "Nassau",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "31"
+  },
+  {
+    "FIPS": "12091",
+    "State": "FL",
+    "County": "Okaloosa",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "37"
+  },
+  {
+    "FIPS": "12091",
+    "State": "FL",
+    "County": "Okaloosa",
+    "Variable_Code": "FMRKT18",
+    "Value": "4"
+  },
+  {
+    "FIPS": "12091",
+    "State": "FL",
+    "County": "Okaloosa",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.019298593"
+  },
+  {
+    "FIPS": "12091",
+    "State": "FL",
+    "County": "Okaloosa",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "12"
+  },
+  {
+    "FIPS": "12093",
+    "State": "FL",
+    "County": "Okeechobee",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "12"
+  },
+  {
+    "FIPS": "12093",
+    "State": "FL",
+    "County": "Okeechobee",
+    "Variable_Code": "FMRKT18",
+    "Value": "1"
+  },
+  {
+    "FIPS": "12093",
+    "State": "FL",
+    "County": "Okeechobee",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.024074921"
+  },
+  {
+    "FIPS": "12093",
+    "State": "FL",
+    "County": "Okeechobee",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "8"
+  },
+  {
+    "FIPS": "12095",
+    "State": "FL",
+    "County": "Orange",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "55"
+  },
+  {
+    "FIPS": "12095",
+    "State": "FL",
+    "County": "Orange",
+    "Variable_Code": "FMRKT18",
+    "Value": "10"
+  },
+  {
+    "FIPS": "12095",
+    "State": "FL",
+    "County": "Orange",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.007242992"
+  },
+  {
+    "FIPS": "12095",
+    "State": "FL",
+    "County": "Orange",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "18"
+  },
+  {
+    "FIPS": "12097",
+    "State": "FL",
+    "County": "Osceola",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "16"
+  },
+  {
+    "FIPS": "12097",
+    "State": "FL",
+    "County": "Osceola",
+    "Variable_Code": "FMRKT18",
+    "Value": "4"
+  },
+  {
+    "FIPS": "12097",
+    "State": "FL",
+    "County": "Osceola",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.010869861"
+  },
+  {
+    "FIPS": "12097",
+    "State": "FL",
+    "County": "Osceola",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "12"
+  },
+  {
+    "FIPS": "12099",
+    "State": "FL",
+    "County": "Palm Beach",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "100"
+  },
+  {
+    "FIPS": "12099",
+    "State": "FL",
+    "County": "Palm Beach",
+    "Variable_Code": "FMRKT18",
+    "Value": "12"
+  },
+  {
+    "FIPS": "12099",
+    "State": "FL",
+    "County": "Palm Beach",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.008075691"
+  },
+  {
+    "FIPS": "12099",
+    "State": "FL",
+    "County": "Palm Beach",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "68"
+  },
+  {
+    "FIPS": "12101",
+    "State": "FL",
+    "County": "Pasco",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "87"
+  },
+  {
+    "FIPS": "12101",
+    "State": "FL",
+    "County": "Pasco",
+    "Variable_Code": "FMRKT18",
+    "Value": "4"
+  },
+  {
+    "FIPS": "12101",
+    "State": "FL",
+    "County": "Pasco",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.007412486"
+  },
+  {
+    "FIPS": "12101",
+    "State": "FL",
+    "County": "Pasco",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "20"
+  },
+  {
+    "FIPS": "12103",
+    "State": "FL",
+    "County": "Pinellas",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "32"
+  },
+  {
+    "FIPS": "12103",
+    "State": "FL",
+    "County": "Pinellas",
+    "Variable_Code": "FMRKT18",
+    "Value": "13"
+  },
+  {
+    "FIPS": "12103",
+    "State": "FL",
+    "County": "Pinellas",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.013329505"
+  },
+  {
+    "FIPS": "12103",
+    "State": "FL",
+    "County": "Pinellas",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "6"
+  },
+  {
+    "FIPS": "12105",
+    "State": "FL",
+    "County": "Polk",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "109"
+  },
+  {
+    "FIPS": "12105",
+    "State": "FL",
+    "County": "Polk",
+    "Variable_Code": "FMRKT18",
+    "Value": "5"
+  },
+  {
+    "FIPS": "12105",
+    "State": "FL",
+    "County": "Polk",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.007062057"
+  },
+  {
+    "FIPS": "12105",
+    "State": "FL",
+    "County": "Polk",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "39"
+  },
+  {
+    "FIPS": "12107",
+    "State": "FL",
+    "County": "Putnam",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "53"
+  },
+  {
+    "FIPS": "12107",
+    "State": "FL",
+    "County": "Putnam",
+    "Variable_Code": "FMRKT18",
+    "Value": "2"
+  },
+  {
+    "FIPS": "12107",
+    "State": "FL",
+    "County": "Putnam",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.026967626"
+  },
+  {
+    "FIPS": "12107",
+    "State": "FL",
+    "County": "Putnam",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "25"
+  },
+  {
+    "FIPS": "12109",
+    "State": "FL",
+    "County": "St. Johns",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "24"
+  },
+  {
+    "FIPS": "12109",
+    "State": "FL",
+    "County": "St. Johns",
+    "Variable_Code": "FMRKT18",
+    "Value": "4"
+  },
+  {
+    "FIPS": "12109",
+    "State": "FL",
+    "County": "St. Johns",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.015731866"
+  },
+  {
+    "FIPS": "12109",
+    "State": "FL",
+    "County": "St. Johns",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "28"
+  },
+  {
+    "FIPS": "12111",
+    "State": "FL",
+    "County": "St. Lucie",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "23"
+  },
+  {
+    "FIPS": "12111",
+    "State": "FL",
+    "County": "St. Lucie",
+    "Variable_Code": "FMRKT18",
+    "Value": "1"
+  },
+  {
+    "FIPS": "12111",
+    "State": "FL",
+    "County": "St. Lucie",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.003114023"
+  },
+  {
+    "FIPS": "12111",
+    "State": "FL",
+    "County": "St. Lucie",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "8"
+  },
+  {
+    "FIPS": "12113",
+    "State": "FL",
+    "County": "Santa Rosa",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "56"
+  },
+  {
+    "FIPS": "12113",
+    "State": "FL",
+    "County": "Santa Rosa",
+    "Variable_Code": "FMRKT18",
+    "Value": "2"
+  },
+  {
+    "FIPS": "12113",
+    "State": "FL",
+    "County": "Santa Rosa",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.011151442"
+  },
+  {
+    "FIPS": "12113",
+    "State": "FL",
+    "County": "Santa Rosa",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "16"
+  },
+  {
+    "FIPS": "12115",
+    "State": "FL",
+    "County": "Sarasota",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "24"
+  },
+  {
+    "FIPS": "12115",
+    "State": "FL",
+    "County": "Sarasota",
+    "Variable_Code": "FMRKT18",
+    "Value": "6"
+  },
+  {
+    "FIPS": "12115",
+    "State": "FL",
+    "County": "Sarasota",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.014060808"
+  },
+  {
+    "FIPS": "12115",
+    "State": "FL",
+    "County": "Sarasota",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "9"
+  },
+  {
+    "FIPS": "12117",
+    "State": "FL",
+    "County": "Seminole",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "31"
+  },
+  {
+    "FIPS": "12117",
+    "State": "FL",
+    "County": "Seminole",
+    "Variable_Code": "FMRKT18",
+    "Value": "3"
+  },
+  {
+    "FIPS": "12117",
+    "State": "FL",
+    "County": "Seminole",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.006412558"
+  },
+  {
+    "FIPS": "12117",
+    "State": "FL",
+    "County": "Seminole",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "19"
+  },
+  {
+    "FIPS": "12119",
+    "State": "FL",
+    "County": "Sumter",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "50"
+  },
+  {
+    "FIPS": "12119",
+    "State": "FL",
+    "County": "Sumter",
+    "Variable_Code": "FMRKT18",
+    "Value": "4"
+  },
+  {
+    "FIPS": "12119",
+    "State": "FL",
+    "County": "Sumter",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.031066995"
+  },
+  {
+    "FIPS": "12119",
+    "State": "FL",
+    "County": "Sumter",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "25"
+  },
+  {
+    "FIPS": "12121",
+    "State": "FL",
+    "County": "Suwannee",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "44"
+  },
+  {
+    "FIPS": "12121",
+    "State": "FL",
+    "County": "Suwannee",
+    "Variable_Code": "FMRKT18",
+    "Value": "3"
+  },
+  {
+    "FIPS": "12121",
+    "State": "FL",
+    "County": "Suwannee",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.067887127"
+  },
+  {
+    "FIPS": "12121",
+    "State": "FL",
+    "County": "Suwannee",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "40"
+  },
+  {
+    "FIPS": "12123",
+    "State": "FL",
+    "County": "Taylor",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "7"
+  },
+  {
+    "FIPS": "12123",
+    "State": "FL",
+    "County": "Taylor",
+    "Variable_Code": "FMRKT18",
+    "Value": "1"
+  },
+  {
+    "FIPS": "12123",
+    "State": "FL",
+    "County": "Taylor",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.04624705"
+  },
+  {
+    "FIPS": "12123",
+    "State": "FL",
+    "County": "Taylor",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "3"
+  },
+  {
+    "FIPS": "12125",
+    "State": "FL",
+    "County": "Union",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "16"
+  },
+  {
+    "FIPS": "12125",
+    "State": "FL",
+    "County": "Union",
+    "Variable_Code": "FMRKT18",
+    "Value": "1"
+  },
+  {
+    "FIPS": "12125",
+    "State": "FL",
+    "County": "Union",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.066934407"
+  },
+  {
+    "FIPS": "12125",
+    "State": "FL",
+    "County": "Union",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "10"
+  },
+  {
+    "FIPS": "12127",
+    "State": "FL",
+    "County": "Volusia",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "141"
+  },
+  {
+    "FIPS": "12127",
+    "State": "FL",
+    "County": "Volusia",
+    "Variable_Code": "FMRKT18",
+    "Value": "4"
+  },
+  {
+    "FIPS": "12127",
+    "State": "FL",
+    "County": "Volusia",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.007305429"
+  },
+  {
+    "FIPS": "12127",
+    "State": "FL",
+    "County": "Volusia",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "50"
+  },
+  {
+    "FIPS": "12129",
+    "State": "FL",
+    "County": "Wakulla",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "33"
+  },
+  {
+    "FIPS": "12129",
+    "State": "FL",
+    "County": "Wakulla",
+    "Variable_Code": "FMRKT18",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12129",
+    "State": "FL",
+    "County": "Wakulla",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0"
+  },
+  {
+    "FIPS": "12129",
+    "State": "FL",
+    "County": "Wakulla",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "21"
+  },
+  {
+    "FIPS": "12131",
+    "State": "FL",
+    "County": "Walton",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "43"
+  },
+  {
+    "FIPS": "12131",
+    "State": "FL",
+    "County": "Walton",
+    "Variable_Code": "FMRKT18",
+    "Value": "7"
+  },
+  {
+    "FIPS": "12131",
+    "State": "FL",
+    "County": "Walton",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.098073557"
+  },
+  {
+    "FIPS": "12131",
+    "State": "FL",
+    "County": "Walton",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "33"
+  },
+  {
+    "FIPS": "12133",
+    "State": "FL",
+    "County": "Washington",
+    "Variable_Code": "DIRSALES_FARMS17",
+    "Value": "22"
+  },
+  {
+    "FIPS": "12133",
+    "State": "FL",
+    "County": "Washington",
+    "Variable_Code": "FMRKT18",
+    "Value": "1"
+  },
+  {
+    "FIPS": "12133",
+    "State": "FL",
+    "County": "Washington",
+    "Variable_Code": "FMRKTPTH18",
+    "Value": "0.040192924"
+  },
+  {
+    "FIPS": "12133",
+    "State": "FL",
+    "County": "Washington",
+    "Variable_Code": "VEG_FARMS17",
+    "Value": "6"
+  },
+  {
+    "FIPS": "12001",
+    "State": "FL",
+    "County": "Alachua",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "56006"
+  },
+  {
+    "FIPS": "12001",
+    "State": "FL",
+    "County": "Alachua",
+    "Variable_Code": "POVRATE21",
+    "Value": "19.1"
+  },
+  {
+    "FIPS": "12003",
+    "State": "FL",
+    "County": "Baker",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "60994"
+  },
+  {
+    "FIPS": "12003",
+    "State": "FL",
+    "County": "Baker",
+    "Variable_Code": "POVRATE21",
+    "Value": "16.1"
+  },
+  {
+    "FIPS": "12005",
+    "State": "FL",
+    "County": "Bay",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "60106"
+  },
+  {
+    "FIPS": "12005",
+    "State": "FL",
+    "County": "Bay",
+    "Variable_Code": "POVRATE21",
+    "Value": "13.9"
+  },
+  {
+    "FIPS": "12007",
+    "State": "FL",
+    "County": "Bradford",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "54911"
+  },
+  {
+    "FIPS": "12007",
+    "State": "FL",
+    "County": "Bradford",
+    "Variable_Code": "POVRATE21",
+    "Value": "19.1"
+  },
+  {
+    "FIPS": "12009",
+    "State": "FL",
+    "County": "Brevard",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "65280"
+  },
+  {
+    "FIPS": "12009",
+    "State": "FL",
+    "County": "Brevard",
+    "Variable_Code": "POVRATE21",
+    "Value": "11.3"
+  },
+  {
+    "FIPS": "12011",
+    "State": "FL",
+    "County": "Broward",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "65536"
+  },
+  {
+    "FIPS": "12011",
+    "State": "FL",
+    "County": "Broward",
+    "Variable_Code": "POVRATE21",
+    "Value": "12.8"
+  },
+  {
+    "FIPS": "12013",
+    "State": "FL",
+    "County": "Calhoun",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "43210"
+  },
+  {
+    "FIPS": "12013",
+    "State": "FL",
+    "County": "Calhoun",
+    "Variable_Code": "POVRATE21",
+    "Value": "20.6"
+  },
+  {
+    "FIPS": "12015",
+    "State": "FL",
+    "County": "Charlotte",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "59547"
+  },
+  {
+    "FIPS": "12015",
+    "State": "FL",
+    "County": "Charlotte",
+    "Variable_Code": "POVRATE21",
+    "Value": "10.9"
+  },
+  {
+    "FIPS": "12017",
+    "State": "FL",
+    "County": "Citrus",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "48237"
+  },
+  {
+    "FIPS": "12017",
+    "State": "FL",
+    "County": "Citrus",
+    "Variable_Code": "POVRATE21",
+    "Value": "15.5"
+  },
+  {
+    "FIPS": "12019",
+    "State": "FL",
+    "County": "Clay",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "76711"
+  },
+  {
+    "FIPS": "12019",
+    "State": "FL",
+    "County": "Clay",
+    "Variable_Code": "POVRATE21",
+    "Value": "8"
+  },
+  {
+    "FIPS": "12021",
+    "State": "FL",
+    "County": "Collier",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "75799"
+  },
+  {
+    "FIPS": "12021",
+    "State": "FL",
+    "County": "Collier",
+    "Variable_Code": "POVRATE21",
+    "Value": "10.4"
+  },
+  {
+    "FIPS": "12023",
+    "State": "FL",
+    "County": "Columbia",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "52035"
+  },
+  {
+    "FIPS": "12023",
+    "State": "FL",
+    "County": "Columbia",
+    "Variable_Code": "POVRATE21",
+    "Value": "16.5"
+  },
+  {
+    "FIPS": "12027",
+    "State": "FL",
+    "County": "DeSoto",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "43256"
+  },
+  {
+    "FIPS": "12027",
+    "State": "FL",
+    "County": "DeSoto",
+    "Variable_Code": "POVRATE21",
+    "Value": "25.5"
+  },
+  {
+    "FIPS": "12029",
+    "State": "FL",
+    "County": "Dixie",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "39029"
+  },
+  {
+    "FIPS": "12029",
+    "State": "FL",
+    "County": "Dixie",
+    "Variable_Code": "POVRATE21",
+    "Value": "23.4"
+  },
+  {
+    "FIPS": "12031",
+    "State": "FL",
+    "County": "Duval",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "60121"
+  },
+  {
+    "FIPS": "12031",
+    "State": "FL",
+    "County": "Duval",
+    "Variable_Code": "POVRATE21",
+    "Value": "14.9"
+  },
+  {
+    "FIPS": "12033",
+    "State": "FL",
+    "County": "Escambia",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "54492"
+  },
+  {
+    "FIPS": "12033",
+    "State": "FL",
+    "County": "Escambia",
+    "Variable_Code": "POVRATE21",
+    "Value": "18.5"
+  },
+  {
+    "FIPS": "12035",
+    "State": "FL",
+    "County": "Flagler",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "65783"
+  },
+  {
+    "FIPS": "12035",
+    "State": "FL",
+    "County": "Flagler",
+    "Variable_Code": "POVRATE21",
+    "Value": "10.3"
+  },
+  {
+    "FIPS": "12037",
+    "State": "FL",
+    "County": "Franklin",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "44684"
+  },
+  {
+    "FIPS": "12037",
+    "State": "FL",
+    "County": "Franklin",
+    "Variable_Code": "POVRATE21",
+    "Value": "21"
+  },
+  {
+    "FIPS": "12039",
+    "State": "FL",
+    "County": "Gadsden",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "45678"
+  },
+  {
+    "FIPS": "12039",
+    "State": "FL",
+    "County": "Gadsden",
+    "Variable_Code": "POVRATE21",
+    "Value": "25.8"
+  },
+  {
+    "FIPS": "12041",
+    "State": "FL",
+    "County": "Gilchrist",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "52168"
+  },
+  {
+    "FIPS": "12041",
+    "State": "FL",
+    "County": "Gilchrist",
+    "Variable_Code": "POVRATE21",
+    "Value": "15.3"
+  },
+  {
+    "FIPS": "12043",
+    "State": "FL",
+    "County": "Glades",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "46389"
+  },
+  {
+    "FIPS": "12043",
+    "State": "FL",
+    "County": "Glades",
+    "Variable_Code": "POVRATE21",
+    "Value": "19.2"
+  },
+  {
+    "FIPS": "12045",
+    "State": "FL",
+    "County": "Gulf",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "51684"
+  },
+  {
+    "FIPS": "12045",
+    "State": "FL",
+    "County": "Gulf",
+    "Variable_Code": "POVRATE21",
+    "Value": "15.7"
+  },
+  {
+    "FIPS": "12047",
+    "State": "FL",
+    "County": "Hamilton",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "39522"
+  },
+  {
+    "FIPS": "12047",
+    "State": "FL",
+    "County": "Hamilton",
+    "Variable_Code": "POVRATE21",
+    "Value": "25.7"
+  },
+  {
+    "FIPS": "12049",
+    "State": "FL",
+    "County": "Hardee",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "45964"
+  },
+  {
+    "FIPS": "12049",
+    "State": "FL",
+    "County": "Hardee",
+    "Variable_Code": "POVRATE21",
+    "Value": "21.9"
+  },
+  {
+    "FIPS": "12051",
+    "State": "FL",
+    "County": "Hendry",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "48841"
+  },
+  {
+    "FIPS": "12051",
+    "State": "FL",
+    "County": "Hendry",
+    "Variable_Code": "POVRATE21",
+    "Value": "21.7"
+  },
+  {
+    "FIPS": "12053",
+    "State": "FL",
+    "County": "Hernando",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "56443"
+  },
+  {
+    "FIPS": "12053",
+    "State": "FL",
+    "County": "Hernando",
+    "Variable_Code": "POVRATE21",
+    "Value": "12"
+  },
+  {
+    "FIPS": "12055",
+    "State": "FL",
+    "County": "Highlands",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "47820"
+  },
+  {
+    "FIPS": "12055",
+    "State": "FL",
+    "County": "Highlands",
+    "Variable_Code": "POVRATE21",
+    "Value": "15.1"
+  },
+  {
+    "FIPS": "12057",
+    "State": "FL",
+    "County": "Hillsborough",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "65818"
+  },
+  {
+    "FIPS": "12057",
+    "State": "FL",
+    "County": "Hillsborough",
+    "Variable_Code": "POVRATE21",
+    "Value": "14.3"
+  },
+  {
+    "FIPS": "12059",
+    "State": "FL",
+    "County": "Holmes",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "44139"
+  },
+  {
+    "FIPS": "12059",
+    "State": "FL",
+    "County": "Holmes",
+    "Variable_Code": "POVRATE21",
+    "Value": "20"
+  },
+  {
+    "FIPS": "12061",
+    "State": "FL",
+    "County": "Indian River",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "61351"
+  },
+  {
+    "FIPS": "12061",
+    "State": "FL",
+    "County": "Indian River",
+    "Variable_Code": "POVRATE21",
+    "Value": "11.7"
+  },
+  {
+    "FIPS": "12063",
+    "State": "FL",
+    "County": "Jackson",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "42721"
+  },
+  {
+    "FIPS": "12063",
+    "State": "FL",
+    "County": "Jackson",
+    "Variable_Code": "POVRATE21",
+    "Value": "20.6"
+  },
+  {
+    "FIPS": "12065",
+    "State": "FL",
+    "County": "Jefferson",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "56130"
+  },
+  {
+    "FIPS": "12065",
+    "State": "FL",
+    "County": "Jefferson",
+    "Variable_Code": "POVRATE21",
+    "Value": "16.4"
+  },
+  {
+    "FIPS": "12067",
+    "State": "FL",
+    "County": "Lafayette",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "45732"
+  },
+  {
+    "FIPS": "12067",
+    "State": "FL",
+    "County": "Lafayette",
+    "Variable_Code": "POVRATE21",
+    "Value": "18.9"
+  },
+  {
+    "FIPS": "12069",
+    "State": "FL",
+    "County": "Lake",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "64662"
+  },
+  {
+    "FIPS": "12069",
+    "State": "FL",
+    "County": "Lake",
+    "Variable_Code": "POVRATE21",
+    "Value": "10"
+  },
+  {
+    "FIPS": "12071",
+    "State": "FL",
+    "County": "Lee",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "66426"
+  },
+  {
+    "FIPS": "12071",
+    "State": "FL",
+    "County": "Lee",
+    "Variable_Code": "POVRATE21",
+    "Value": "12.2"
+  },
+  {
+    "FIPS": "12073",
+    "State": "FL",
+    "County": "Leon",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "57246"
+  },
+  {
+    "FIPS": "12073",
+    "State": "FL",
+    "County": "Leon",
+    "Variable_Code": "POVRATE21",
+    "Value": "16.2"
+  },
+  {
+    "FIPS": "12075",
+    "State": "FL",
+    "County": "Levy",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "45494"
+  },
+  {
+    "FIPS": "12075",
+    "State": "FL",
+    "County": "Levy",
+    "Variable_Code": "POVRATE21",
+    "Value": "18.8"
+  },
+  {
+    "FIPS": "12077",
+    "State": "FL",
+    "County": "Liberty",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "48271"
+  },
+  {
+    "FIPS": "12077",
+    "State": "FL",
+    "County": "Liberty",
+    "Variable_Code": "POVRATE21",
+    "Value": "23.1"
+  },
+  {
+    "FIPS": "12079",
+    "State": "FL",
+    "County": "Madison",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "43444"
+  },
+  {
+    "FIPS": "12079",
+    "State": "FL",
+    "County": "Madison",
+    "Variable_Code": "POVRATE21",
+    "Value": "21.8"
+  },
+  {
+    "FIPS": "12081",
+    "State": "FL",
+    "County": "Manatee",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "67929"
+  },
+  {
+    "FIPS": "12081",
+    "State": "FL",
+    "County": "Manatee",
+    "Variable_Code": "POVRATE21",
+    "Value": "9.9"
+  },
+  {
+    "FIPS": "12083",
+    "State": "FL",
+    "County": "Marion",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "54555"
+  },
+  {
+    "FIPS": "12083",
+    "State": "FL",
+    "County": "Marion",
+    "Variable_Code": "POVRATE21",
+    "Value": "13.6"
+  },
+  {
+    "FIPS": "12085",
+    "State": "FL",
+    "County": "Martin",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "67059"
+  },
+  {
+    "FIPS": "12085",
+    "State": "FL",
+    "County": "Martin",
+    "Variable_Code": "POVRATE21",
+    "Value": "11.4"
+  },
+  {
+    "FIPS": "12086",
+    "State": "FL",
+    "County": "Miami-Dade",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "58905"
+  },
+  {
+    "FIPS": "12086",
+    "State": "FL",
+    "County": "Miami-Dade",
+    "Variable_Code": "POVRATE21",
+    "Value": "15.2"
+  },
+  {
+    "FIPS": "12087",
+    "State": "FL",
+    "County": "Monroe",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "68975"
+  },
+  {
+    "FIPS": "12087",
+    "State": "FL",
+    "County": "Monroe",
+    "Variable_Code": "POVRATE21",
+    "Value": "11"
+  },
+  {
+    "FIPS": "12089",
+    "State": "FL",
+    "County": "Nassau",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "78069"
+  },
+  {
+    "FIPS": "12089",
+    "State": "FL",
+    "County": "Nassau",
+    "Variable_Code": "POVRATE21",
+    "Value": "9.9"
+  },
+  {
+    "FIPS": "12091",
+    "State": "FL",
+    "County": "Okaloosa",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "69053"
+  },
+  {
+    "FIPS": "12091",
+    "State": "FL",
+    "County": "Okaloosa",
+    "Variable_Code": "POVRATE21",
+    "Value": "9.7"
+  },
+  {
+    "FIPS": "12093",
+    "State": "FL",
+    "County": "Okeechobee",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "47642"
+  },
+  {
+    "FIPS": "12093",
+    "State": "FL",
+    "County": "Okeechobee",
+    "Variable_Code": "POVRATE21",
+    "Value": "20.9"
+  },
+  {
+    "FIPS": "12095",
+    "State": "FL",
+    "County": "Orange",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "64579"
+  },
+  {
+    "FIPS": "12095",
+    "State": "FL",
+    "County": "Orange",
+    "Variable_Code": "POVRATE21",
+    "Value": "14.9"
+  },
+  {
+    "FIPS": "12097",
+    "State": "FL",
+    "County": "Osceola",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "60495"
+  },
+  {
+    "FIPS": "12097",
+    "State": "FL",
+    "County": "Osceola",
+    "Variable_Code": "POVRATE21",
+    "Value": "13.3"
+  },
+  {
+    "FIPS": "12099",
+    "State": "FL",
+    "County": "Palm Beach",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "70024"
+  },
+  {
+    "FIPS": "12099",
+    "State": "FL",
+    "County": "Palm Beach",
+    "Variable_Code": "POVRATE21",
+    "Value": "11.6"
+  },
+  {
+    "FIPS": "12101",
+    "State": "FL",
+    "County": "Pasco",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "59555"
+  },
+  {
+    "FIPS": "12101",
+    "State": "FL",
+    "County": "Pasco",
+    "Variable_Code": "POVRATE21",
+    "Value": "11.6"
+  },
+  {
+    "FIPS": "12103",
+    "State": "FL",
+    "County": "Pinellas",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "61851"
+  },
+  {
+    "FIPS": "12103",
+    "State": "FL",
+    "County": "Pinellas",
+    "Variable_Code": "POVRATE21",
+    "Value": "12.3"
+  },
+  {
+    "FIPS": "12105",
+    "State": "FL",
+    "County": "Polk",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "56344"
+  },
+  {
+    "FIPS": "12105",
+    "State": "FL",
+    "County": "Polk",
+    "Variable_Code": "POVRATE21",
+    "Value": "15.6"
+  },
+  {
+    "FIPS": "12107",
+    "State": "FL",
+    "County": "Putnam",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "38759"
+  },
+  {
+    "FIPS": "12107",
+    "State": "FL",
+    "County": "Putnam",
+    "Variable_Code": "POVRATE21",
+    "Value": "26.3"
+  },
+  {
+    "FIPS": "12109",
+    "State": "FL",
+    "County": "St. Johns",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "94662"
+  },
+  {
+    "FIPS": "12109",
+    "State": "FL",
+    "County": "St. Johns",
+    "Variable_Code": "POVRATE21",
+    "Value": "6.3"
+  },
+  {
+    "FIPS": "12111",
+    "State": "FL",
+    "County": "St. Lucie",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "62378"
+  },
+  {
+    "FIPS": "12111",
+    "State": "FL",
+    "County": "St. Lucie",
+    "Variable_Code": "POVRATE21",
+    "Value": "11.4"
+  },
+  {
+    "FIPS": "12113",
+    "State": "FL",
+    "County": "Santa Rosa",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "80837"
+  },
+  {
+    "FIPS": "12113",
+    "State": "FL",
+    "County": "Santa Rosa",
+    "Variable_Code": "POVRATE21",
+    "Value": "8.9"
+  },
+  {
+    "FIPS": "12115",
+    "State": "FL",
+    "County": "Sarasota",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "71630"
+  },
+  {
+    "FIPS": "12115",
+    "State": "FL",
+    "County": "Sarasota",
+    "Variable_Code": "POVRATE21",
+    "Value": "8.6"
+  },
+  {
+    "FIPS": "12117",
+    "State": "FL",
+    "County": "Seminole",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "70470"
+  },
+  {
+    "FIPS": "12117",
+    "State": "FL",
+    "County": "Seminole",
+    "Variable_Code": "POVRATE21",
+    "Value": "9.4"
+  },
+  {
+    "FIPS": "12119",
+    "State": "FL",
+    "County": "Sumter",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "69707"
+  },
+  {
+    "FIPS": "12119",
+    "State": "FL",
+    "County": "Sumter",
+    "Variable_Code": "POVRATE21",
+    "Value": "9.5"
+  },
+  {
+    "FIPS": "12121",
+    "State": "FL",
+    "County": "Suwannee",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "46284"
+  },
+  {
+    "FIPS": "12121",
+    "State": "FL",
+    "County": "Suwannee",
+    "Variable_Code": "POVRATE21",
+    "Value": "20.6"
+  },
+  {
+    "FIPS": "12123",
+    "State": "FL",
+    "County": "Taylor",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "47083"
+  },
+  {
+    "FIPS": "12123",
+    "State": "FL",
+    "County": "Taylor",
+    "Variable_Code": "POVRATE21",
+    "Value": "20.1"
+  },
+  {
+    "FIPS": "12125",
+    "State": "FL",
+    "County": "Union",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "48667"
+  },
+  {
+    "FIPS": "12125",
+    "State": "FL",
+    "County": "Union",
+    "Variable_Code": "POVRATE21",
+    "Value": "22.7"
+  },
+  {
+    "FIPS": "12127",
+    "State": "FL",
+    "County": "Volusia",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "58246"
+  },
+  {
+    "FIPS": "12127",
+    "State": "FL",
+    "County": "Volusia",
+    "Variable_Code": "POVRATE21",
+    "Value": "13.8"
+  },
+  {
+    "FIPS": "12129",
+    "State": "FL",
+    "County": "Wakulla",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "71962"
+  },
+  {
+    "FIPS": "12129",
+    "State": "FL",
+    "County": "Wakulla",
+    "Variable_Code": "POVRATE21",
+    "Value": "10.1"
+  },
+  {
+    "FIPS": "12131",
+    "State": "FL",
+    "County": "Walton",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "64779"
+  },
+  {
+    "FIPS": "12131",
+    "State": "FL",
+    "County": "Walton",
+    "Variable_Code": "POVRATE21",
+    "Value": "12.4"
+  },
+  {
+    "FIPS": "12133",
+    "State": "FL",
+    "County": "Washington",
+    "Variable_Code": "MEDHHINC21",
+    "Value": "47930"
+  },
+  {
+    "FIPS": "12133",
+    "State": "FL",
+    "County": "Washington",
+    "Variable_Code": "POVRATE21",
+    "Value": "19.2"
+  },
+  {
+    "FIPS": "12001",
+    "State": "FL",
+    "County": "Alachua",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.15485698"
+  },
+  {
+    "FIPS": "12001",
+    "State": "FL",
+    "County": "Alachua",
+    "Variable_Code": "SNAPS23",
+    "Value": "210"
+  },
+  {
+    "FIPS": "12001",
+    "State": "FL",
+    "County": "Alachua",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.750726581"
+  },
+  {
+    "FIPS": "12003",
+    "State": "FL",
+    "County": "Baker",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.135290533"
+  },
+  {
+    "FIPS": "12003",
+    "State": "FL",
+    "County": "Baker",
+    "Variable_Code": "SNAPS23",
+    "Value": "32"
+  },
+  {
+    "FIPS": "12003",
+    "State": "FL",
+    "County": "Baker",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "1.144123793"
+  },
+  {
+    "FIPS": "12005",
+    "State": "FL",
+    "County": "Bay",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.175108865"
+  },
+  {
+    "FIPS": "12005",
+    "State": "FL",
+    "County": "Bay",
+    "Variable_Code": "SNAPS23",
+    "Value": "204"
+  },
+  {
+    "FIPS": "12005",
+    "State": "FL",
+    "County": "Bay",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "1.126729488"
+  },
+  {
+    "FIPS": "12007",
+    "State": "FL",
+    "County": "Bradford",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.104920782"
+  },
+  {
+    "FIPS": "12007",
+    "State": "FL",
+    "County": "Bradford",
+    "Variable_Code": "SNAPS23",
+    "Value": "33"
+  },
+  {
+    "FIPS": "12007",
+    "State": "FL",
+    "County": "Bradford",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "1.186367512"
+  },
+  {
+    "FIPS": "12009",
+    "State": "FL",
+    "County": "Brevard",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.138053671"
+  },
+  {
+    "FIPS": "12009",
+    "State": "FL",
+    "County": "Brevard",
+    "Variable_Code": "SNAPS23",
+    "Value": "480"
+  },
+  {
+    "FIPS": "12009",
+    "State": "FL",
+    "County": "Brevard",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.785953701"
+  },
+  {
+    "FIPS": "12011",
+    "State": "FL",
+    "County": "Broward",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.187426105"
+  },
+  {
+    "FIPS": "12011",
+    "State": "FL",
+    "County": "Broward",
+    "Variable_Code": "SNAPS23",
+    "Value": "1045"
+  },
+  {
+    "FIPS": "12011",
+    "State": "FL",
+    "County": "Broward",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.538408101"
+  },
+  {
+    "FIPS": "12013",
+    "State": "FL",
+    "County": "Calhoun",
+    "Variable_Code": "GROCPTH20",
+    "Value": "-9999"
+  },
+  {
+    "FIPS": "12013",
+    "State": "FL",
+    "County": "Calhoun",
+    "Variable_Code": "SNAPS23",
+    "Value": "9"
+  },
+  {
+    "FIPS": "12013",
+    "State": "FL",
+    "County": "Calhoun",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.654402673"
+  },
+  {
+    "FIPS": "12015",
+    "State": "FL",
+    "County": "Charlotte",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.112987965"
+  },
+  {
+    "FIPS": "12015",
+    "State": "FL",
+    "County": "Charlotte",
+    "Variable_Code": "SNAPS23",
+    "Value": "119"
+  },
+  {
+    "FIPS": "12015",
+    "State": "FL",
+    "County": "Charlotte",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.626645625"
+  },
+  {
+    "FIPS": "12017",
+    "State": "FL",
+    "County": "Citrus",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.124174893"
+  },
+  {
+    "FIPS": "12017",
+    "State": "FL",
+    "County": "Citrus",
+    "Variable_Code": "SNAPS23",
+    "Value": "119"
+  },
+  {
+    "FIPS": "12017",
+    "State": "FL",
+    "County": "Citrus",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.766885996"
+  },
+  {
+    "FIPS": "12019",
+    "State": "FL",
+    "County": "Clay",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.103711054"
+  },
+  {
+    "FIPS": "12019",
+    "State": "FL",
+    "County": "Clay",
+    "Variable_Code": "SNAPS23",
+    "Value": "135"
+  },
+  {
+    "FIPS": "12019",
+    "State": "FL",
+    "County": "Clay",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.614614189"
+  },
+  {
+    "FIPS": "12021",
+    "State": "FL",
+    "County": "Collier",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.165405765"
+  },
+  {
+    "FIPS": "12021",
+    "State": "FL",
+    "County": "Collier",
+    "Variable_Code": "SNAPS23",
+    "Value": "229"
+  },
+  {
+    "FIPS": "12021",
+    "State": "FL",
+    "County": "Collier",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.602281332"
+  },
+  {
+    "FIPS": "12023",
+    "State": "FL",
+    "County": "Columbia",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.123874806"
+  },
+  {
+    "FIPS": "12023",
+    "State": "FL",
+    "County": "Columbia",
+    "Variable_Code": "SNAPS23",
+    "Value": "95"
+  },
+  {
+    "FIPS": "12023",
+    "State": "FL",
+    "County": "Columbia",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "1.360407829"
+  },
+  {
+    "FIPS": "12027",
+    "State": "FL",
+    "County": "DeSoto",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.155763239"
+  },
+  {
+    "FIPS": "12027",
+    "State": "FL",
+    "County": "DeSoto",
+    "Variable_Code": "SNAPS23",
+    "Value": "29"
+  },
+  {
+    "FIPS": "12027",
+    "State": "FL",
+    "County": "DeSoto",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.846517622"
+  },
+  {
+    "FIPS": "12029",
+    "State": "FL",
+    "County": "Dixie",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.175880864"
+  },
+  {
+    "FIPS": "12029",
+    "State": "FL",
+    "County": "Dixie",
+    "Variable_Code": "SNAPS23",
+    "Value": "20"
+  },
+  {
+    "FIPS": "12029",
+    "State": "FL",
+    "County": "Dixie",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "1.194957256"
+  },
+  {
+    "FIPS": "12031",
+    "State": "FL",
+    "County": "Duval",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.185160667"
+  },
+  {
+    "FIPS": "12031",
+    "State": "FL",
+    "County": "Duval",
+    "Variable_Code": "SNAPS23",
+    "Value": "907"
+  },
+  {
+    "FIPS": "12031",
+    "State": "FL",
+    "County": "Duval",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.910909653"
+  },
+  {
+    "FIPS": "12033",
+    "State": "FL",
+    "County": "Escambia",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.145797923"
+  },
+  {
+    "FIPS": "12033",
+    "State": "FL",
+    "County": "Escambia",
+    "Variable_Code": "SNAPS23",
+    "Value": "316"
+  },
+  {
+    "FIPS": "12033",
+    "State": "FL",
+    "County": "Escambia",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.983516753"
+  },
+  {
+    "FIPS": "12035",
+    "State": "FL",
+    "County": "Flagler",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.135076955"
+  },
+  {
+    "FIPS": "12035",
+    "State": "FL",
+    "County": "Flagler",
+    "Variable_Code": "SNAPS23",
+    "Value": "67"
+  },
+  {
+    "FIPS": "12035",
+    "State": "FL",
+    "County": "Flagler",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.570140004"
+  },
+  {
+    "FIPS": "12037",
+    "State": "FL",
+    "County": "Franklin",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.491762966"
+  },
+  {
+    "FIPS": "12037",
+    "State": "FL",
+    "County": "Franklin",
+    "Variable_Code": "SNAPS23",
+    "Value": "14"
+  },
+  {
+    "FIPS": "12037",
+    "State": "FL",
+    "County": "Franklin",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "1.140436649"
+  },
+  {
+    "FIPS": "12039",
+    "State": "FL",
+    "County": "Gadsden",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.110431343"
+  },
+  {
+    "FIPS": "12039",
+    "State": "FL",
+    "County": "Gadsden",
+    "Variable_Code": "SNAPS23",
+    "Value": "49"
+  },
+  {
+    "FIPS": "12039",
+    "State": "FL",
+    "County": "Gadsden",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "1.120102406"
+  },
+  {
+    "FIPS": "12041",
+    "State": "FL",
+    "County": "Gilchrist",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.158856228"
+  },
+  {
+    "FIPS": "12041",
+    "State": "FL",
+    "County": "Gilchrist",
+    "Variable_Code": "SNAPS23",
+    "Value": "14"
+  },
+  {
+    "FIPS": "12041",
+    "State": "FL",
+    "County": "Gilchrist",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.774764776"
+  },
+  {
+    "FIPS": "12043",
+    "State": "FL",
+    "County": "Glades",
+    "Variable_Code": "GROCPTH20",
+    "Value": "-9999"
+  },
+  {
+    "FIPS": "12043",
+    "State": "FL",
+    "County": "Glades",
+    "Variable_Code": "SNAPS23",
+    "Value": "9"
+  },
+  {
+    "FIPS": "12043",
+    "State": "FL",
+    "County": "Glades",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.738976955"
+  },
+  {
+    "FIPS": "12045",
+    "State": "FL",
+    "County": "Gulf",
+    "Variable_Code": "GROCPTH20",
+    "Value": "-9999"
+  },
+  {
+    "FIPS": "12045",
+    "State": "FL",
+    "County": "Gulf",
+    "Variable_Code": "SNAPS23",
+    "Value": "18"
+  },
+  {
+    "FIPS": "12045",
+    "State": "FL",
+    "County": "Gulf",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "1.199840069"
+  },
+  {
+    "FIPS": "12047",
+    "State": "FL",
+    "County": "Hamilton",
+    "Variable_Code": "GROCPTH20",
+    "Value": "-9999"
+  },
+  {
+    "FIPS": "12047",
+    "State": "FL",
+    "County": "Hamilton",
+    "Variable_Code": "SNAPS23",
+    "Value": "19"
+  },
+  {
+    "FIPS": "12047",
+    "State": "FL",
+    "County": "Hamilton",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "1.408241868"
+  },
+  {
+    "FIPS": "12049",
+    "State": "FL",
+    "County": "Hardee",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.223696962"
+  },
+  {
+    "FIPS": "12049",
+    "State": "FL",
+    "County": "Hardee",
+    "Variable_Code": "SNAPS23",
+    "Value": "31"
+  },
+  {
+    "FIPS": "12049",
+    "State": "FL",
+    "County": "Hardee",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "1.214352846"
+  },
+  {
+    "FIPS": "12051",
+    "State": "FL",
+    "County": "Hendry",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.233573914"
+  },
+  {
+    "FIPS": "12051",
+    "State": "FL",
+    "County": "Hendry",
+    "Variable_Code": "SNAPS23",
+    "Value": "42"
+  },
+  {
+    "FIPS": "12051",
+    "State": "FL",
+    "County": "Hendry",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "1.052578807"
+  },
+  {
+    "FIPS": "12053",
+    "State": "FL",
+    "County": "Hernando",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.135820359"
+  },
+  {
+    "FIPS": "12053",
+    "State": "FL",
+    "County": "Hernando",
+    "Variable_Code": "SNAPS23",
+    "Value": "141"
+  },
+  {
+    "FIPS": "12053",
+    "State": "FL",
+    "County": "Hernando",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.717115641"
+  },
+  {
+    "FIPS": "12055",
+    "State": "FL",
+    "County": "Highlands",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.131284058"
+  },
+  {
+    "FIPS": "12055",
+    "State": "FL",
+    "County": "Highlands",
+    "Variable_Code": "SNAPS23",
+    "Value": "95"
+  },
+  {
+    "FIPS": "12055",
+    "State": "FL",
+    "County": "Highlands",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.928287387"
+  },
+  {
+    "FIPS": "12057",
+    "State": "FL",
+    "County": "Hillsborough",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.191594288"
+  },
+  {
+    "FIPS": "12057",
+    "State": "FL",
+    "County": "Hillsborough",
+    "Variable_Code": "SNAPS23",
+    "Value": "1069"
+  },
+  {
+    "FIPS": "12057",
+    "State": "FL",
+    "County": "Hillsborough",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.72792393"
+  },
+  {
+    "FIPS": "12059",
+    "State": "FL",
+    "County": "Holmes",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.15310809"
+  },
+  {
+    "FIPS": "12059",
+    "State": "FL",
+    "County": "Holmes",
+    "Variable_Code": "SNAPS23",
+    "Value": "23"
+  },
+  {
+    "FIPS": "12059",
+    "State": "FL",
+    "County": "Holmes",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "1.177735686"
+  },
+  {
+    "FIPS": "12061",
+    "State": "FL",
+    "County": "Indian River",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.184594944"
+  },
+  {
+    "FIPS": "12061",
+    "State": "FL",
+    "County": "Indian River",
+    "Variable_Code": "SNAPS23",
+    "Value": "105"
+  },
+  {
+    "FIPS": "12061",
+    "State": "FL",
+    "County": "Indian River",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.65223062"
+  },
+  {
+    "FIPS": "12063",
+    "State": "FL",
+    "County": "Jackson",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.151893243"
+  },
+  {
+    "FIPS": "12063",
+    "State": "FL",
+    "County": "Jackson",
+    "Variable_Code": "SNAPS23",
+    "Value": "51"
+  },
+  {
+    "FIPS": "12063",
+    "State": "FL",
+    "County": "Jackson",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "1.069092751"
+  },
+  {
+    "FIPS": "12065",
+    "State": "FL",
+    "County": "Jefferson",
+    "Variable_Code": "GROCPTH20",
+    "Value": "-9999"
+  },
+  {
+    "FIPS": "12065",
+    "State": "FL",
+    "County": "Jefferson",
+    "Variable_Code": "SNAPS23",
+    "Value": "16"
+  },
+  {
+    "FIPS": "12065",
+    "State": "FL",
+    "County": "Jefferson",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "1.10665381"
+  },
+  {
+    "FIPS": "12067",
+    "State": "FL",
+    "County": "Lafayette",
+    "Variable_Code": "GROCPTH20",
+    "Value": "-9999"
+  },
+  {
+    "FIPS": "12067",
+    "State": "FL",
+    "County": "Lafayette",
+    "Variable_Code": "SNAPS23",
+    "Value": "7"
+  },
+  {
+    "FIPS": "12067",
+    "State": "FL",
+    "County": "Lafayette",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.863451362"
+  },
+  {
+    "FIPS": "12069",
+    "State": "FL",
+    "County": "Lake",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.114516422"
+  },
+  {
+    "FIPS": "12069",
+    "State": "FL",
+    "County": "Lake",
+    "Variable_Code": "SNAPS23",
+    "Value": "264"
+  },
+  {
+    "FIPS": "12069",
+    "State": "FL",
+    "County": "Lake",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.68247211"
+  },
+  {
+    "FIPS": "12071",
+    "State": "FL",
+    "County": "Lee",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.147957623"
+  },
+  {
+    "FIPS": "12071",
+    "State": "FL",
+    "County": "Lee",
+    "Variable_Code": "SNAPS23",
+    "Value": "540"
+  },
+  {
+    "FIPS": "12071",
+    "State": "FL",
+    "County": "Lee",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.698665559"
+  },
+  {
+    "FIPS": "12073",
+    "State": "FL",
+    "County": "Leon",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.118459351"
+  },
+  {
+    "FIPS": "12073",
+    "State": "FL",
+    "County": "Leon",
+    "Variable_Code": "SNAPS23",
+    "Value": "224"
+  },
+  {
+    "FIPS": "12073",
+    "State": "FL",
+    "County": "Leon",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.761573195"
+  },
+  {
+    "FIPS": "12075",
+    "State": "FL",
+    "County": "Levy",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.23688823"
+  },
+  {
+    "FIPS": "12075",
+    "State": "FL",
+    "County": "Levy",
+    "Variable_Code": "SNAPS23",
+    "Value": "55"
+  },
+  {
+    "FIPS": "12075",
+    "State": "FL",
+    "County": "Levy",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "1.271147251"
+  },
+  {
+    "FIPS": "12077",
+    "State": "FL",
+    "County": "Liberty",
+    "Variable_Code": "GROCPTH20",
+    "Value": "-9999"
+  },
+  {
+    "FIPS": "12077",
+    "State": "FL",
+    "County": "Liberty",
+    "Variable_Code": "SNAPS23",
+    "Value": "7"
+  },
+  {
+    "FIPS": "12077",
+    "State": "FL",
+    "County": "Liberty",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.908618927"
+  },
+  {
+    "FIPS": "12079",
+    "State": "FL",
+    "County": "Madison",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.213823706"
+  },
+  {
+    "FIPS": "12079",
+    "State": "FL",
+    "County": "Madison",
+    "Variable_Code": "SNAPS23",
+    "Value": "25"
+  },
+  {
+    "FIPS": "12079",
+    "State": "FL",
+    "County": "Madison",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "1.389969945"
+  },
+  {
+    "FIPS": "12081",
+    "State": "FL",
+    "County": "Manatee",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.155634835"
+  },
+  {
+    "FIPS": "12081",
+    "State": "FL",
+    "County": "Manatee",
+    "Variable_Code": "SNAPS23",
+    "Value": "250"
+  },
+  {
+    "FIPS": "12081",
+    "State": "FL",
+    "County": "Manatee",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.617178798"
+  },
+  {
+    "FIPS": "12083",
+    "State": "FL",
+    "County": "Marion",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.136541426"
+  },
+  {
+    "FIPS": "12083",
+    "State": "FL",
+    "County": "Marion",
+    "Variable_Code": "SNAPS23",
+    "Value": "338"
+  },
+  {
+    "FIPS": "12083",
+    "State": "FL",
+    "County": "Marion",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.893647969"
+  },
+  {
+    "FIPS": "12085",
+    "State": "FL",
+    "County": "Martin",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.215932086"
+  },
+  {
+    "FIPS": "12085",
+    "State": "FL",
+    "County": "Martin",
+    "Variable_Code": "SNAPS23",
+    "Value": "118"
+  },
+  {
+    "FIPS": "12085",
+    "State": "FL",
+    "County": "Martin",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.740280688"
+  },
+  {
+    "FIPS": "12086",
+    "State": "FL",
+    "County": "Miami-Dade",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.235658884"
+  },
+  {
+    "FIPS": "12086",
+    "State": "FL",
+    "County": "Miami-Dade",
+    "Variable_Code": "SNAPS23",
+    "Value": "1338"
+  },
+  {
+    "FIPS": "12086",
+    "State": "FL",
+    "County": "Miami-Dade",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.497723967"
+  },
+  {
+    "FIPS": "12087",
+    "State": "FL",
+    "County": "Monroe",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.392422199"
+  },
+  {
+    "FIPS": "12087",
+    "State": "FL",
+    "County": "Monroe",
+    "Variable_Code": "SNAPS23",
+    "Value": "74"
+  },
+  {
+    "FIPS": "12087",
+    "State": "FL",
+    "County": "Monroe",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.901955068"
+  },
+  {
+    "FIPS": "12089",
+    "State": "FL",
+    "County": "Nassau",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.109753825"
+  },
+  {
+    "FIPS": "12089",
+    "State": "FL",
+    "County": "Nassau",
+    "Variable_Code": "SNAPS23",
+    "Value": "69"
+  },
+  {
+    "FIPS": "12089",
+    "State": "FL",
+    "County": "Nassau",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.753785312"
+  },
+  {
+    "FIPS": "12091",
+    "State": "FL",
+    "County": "Okaloosa",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.126867771"
+  },
+  {
+    "FIPS": "12091",
+    "State": "FL",
+    "County": "Okaloosa",
+    "Variable_Code": "SNAPS23",
+    "Value": "162"
+  },
+  {
+    "FIPS": "12091",
+    "State": "FL",
+    "County": "Okaloosa",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.764075279"
+  },
+  {
+    "FIPS": "12093",
+    "State": "FL",
+    "County": "Okeechobee",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.283708066"
+  },
+  {
+    "FIPS": "12093",
+    "State": "FL",
+    "County": "Okeechobee",
+    "Variable_Code": "SNAPS23",
+    "Value": "47"
+  },
+  {
+    "FIPS": "12093",
+    "State": "FL",
+    "County": "Okeechobee",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "1.17883122"
+  },
+  {
+    "FIPS": "12095",
+    "State": "FL",
+    "County": "Orange",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.167331725"
+  },
+  {
+    "FIPS": "12095",
+    "State": "FL",
+    "County": "Orange",
+    "Variable_Code": "SNAPS23",
+    "Value": "971"
+  },
+  {
+    "FIPS": "12095",
+    "State": "FL",
+    "County": "Orange",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.680256367"
+  },
+  {
+    "FIPS": "12097",
+    "State": "FL",
+    "County": "Osceola",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.150526196"
+  },
+  {
+    "FIPS": "12097",
+    "State": "FL",
+    "County": "Osceola",
+    "Variable_Code": "SNAPS23",
+    "Value": "258"
+  },
+  {
+    "FIPS": "12097",
+    "State": "FL",
+    "County": "Osceola",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.655246437"
+  },
+  {
+    "FIPS": "12099",
+    "State": "FL",
+    "County": "Palm Beach",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.185062349"
+  },
+  {
+    "FIPS": "12099",
+    "State": "FL",
+    "County": "Palm Beach",
+    "Variable_Code": "SNAPS23",
+    "Value": "778"
+  },
+  {
+    "FIPS": "12099",
+    "State": "FL",
+    "County": "Palm Beach",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.520469248"
+  },
+  {
+    "FIPS": "12101",
+    "State": "FL",
+    "County": "Pasco",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.120965198"
+  },
+  {
+    "FIPS": "12101",
+    "State": "FL",
+    "County": "Pasco",
+    "Variable_Code": "SNAPS23",
+    "Value": "383"
+  },
+  {
+    "FIPS": "12101",
+    "State": "FL",
+    "County": "Pasco",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.672861218"
+  },
+  {
+    "FIPS": "12103",
+    "State": "FL",
+    "County": "Pinellas",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.206797287"
+  },
+  {
+    "FIPS": "12103",
+    "State": "FL",
+    "County": "Pinellas",
+    "Variable_Code": "SNAPS23",
+    "Value": "756"
+  },
+  {
+    "FIPS": "12103",
+    "State": "FL",
+    "County": "Pinellas",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.787567258"
+  },
+  {
+    "FIPS": "12105",
+    "State": "FL",
+    "County": "Polk",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.126250416"
+  },
+  {
+    "FIPS": "12105",
+    "State": "FL",
+    "County": "Polk",
+    "Variable_Code": "SNAPS23",
+    "Value": "614"
+  },
+  {
+    "FIPS": "12105",
+    "State": "FL",
+    "County": "Polk",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.833979666"
+  },
+  {
+    "FIPS": "12107",
+    "State": "FL",
+    "County": "Putnam",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.14702934"
+  },
+  {
+    "FIPS": "12107",
+    "State": "FL",
+    "County": "Putnam",
+    "Variable_Code": "SNAPS23",
+    "Value": "94"
+  },
+  {
+    "FIPS": "12107",
+    "State": "FL",
+    "County": "Putnam",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "1.277104497"
+  },
+  {
+    "FIPS": "12109",
+    "State": "FL",
+    "County": "St. Johns",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.11481262"
+  },
+  {
+    "FIPS": "12109",
+    "State": "FL",
+    "County": "St. Johns",
+    "Variable_Code": "SNAPS23",
+    "Value": "153"
+  },
+  {
+    "FIPS": "12109",
+    "State": "FL",
+    "County": "St. Johns",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.548934042"
+  },
+  {
+    "FIPS": "12111",
+    "State": "FL",
+    "County": "St. Lucie",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.139388949"
+  },
+  {
+    "FIPS": "12111",
+    "State": "FL",
+    "County": "St. Lucie",
+    "Variable_Code": "SNAPS23",
+    "Value": "220"
+  },
+  {
+    "FIPS": "12111",
+    "State": "FL",
+    "County": "St. Lucie",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.657340407"
+  },
+  {
+    "FIPS": "12113",
+    "State": "FL",
+    "County": "Santa Rosa",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.08459387"
+  },
+  {
+    "FIPS": "12113",
+    "State": "FL",
+    "County": "Santa Rosa",
+    "Variable_Code": "SNAPS23",
+    "Value": "127"
+  },
+  {
+    "FIPS": "12113",
+    "State": "FL",
+    "County": "Santa Rosa",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.67197901"
+  },
+  {
+    "FIPS": "12115",
+    "State": "FL",
+    "County": "Sarasota",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.175887614"
+  },
+  {
+    "FIPS": "12115",
+    "State": "FL",
+    "County": "Sarasota",
+    "Variable_Code": "SNAPS23",
+    "Value": "263"
+  },
+  {
+    "FIPS": "12115",
+    "State": "FL",
+    "County": "Sarasota",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.598554373"
+  },
+  {
+    "FIPS": "12117",
+    "State": "FL",
+    "County": "Seminole",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.156061843"
+  },
+  {
+    "FIPS": "12117",
+    "State": "FL",
+    "County": "Seminole",
+    "Variable_Code": "SNAPS23",
+    "Value": "294"
+  },
+  {
+    "FIPS": "12117",
+    "State": "FL",
+    "County": "Seminole",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.623778701"
+  },
+  {
+    "FIPS": "12119",
+    "State": "FL",
+    "County": "Sumter",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.107899696"
+  },
+  {
+    "FIPS": "12119",
+    "State": "FL",
+    "County": "Sumter",
+    "Variable_Code": "SNAPS23",
+    "Value": "88"
+  },
+  {
+    "FIPS": "12119",
+    "State": "FL",
+    "County": "Sumter",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.667516232"
+  },
+  {
+    "FIPS": "12121",
+    "State": "FL",
+    "County": "Suwannee",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.156072333"
+  },
+  {
+    "FIPS": "12121",
+    "State": "FL",
+    "County": "Suwannee",
+    "Variable_Code": "SNAPS23",
+    "Value": "55"
+  },
+  {
+    "FIPS": "12121",
+    "State": "FL",
+    "County": "Suwannee",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "1.253389835"
+  },
+  {
+    "FIPS": "12123",
+    "State": "FL",
+    "County": "Taylor",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.185185179"
+  },
+  {
+    "FIPS": "12123",
+    "State": "FL",
+    "County": "Taylor",
+    "Variable_Code": "SNAPS23",
+    "Value": "31"
+  },
+  {
+    "FIPS": "12123",
+    "State": "FL",
+    "County": "Taylor",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "1.447178006"
+  },
+  {
+    "FIPS": "12125",
+    "State": "FL",
+    "County": "Union",
+    "Variable_Code": "GROCPTH20",
+    "Value": "-9999"
+  },
+  {
+    "FIPS": "12125",
+    "State": "FL",
+    "County": "Union",
+    "Variable_Code": "SNAPS23",
+    "Value": "12"
+  },
+  {
+    "FIPS": "12125",
+    "State": "FL",
+    "County": "Union",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.772996664"
+  },
+  {
+    "FIPS": "12127",
+    "State": "FL",
+    "County": "Volusia",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.13713342"
+  },
+  {
+    "FIPS": "12127",
+    "State": "FL",
+    "County": "Volusia",
+    "Variable_Code": "SNAPS23",
+    "Value": "452"
+  },
+  {
+    "FIPS": "12127",
+    "State": "FL",
+    "County": "Volusia",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.809281647"
+  },
+  {
+    "FIPS": "12129",
+    "State": "FL",
+    "County": "Wakulla",
+    "Variable_Code": "GROCPTH20",
+    "Value": "-9999"
+  },
+  {
+    "FIPS": "12129",
+    "State": "FL",
+    "County": "Wakulla",
+    "Variable_Code": "SNAPS23",
+    "Value": "31"
+  },
+  {
+    "FIPS": "12129",
+    "State": "FL",
+    "County": "Wakulla",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.919008672"
+  },
+  {
+    "FIPS": "12131",
+    "State": "FL",
+    "County": "Walton",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.143513203"
+  },
+  {
+    "FIPS": "12131",
+    "State": "FL",
+    "County": "Walton",
+    "Variable_Code": "SNAPS23",
+    "Value": "60"
+  },
+  {
+    "FIPS": "12131",
+    "State": "FL",
+    "County": "Walton",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "0.783105791"
+  },
+  {
+    "FIPS": "12133",
+    "State": "FL",
+    "County": "Washington",
+    "Variable_Code": "GROCPTH20",
+    "Value": "0.115687184"
+  },
+  {
+    "FIPS": "12133",
+    "State": "FL",
+    "County": "Washington",
+    "Variable_Code": "SNAPS23",
+    "Value": "33"
+  },
+  {
+    "FIPS": "12133",
+    "State": "FL",
+    "County": "Washington",
+    "Variable_Code": "SNAPSPTH23",
+    "Value": "1.319261193"
+  }
+]

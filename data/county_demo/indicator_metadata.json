@@ -1,0 +1,137 @@
+{
+  "low_income_low_access_rate": {
+    "label": "Low income & low access to store (%), 2019",
+    "unit": "Percent",
+    "year": "2019",
+    "source_id": "usda_fea_2025",
+    "source_field": "PCT_LACCESS_LOWI19",
+    "confidence": "medium",
+    "is_estimate": true
+  },
+  "no_vehicle_low_access_rate": {
+    "label": "Households, no car & low access to store (%), 2019",
+    "unit": "Percent",
+    "year": "2019",
+    "source_id": "usda_fea_2025",
+    "source_field": "PCT_LACCESS_HHNV19",
+    "confidence": "medium",
+    "is_estimate": true
+  },
+  "poverty_rate": {
+    "label": "Poverty rate, 2021",
+    "unit": "Percent",
+    "year": "2021",
+    "source_id": "usda_fea_2025",
+    "source_field": "POVRATE21",
+    "confidence": "medium",
+    "is_estimate": true
+  },
+  "median_income": {
+    "label": "Median household income, 2021",
+    "unit": "Dollars",
+    "year": "2021",
+    "source_id": "usda_fea_2025",
+    "source_field": "MEDHHINC21",
+    "confidence": "medium",
+    "is_estimate": true
+  },
+  "snap_retailer_count": {
+    "label": "SNAP-authorized stores, 2023",
+    "unit": "Count",
+    "year": "2023",
+    "source_id": "usda_fea_2025",
+    "source_field": "SNAPS23",
+    "confidence": "medium",
+    "is_estimate": true
+  },
+  "snap_retailers_per_1k": {
+    "label": "SNAP-authorized stores/1,000 pop, 2023",
+    "unit": "# per 1,000 pop",
+    "year": "2023",
+    "source_id": "usda_fea_2025",
+    "source_field": "SNAPSPTH23",
+    "confidence": "medium",
+    "is_estimate": true
+  },
+  "grocery_stores_per_1k": {
+    "label": "Grocery stores/1,000 pop, 2020",
+    "unit": "# per 1,000 pop",
+    "year": "2020",
+    "source_id": "usda_fea_2025",
+    "source_field": "GROCPTH20",
+    "confidence": "medium",
+    "is_estimate": true
+  },
+  "farmers_market_count": {
+    "label": "Farmers' markets, 2018",
+    "unit": "Count",
+    "year": "2018",
+    "source_id": "usda_fea_2025",
+    "source_field": "FMRKT18",
+    "confidence": "medium",
+    "is_estimate": true
+  },
+  "farmers_markets_per_1k": {
+    "label": "Farmers' markets/1,000 pop, 2018",
+    "unit": "# per 1,000 pop",
+    "year": "2018",
+    "source_id": "usda_fea_2025",
+    "source_field": "FMRKTPTH18",
+    "confidence": "medium",
+    "is_estimate": true
+  },
+  "direct_sales_farm_count": {
+    "label": "Farms with direct sales, 2017",
+    "unit": "Count",
+    "year": "2017",
+    "source_id": "usda_fea_2025",
+    "source_field": "DIRSALES_FARMS17",
+    "confidence": "medium",
+    "is_estimate": true
+  },
+  "vegetable_farm_count": {
+    "label": "Vegetable farms, 2017",
+    "unit": "Count",
+    "year": "2017",
+    "source_id": "usda_fea_2025",
+    "source_field": "VEG_FARMS17",
+    "confidence": "medium",
+    "is_estimate": true
+  },
+  "diabetes_rate": {
+    "label": "Diabetes rate (adult crude prevalence)",
+    "unit": "Percent",
+    "year": "2023",
+    "source_id": "cdc_places_county_2025",
+    "source_field": "diabetes_crudeprev",
+    "confidence": "medium",
+    "is_estimate": true
+  },
+  "obesity_rate": {
+    "label": "Obesity rate (adult crude prevalence)",
+    "unit": "Percent",
+    "year": "2023",
+    "source_id": "cdc_places_county_2025",
+    "source_field": "obesity_crudeprev",
+    "confidence": "medium",
+    "is_estimate": true
+  },
+  "high_blood_pressure_rate": {
+    "label": "High blood pressure rate (adult crude prevalence)",
+    "unit": "Percent",
+    "year": "2023",
+    "source_id": "cdc_places_county_2025",
+    "source_field": "bphigh_crudeprev",
+    "confidence": "medium",
+    "is_estimate": true
+  },
+  "population": {
+    "label": "County population estimate",
+    "unit": "Count",
+    "year": "2023",
+    "source_id": "cdc_places_county_2025",
+    "source_field": "totalpopulation",
+    "confidence": "medium",
+    "is_estimate": true
+  }
+}
