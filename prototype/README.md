@@ -1,119 +1,151 @@
-# ⚙️ Prototype Setup Guide
+# NourishOS Prototype Setup Guide
 
-> **Goal:** anyone — a judge, a mentor, a teammate — can clone your project and run it in under 5 minutes.
-> Replace the placeholders below with YOUR project's real steps, then delete anything that doesn't apply.
+> Status note: implementation is being executed from the specifications in `docs/specs/` and `roadmap/hackathon-plan.yaml`. This guide defines the intended run path and must be updated by the implementation agent once commands are verified.
 
----
-
-## 📋 Prerequisites
-
-Tell people exactly what they need installed before starting:
+## Prerequisites
 
 | Tool | Version | Check with | Install |
 |------|---------|-----------|---------|
-| Node.js | 18+ | `node -v` | https://nodejs.org |
-| Python | 3.10+ | `python --version` | https://python.org |
-| Git | any | `git -v` | https://git-scm.com |
+| Python | 3.11+ | `python --version` | https://python.org |
+| Git | any | `git --version` | https://git-scm.com |
+| Snowflake account | trial or paid | — | https://www.snowflake.com |
+| Hugging Face token | optional for Gemma | — | https://huggingface.co |
 
-*(Keep only the rows your project actually needs.)*
-
----
-
-## 1️⃣ Clone the repository
+## 1. Clone the repository
 
 ```bash
-git clone <repository-link>
-cd <project-folder>
+git clone https://github.com/Tnzr/nourishos.git
+cd nourishos
 ```
 
-## 2️⃣ Install dependencies
+## 2. Install dependencies
 
-**Node projects:**
-
-```bash
-npm install
-```
-
-**Python projects:**
+Target dependency install once the app scaffold lands:
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## 3️⃣ Configure environment variables
+Minimum expected packages:
 
-If your project uses API keys, NEVER commit them. Instead:
-
-1. Create a file named `.env.example` listing the keys WITHOUT values:
-
+```text
+streamlit
+pandas
+pydeck
+pyyaml
+snowflake-connector-python
+snowflake-snowpark-python
+python-dotenv
+requests
 ```
-OPENAI_API_KEY=
-DATABASE_URL=
-```
 
-2. Tell users to copy it and fill in their own values:
+## 3. Configure environment variables
 
 ```bash
 cp .env.example .env
 ```
 
-3. Add `.env` to your `.gitignore`.
-
-## 4️⃣ Run the project
-
-**Node:**
+For hackathon demo mode, the minimum configuration is:
 
 ```bash
-npm run dev
+DEMO_MODE=true
+GEMMA_PROVIDER=disabled
 ```
 
-**Python:**
+For live Snowflake mode, fill:
 
 ```bash
-python main.py
+SNOWFLAKE_ACCOUNT=
+SNOWFLAKE_USER=
+SNOWFLAKE_PASSWORD=
+SNOWFLAKE_ROLE=
+SNOWFLAKE_WAREHOUSE=
+SNOWFLAKE_DATABASE=NOURISHOS
+SNOWFLAKE_SCHEMA=APP
 ```
 
-Then open: http://localhost:3000 *(replace with your port)*
+For Gemma generation, configure one provider path:
 
-## 5️⃣ Try it out
-
-Give a 30-second test path so people see the magic immediately:
-
-1. Open the app
-2. Upload the sample file in `/examples` *(include one!)*
-3. Click "Generate"
-4. See the output
-
----
-
-## 🌐 Can't run it locally? Provide a fallback
-
-Judges may not have time to install things. Always include at least ONE of:
-
-- **Live deployment** — Vercel / Render / Google Cloud link
-- **Screenshots or GIF** — put them in this folder and embed them here
-- **The demo video** — link to it
-
----
-
-## 🆘 Troubleshooting
-
-Add the 2–3 errors your own team hit, e.g.:
-
-- **`command not found: npm`** → Node isn't installed (see Prerequisites)
-- **Port already in use** → stop other apps or change the port in config
-- **Missing API key error** → you skipped step 3 (.env setup)
-
----
-
-## 🧠 Implementation Notes (optional but impressive)
-
-Briefly explain how the pieces fit — judges love a simple architecture story:
-
-```
-[ Frontend (React) ] → [ API (Node/Express) ] → [ OpenAI API ]
-                                ↓
-                        [ Database (Firestore) ]
+```bash
+GEMMA_PROVIDER=huggingface
+GEMMA_MODEL=google/gemma-3-4b-it
+HF_TOKEN=
+# or
+GEMMA_PROVIDER=endpoint
+GEMMA_ENDPOINT_URL=
 ```
 
-One or two sentences per box is plenty.
+Never commit `.env` or real credentials.
+
+## 4. Initialize Snowflake
+
+With a permitted Snowflake role, run in order:
+
+```sql
+-- sql/001_create_schemas.sql
+-- sql/002_create_tables.sql
+-- sql/003_feature_marts.sql
+```
+
+The table DDL is idempotent. Rerunning setup must not erase loaded data.
+
+## 5. Load and score data
+
+Target commands once implementation lands:
+
+```bash
+python scripts/ingest_public_data.py --geography florida --county 12086
+python scripts/score_indicators.py --geography florida --county 12086
+```
+
+Data coverage must be real or explicitly labeled as a limited extract. Do not fabricate numeric data.
+
+## 6. Run the prototype
+
+Target command:
+
+```bash
+streamlit run app/main.py
+```
+
+Then open the local URL shown by Streamlit.
+
+## 7. 30-second test path
+
+1. Open the map.
+2. Select Florida/Miami-Dade.
+3. Toggle Food Access Gap, Nutrition-Health Burden, Production Opportunity and Resilience layers.
+4. Select a geography.
+5. Confirm original indicators, derived scores, source vintages and missing-data flags appear.
+6. Generate a city/county planner plan.
+7. Generate a community organization plan.
+8. Export or copy the resulting plan.
+
+## Fallback demo mode
+
+If Snowflake or Gemma credentials are unavailable, run with:
+
+```bash
+DEMO_MODE=true
+```
+
+Demo mode must use cached extracts exported from the same schema or clearly documented sample fixtures. It must not pretend to be a live Snowflake session. Capture screenshots or video before presentation as demo insurance.
+
+## Troubleshooting
+
+- **Missing Snowflake credentials** → use `DEMO_MODE=true` and document the limitation.
+- **Gemma unavailable** → use deterministic evidence rendering and do not describe it as Gemma-generated.
+- **GEOID joins fail** → verify GEOIDs are strings, not integers; preserve leading zeroes.
+- **Map does not load** → confirm geometry files/extracts exist and the selected geography has data.
+- **Missing data appears as zero** → fix ingestion/scoring; missing values must remain null or `N/A`.
+
+## Implementation notes
+
+Authoritative implementation requirements live in:
+
+- `docs/specs/README.md`
+- `docs/specs/data-contract.md`
+- `roadmap/hackathon-plan.yaml`
+- `AGENTS.md`

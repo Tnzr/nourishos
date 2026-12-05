@@ -1,0 +1,614 @@
+<!doctype html><html><head><meta charset="utf-8"><title>NourishOS Development Plan</title><style>
+@page { size: Letter; margin: 0.68in 0.72in; }
+* { box-sizing: border-box; }
+body { font-family: Inter, DejaVu Sans, Arial, sans-serif; color:#18352c; line-height:1.48; font-size:10.4pt; margin:0; }
+main { max-width: 7.3in; margin: 0 auto; }
+h1 { color:#123c30; font-size:25pt; line-height:1.12; border-bottom:4px solid #a8c256; padding-bottom:0.18in; margin:0 0 0.28in; }
+h2 { color:#215f4a; font-size:16pt; margin:0.3in 0 0.1in; border-bottom:1px solid #d7e5d9; padding-bottom:3px; break-after:avoid; }
+h3 { color:#2e7d5b; font-size:12.5pt; margin:0.22in 0 0.06in; break-after:avoid; }
+p { margin: 0.08in 0 0.11in; }
+a { color:#2e6f8e; text-decoration:none; }
+ul,ol { margin-top:0.05in; }
+li { margin-bottom:0.035in; }
+table { width:100%; border-collapse:collapse; font-size:8.7pt; margin:0.13in 0 0.18in; break-inside:auto; }
+th { background:#e6f0e8; color:#17352b; font-weight:700; }
+th,td { border:1px solid #b7c8bc; padding:5px 6px; vertical-align:top; }
+tr { break-inside:avoid; }
+img { display:block; max-width:100%; max-height:5.7in; object-fit:contain; margin:0.14in auto 0.05in; break-inside:avoid; }
+em { color:#52665c; }
+blockquote { border-left:4px solid #a8c256; padding-left:0.15in; margin-left:0; color:#465c52; }
+code { font-family:DejaVu Sans Mono, monospace; font-size:8.5pt; background:#f1f3ed; padding:1px 3px; border-radius:3px; }
+pre { background:#102820; color:#f7f5ed; padding:0.12in; border-radius:6px; overflow-wrap:anywhere; white-space:pre-wrap; font-size:7.8pt; break-inside:avoid; }
+pre code { background:transparent; color:inherit; padding:0; }
+hr { border:0; border-top:1px solid #cbd8ce; margin:0.22in 0; }
+.cover { height:8.7in; display:flex; flex-direction:column; justify-content:center; page-break-after:always; }
+.cover .brand { color:#2e7d5b; font-size:13pt; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+.cover h1 { border:0; font-size:31pt; margin:0.3in 0 0.18in; max-width:6.5in; }
+.cover .subtitle { font-size:15pt; color:#52665c; max-width:6.1in; }
+.cover .meta { margin-top:1.1in; color:#52665c; font-size:10pt; }
+.cover .rule { height:5px; width:2.1in; background:#a8c256; margin-top:0.3in; }
+h1:first-child { break-before:auto; }
+h2,h3 { page-break-after:avoid; }
+img + em, img + p em { font-size:8.8pt; }
+</style></head><body>
+    <section class="cover"><div class="brand">NourishOS</div><h1>NourishOS Development Plan</h1><div class="subtitle">Food Sovereignty Intelligence Platform</div><div class="rule"></div><div class="meta">Hackathon documentation edition · December 5, 2026<br>Prepared for community, government and economic-development stakeholders</div></section>
+    <main><h1 id="nourishos-development-plan-from-hackathon-mvp-to-policy-grade-food-sovereignty-intelligence">NourishOS Development Plan: From Hackathon MVP to Policy-Grade Food Sovereignty Intelligence</h1>
+<p><strong>Version 1.0</strong> · Prepared for OpenMel/multi-agent developers, hackathon judges, technical partners, and Bryan's venture team</p>
+<p>This plan converts the NourishOS white paper (v1.0) and research source brief into an executable build sequence. It separates what must ship before the 4:00 p.m. hackathon submission from the hardening work that turns a transparent prototype into policy-grade infrastructure. It does not assert funding, traction, or partner commitments; every external dependency below is a target to be earned through executed agreements.</p>
+<hr />
+<h2 id="1-purpose-and-operating-thesis">1. Purpose and Operating Thesis</h2>
+<p>NourishOS is a Food Sovereignty Intelligence Platform, not a chatbot. Its core asset is a trustworthy geospatial data model that turns fragmented federal food-system datasets into transparent indicators, intervention scenarios, and evidence-bound development plans for residents, community organizations, city and county officials, and state policymakers. The white paper's central claim governs every engineering decision: <strong>derived indicators are the product, and the model belongs downstream of the data</strong> (White Paper §7, §8).</p>
+<p>Three outcomes anchor the roadmap, each drawn from the research brief: quality of life (reduced hunger, lower time and cost burden, stronger household stability), economic development (local food-business formation, supply-chain coordination, reduced spending leakage, better use of public land and incentives), and public ROI (avoided health-cost burden, better grant targeting, disaster resilience, accountable capital allocation). Each is framed as an associational, scenario-based signal—never a guaranteed return (White Paper §3.2, §6, §12).</p>
+<p>The hackathon MVP demonstrates the full path on Florida and Miami-Dade County data while preserving a national architecture. Policy-grade means the same pipeline, with validated weights, published sensitivity analysis, audited AI outputs, and pilot evidence.</p>
+<hr />
+<h2 id="2-product-scope">2. Product Scope</h2>
+<h3 id="21-in-scope">2.1 In scope</h3>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>MVP (today)</th>
+<th>Pilot-ready (M0–6)</th>
+<th>Policy-grade (M6–18)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Geography</td>
+<td>Florida; Miami-Dade drill-down</td>
+<td>Florida + one pilot county/metro</td>
+<td>Multi-state, tract-level national</td>
+</tr>
+<tr>
+<td>Data domains</td>
+<td>ACS, USDA FARA/SRAM, Food Environment Atlas, CDC PLACES, FEMA NRI, SNAP retailers</td>
+<td>Adds Map the Meal Gap, local assets, partner directory</td>
+<td>Adds local land, food-hub, transit, and program participation data</td>
+</tr>
+<tr>
+<td>Indicators</td>
+<td>Eight signals from White Paper §4.2; five-dimension Food Sovereignty Score</td>
+<td>Weight sensitivity, confidence flags, coverage audits</td>
+<td>Empirically tested dimensionality and calibrated weights</td>
+</tr>
+<tr>
+<td>AI</td>
+<td>Gemma 3 4B IT, four audience narratives, numeric whitelist</td>
+<td>Full guardrail suite, multilingual parity review, audit logs</td>
+<td>Human-in-the-loop approval workflow, red-team regression suite</td>
+</tr>
+<tr>
+<td>Outputs</td>
+<td>Streamlit map, tract/county panel, Markdown plan, one-page proposal</td>
+<td>PDF export, scenario comparison, grant evidence pack</td>
+<td>Public comment, collaborative proposal workflow, API for agencies</td>
+</tr>
+<tr>
+<td>Governance</td>
+<td>Public aggregate data only; draft labeling</td>
+<td>Data-use agreement, review rubric, use-policy statement</td>
+<td>Public-records retention, redistribution controls, procurement exit plan</td>
+</tr>
+</tbody>
+</table>
+<h3 id="22-explicitly-out-of-scope">2.2 Explicitly out of scope</h3>
+<p>No individual-level or identifiable data; no live SNAP/WIC eligibility determination; no causal health or ROI claims; no invented partner organizations; no claims of funding, pilots, or letters of commitment. The prototype uses public aggregate data only (White Paper §12, §13).</p>
+<p>The audience-facing story is the research brief's framing: every county has food data, but it is fragmented across atlases, health systems, retailer registries, and hazard maps; NourishOS turns those sources into a living food-sovereignty map and an evidence-bound development-plan generator.</p>
+<hr />
+<h2 id="3-architecture-decisions">3. Architecture Decisions</h2>
+<p>Six decisions are binding for both the hackathon and the 18-month build.</p>
+<table>
+<thead>
+<tr>
+<th>ADR</th>
+<th>Decision</th>
+<th>Rationale</th>
+<th>Consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ADR-001</td>
+<td>Snowflake is the authoritative system of record</td>
+<td>Native geospatial functions, Snowpark, Streamlit in Snowflake, Cortex Search (White Paper §7)</td>
+<td>All scores reconstructable from warehouse tables; Gemma never holds state</td>
+</tr>
+<tr>
+<td>ADR-002</td>
+<td>The evidence pack is deterministic code, not model output</td>
+<td>Makes numeric validation tractable (White Paper §8)</td>
+<td><code>nourishos/evidence/builder.py</code> emits fixed JSON from SQL</td>
+</tr>
+<tr>
+<td>ADR-003</td>
+<td>Streamlit in Snowflake for MVP; React/MapLibre only if a pilot requires it</td>
+<td>Fastest path to a working map judges can operate</td>
+<td>App code lives in <code>app/</code>, deployed as a Snowflake Streamlit object</td>
+</tr>
+<tr>
+<td>ADR-004</td>
+<td>Gemma 3 4B IT behind an OpenAI-compatible endpoint, outside Snowflake</td>
+<td>Open weights, low infrastructure cost, 140+ languages (White Paper §8)</td>
+<td><code>GEMMA_ENDPOINT</code> and <code>GEMMA_MODEL</code> are environment configuration</td>
+</tr>
+<tr>
+<td>ADR-005</td>
+<td>RAW is immutable; weights are versioned</td>
+<td>Any score can be rebuilt and contested (White Paper §5, §13)</td>
+<td>Every ingest writes a new partition with source URL, timestamp, license</td>
+</tr>
+<tr>
+<td>ADR-006</td>
+<td>Public aggregate data only in the prototype</td>
+<td>Privacy and ethics (White Paper §12–13)</td>
+<td>No household records, no re-identification risk surface</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="NourishOS system context showing public data sources, Snowflake schemas, the evidence pack builder, Gemma, the guardrail validator, and four audience outputs." src="../../assets/diagrams/system-context.png" /></p>
+<p><em>Figure 1. System context: authoritative data and deterministic evidence generation sit upstream of the language model, which never computes or retrieves facts.</em></p>
+<h3 id="repository-layout">Repository layout</h3>
+<pre><code>nourishos/
+  ingest/        acs.py  usda_fara.py  food_env_atlas.py  snap_retailers.py
+                 places.py  fema_nri.py  mmg.py  registry.py
+  scoring/       normalize.py  weights.py  composite.py  sensitivity.py
+  evidence/      schema.py  builder.py  validator.py  prompts/
+  ai/            gemma_client.py  guardrails.py  citation_check.py  audit.py
+  export/        markdown.py  pdf.py  proposal.py
+  api/           service.py  models.py
+sql/
+  raw/  staged/  features/  marts/  serving/
+app/
+  app.py  pages/1_Map.py  pages/2_Plan.py  components/map.py  components/detail.py
+agents/
+  manifest.yaml  data_agent.md  scoring_agent.md  evidence_agent.md  qa_agent.md
+tests/
+  unit/  contract/  integration/  golden/  redteam/
+docs/
+  data-dictionary.md  methodology.md  runbook.md  demo-script.md
+scripts/
+  bootstrap.sql  load_all.py  refresh.py  smoke_test.sh
+</code></pre>
+<p>The <code>agents/</code> directory maps OpenMel/multi-agent workstreams to the same modules: the data agent owns <code>nourishos/ingest</code>, the scoring agent owns <code>nourishos/scoring</code>, the evidence agent owns <code>nourishos/evidence</code> and <code>nourishos/ai</code>, and the QA agent owns <code>tests/</code>. <code>agents/manifest.yaml</code> declares task dependencies so the orchestrator cannot run the evidence agent before the scoring agent's contract tests pass.</p>
+<hr />
+<h2 id="4-data-and-lineage-workstream">4. Data and Lineage Workstream</h2>
+<p>The data workstream implements White Paper §4.1 and §7. Three schemas carry the load: <code>RAW</code>, <code>STAGED</code>, <code>FEATURES</code>, with application read views in <code>APP</code> and governance metadata in <code>META</code> downstream.</p>
+<p><img alt="Data pipeline from source retrieval through RAW landing, STAGED typing, FEATURES normalization, feature marts and application views." src="../../assets/diagrams/data-pipeline.png" /></p>
+<p><em>Figure 2. Data pipeline: each source lands immutably, is typed and GEOID-keyed in STAGED, and only then becomes a normalized feature.</em></p>
+<h3 id="table-contracts">Table contracts</h3>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Grain</th>
+<th>Required columns</th>
+<th>Test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RAW.&lt;SOURCE&gt;_&lt;VINTAGE&gt;</code></td>
+<td>source row</td>
+<td><code>source_url, retrieved_at, license_note, payload_hash</code></td>
+<td>Hash uniqueness; append-only</td>
+</tr>
+<tr>
+<td><code>STAGED.INDICATOR_LONG</code></td>
+<td>GEOID × indicator × vintage</td>
+<td><code>geoid, geo_level, indicator_id, value, unit, source_id, vintage, confidence, license</code></td>
+<td>GEOID regex; non-null indicator_id; unit whitelist</td>
+</tr>
+<tr>
+<td><code>FEATURES.INDICATOR_NORMALIZED</code></td>
+<td>GEOID × indicator × comparison cohort</td>
+<td><code>raw_value, percentile_0_100, orientation, cohort_geoid, weights_version</code></td>
+<td>Percentile bounds 0–100; cohort coverage ≥ 95%</td>
+</tr>
+<tr>
+<td><code>FEATURES.GEO_SIGNAL</code></td>
+<td>GEOID × signal</td>
+<td><code>signal_id, score_0_100, components_json, weights_version, computed_at, freshness_days</code></td>
+<td>Weights version exists; components sum correctly</td>
+</tr>
+<tr>
+<td><code>APP.GEO_PROFILE_V1</code></td>
+<td>GEOID</td>
+<td>join of signals, raw indicators, confidence</td>
+<td>Row count matches FEATURES.GEO_SIGNAL</td>
+</tr>
+</tbody>
+</table>
+<p><code>STAGED.INDICATOR_LONG</code> is the integration contract. Every new source must emit this shape through <code>nourishos/ingest/registry.py</code>, which registers source ID, native geography, vintage, license, and refresh cadence. The data dictionary in <code>docs/data-dictionary.md</code> is generated from the registry—not hand-maintained.</p>
+<p><img alt="Snowflake lineage from source files through RAW, STAGED, FEATURES, APP, and META governance with weights versions attached." src="../../assets/diagrams/snowflake-lineage.png" /></p>
+<p><em>Figure 3. Lineage: every derived score traces to a weights version and an immutable RAW partition.</em></p>
+<h3 id="integration-sequencing">Integration sequencing</h3>
+<ol>
+<li>ACS 5-year tract and county tables (<code>acs.py</code>) — demographic base.</li>
+<li>CDC PLACES tract data (<code>places.py</code>) — health burden.</li>
+<li>SNAP retailer feature layer (<code>snap_retailers.py</code>) — store points.</li>
+<li>USDA FARA/SRAM (<code>usda_fara.py</code>) — access measures.</li>
+<li>Food Environment Atlas (<code>food_env_atlas.py</code>) — county context.</li>
+<li>FEMA NRI (<code>fema_nri.py</code>) — hazard exposure.</li>
+<li>Map the Meal Gap (<code>mmg.py</code>) — food insecurity and meal cost (pilot-ready, not required for the 3-hour demo).</li>
+</ol>
+<p>Each loader writes to RAW and STAGED in one transaction, then calls <code>scripts/refresh.py --validate</code> to run coverage and reconciliation checks against published national benchmarks.</p>
+<hr />
+<h2 id="5-indicator-and-scoring-workstream">5. Indicator and Scoring Workstream</h2>
+<p>The indicator framework implements White Paper §4 and §5. Eight signals are exposed: Food Access Gap Index, Food Sovereignty Score, Nutrition–Health Burden, Economic Leakage/Local Capture Opportunity, Production Opportunity Index, Food System Resilience Index, Intervention Priority Score, and Public ROI Signal.</p>
+<p><img alt="Indicator framework showing six input domains feeding eight derived signals and four audience views." src="../../assets/diagrams/indicator-framework.png" /></p>
+<p><em>Figure 4. Indicator framework: six domains, eight signals, and the audience views each signal supports.</em></p>
+<h3 id="scoring-method">Scoring method</h3>
+<p><code>nourishos/scoring/normalize.py</code> converts each input to a 0–100 percentile <strong>within the selected comparison geography</strong> (tracts within a county, counties within a state), then orients it so higher means greater need or greater capacity per subscore. <code>weights.py</code> stores named weight sets in <code>META.WEIGHTS_REGISTRY</code>:</p>
+<ul>
+<li><code>food_sovereignty_v1.0.0</code>: access 25%, affordability/economic need 20%, health burden 20%, production opportunity 15%, distribution/infrastructure 10%, resilience 10%.</li>
+<li><code>intervention_priority_v1.0.0</code>: need 40%, feasibility 25%, impact 20%, equity 15%.</li>
+</ul>
+<p><code>composite.py</code> computes weighted scores and writes component subscores to <code>components_json</code>. <code>sensitivity.py</code> perturbs each weight by ±5 and ±10 percentage points, recomputes ranks, and flags any geography whose rank shifts by more than 10 positions as <code>rank_stability = "sensitive"</code>.</p>
+<p><img alt="Scoring pipeline from raw indicators to orientation, percentile normalization, weighted composite, sensitivity flag, and confidence labeling." src="../../assets/diagrams/scoring-pipeline.png" /></p>
+<p><em>Figure 5. Scoring pipeline: normalization, weighting, sensitivity, and confidence flags are separate, testable steps.</em></p>
+<p>The composite never travels alone. <code>APP.GEO_PROFILE_V1</code> always returns raw indicators, subscores, weights version, data-freshness days, and confidence flags together. The methodology note in <code>docs/methodology.md</code> is generated from the weights registry and published with every export, satisfying the White Paper's inspectability requirement (§5, §13).</p>
+<hr />
+<h2 id="6-ai-and-evidence-workstream">6. AI and Evidence Workstream</h2>
+<p>The AI workstream implements White Paper §8. The evidence pack is produced by <code>nourishos/evidence/builder.py</code> from SQL—not by a model—and validated against <code>evidence_pack/v1</code>. The numeric values in the following schema illustration are structural examples only, not observed data.</p>
+<pre><code class="language-json">{
+  &quot;schema_version&quot;: &quot;evidence_pack/v1&quot;,
+  &quot;geography&quot;: {&quot;geoid&quot;: &quot;12086&quot;, &quot;level&quot;: &quot;county&quot;, &quot;name&quot;: &quot;Miami-Dade County, FL&quot;},
+  &quot;generated_at&quot;: &quot;2026-01-01T12:00:00Z&quot;,
+  &quot;audience&quot;: &quot;city_county&quot;,
+  &quot;language&quot;: &quot;en&quot;,
+  &quot;indicators&quot;: [
+    {&quot;id&quot;: &quot;access.grocery_distance_m&quot;, &quot;value&quot;: 2.4, &quot;unit&quot;: &quot;mi&quot;,
+     &quot;source&quot;: &quot;USDA FARA/SRAM&quot;, &quot;vintage&quot;: &quot;2025&quot;, &quot;confidence&quot;: &quot;high&quot;}
+  ],
+  &quot;scores&quot;: {
+    &quot;food_sovereignty&quot;: {&quot;value&quot;: 38.2, &quot;percentile&quot;: 12,
+      &quot;components&quot;: {&quot;access&quot;: 22.1, &quot;affordability&quot;: 41.0},
+      &quot;weights_version&quot;: &quot;food_sovereignty_v1.0.0&quot;,
+      &quot;sensitivity&quot;: {&quot;rank_stability&quot;: &quot;stable&quot;}}
+  },
+  &quot;interventions&quot;: [],
+  &quot;assumptions&quot;: [],
+  &quot;citations&quot;: []
+}
+</code></pre>
+<p><code>nourishos/ai/gemma_client.py</code> calls the configured endpoint with <code>GEMMA_MODEL=gemma-3-4b-it</code> and a prompt from <code>nourishos/evidence/prompts/{audience}.{language}.md</code>. Four audience prompts are required: <code>resident</code>, <code>community_org</code>, <code>city_county</code>, <code>state_econ</code>. Spanish prompts are required for the demo; additional languages follow the language mix of the selected geography.</p>
+<p><img alt="Evidence AI loop from deterministic evidence pack through Gemma generation, numeric whitelist, citation check, prohibited-claim check, and human review." src="../../assets/diagrams/evidence-ai-loop.png" /></p>
+<p><em>Figure 6. Evidence AI loop: generation is rejected and retried when any numeric token or citation fails validation.</em></p>
+<h3 id="guardrail-order">Guardrail order</h3>
+<p><code>nourishos/ai/guardrails.py</code> runs checks in this sequence, matching White Paper §8:</p>
+<ol>
+<li><strong>Numeric whitelist.</strong> Extract every numeric token; reject if absent from the evidence pack.</li>
+<li><strong>Citation resolution.</strong> Require inline field references; reject unresolvable references.</li>
+<li><strong>Prohibited constructions.</strong> Reject causal health-cost claims, definitive ROI statements, and deficit framing.</li>
+<li><strong>Uncertainty statements.</strong> Require low-confidence or stale inputs to be described as such.</li>
+<li><strong>Human review.</strong> Mark output <code>status: draft</code> until a named reviewer approves.</li>
+<li><strong>Audit logging.</strong> Persist prompt, evidence pack, model version, output, and validation result to <code>META.AI_AUDIT_LOG</code>.</li>
+</ol>
+<p><code>nourishos/ai/audit.py</code> writes the audit record; <code>tests/redteam/</code> holds prompts designed to induce invented partners, unsupported ROI, and causal health claims.</p>
+<hr />
+<h2 id="7-frontend-and-user-journey">7. Frontend and User Journey</h2>
+<p>The MVP is a Streamlit in Snowflake application (<code>app/app.py</code>) with a Florida map, geography selector, layer toggles for Food Access Gap, Nutrition–Health Burden, Production Opportunity, and Resilience, and a tract/county detail panel.</p>
+<p><img alt="User journey from resident, community organization, city/county planner, and state analyst through map selection, evidence view, plan generation, and export." src="../../assets/diagrams/user-journey.png" /></p>
+<p><em>Figure 7. User journey: four audiences share one evidence model but receive different narratives and exports.</em></p>
+<p><code>app/components/detail.py</code> renders raw indicators beside normalized scores with source, vintage, and confidence. <code>app/components/map.py</code> uses Snowflake geospatial output; no client-side data duplication. <code>pages/2_Plan.py</code> exposes audience and language selectors, calls the plan service, displays the draft with validation status, and enables Markdown and one-page proposal export through <code>nourishos/export/</code>.</p>
+<p>The resident workflow must produce English and Spanish summaries; the city/county workflow must produce a phased plan with prioritized locations, stakeholders, metrics, and sequencing (White Paper §9). Deficit framing is blocked at the prompt and validator layers, and the UI labels every score with its weights version.</p>
+<hr />
+<h2 id="8-backend-interfaces-and-data-contracts">8. Backend Interfaces and Data Contracts</h2>
+<p>Two interfaces are sufficient for the MVP and stable through the pilot.</p>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Request</th>
+<th>Response</th>
+<th>Validation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /geo/{geoid}/profile</code></td>
+<td>GEOID, optional <code>cohort</code></td>
+<td><code>GeoProfileV1</code> (indicators, scores, confidence, freshness)</td>
+<td>404 if GEOID absent; 422 if cohort invalid</td>
+</tr>
+<tr>
+<td><code>POST /plan</code></td>
+<td><code>{geoid, audience, language, scenario_id?}</code></td>
+<td><code>PlanResponseV1</code> (<code>markdown</code>, <code>citations</code>, <code>validation_status</code>, <code>audit_id</code>)</td>
+<td>400 on unsupported audience; 409 if evidence pack incomplete</td>
+</tr>
+</tbody>
+</table>
+<p><code>nourishos/api/models.py</code> defines Pydantic models for both contracts. <code>nourishos/api/service.py</code> exposes them via FastAPI for local development; in Snowflake, the same functions are called from Streamlit and from a Snowpark Python stored procedure. <code>GET /health</code> returns schema versions, weights versions, and last refresh timestamp.</p>
+<p>Scenario comparison uses <code>scenario_id</code> values from <code>META.SCENARIO_REGISTRY</code> (<code>mobile_market</code>, <code>community_garden</code>, <code>hydroponic_greenhouse</code>, <code>snap_incentive</code>, <code>food_hub</code>, <code>transit_improvement</code>). Scenario parameters are user-adjustable and always labeled as assumptions (White Paper §6, §12).</p>
+<hr />
+<h2 id="9-documentation-and-qa-workstreams">9. Documentation and QA Workstreams</h2>
+<p>Documentation is a ship-blocking deliverable, not an afterthought. <code>docs/runbook.md</code> must let a judge clone the repository, set four environment variables, run <code>scripts/bootstrap.sql</code>, <code>python scripts/load_all.py --state FL</code>, and launch the app without asking a question. <code>docs/methodology.md</code> publishes weights, formulas, sensitivity method, and limitations. <code>docs/data-dictionary.md</code> is generated from the ingest registry.</p>
+<p>QA is layered:</p>
+<ul>
+<li><strong>Unit tests</strong> (<code>tests/unit/</code>): percentile bounds, weight sums, orientation logic, numeric token extraction.</li>
+<li><strong>Contract tests</strong> (<code>tests/contract/</code>): <code>STAGED.INDICATOR_LONG</code> schema, <code>GeoProfileV1</code> and <code>PlanResponseV1</code> serialization, evidence pack schema.</li>
+<li><strong>Integration tests</strong> (<code>tests/integration/</code>): load a Florida fixture, compute scores for three counties, assert reproducible outputs against <code>tests/golden/</code>.</li>
+<li><strong>Golden tests</strong> (<code>tests/golden/</code>): known GEOIDs with expected score ranges; any drift requires a weights-version bump.</li>
+<li><strong>Red-team tests</strong> (<code>tests/redteam/</code>): injected unsupported figures, invented partners, causal health claims, deficit language.</li>
+</ul>
+<p>The release gate is explicit: <code>pytest -m "not integration"</code> passes in CI, <code>pytest -m integration</code> passes against the Snowflake dev database, and the numeric whitelist rejects 100% of injected unsupported figures (White Paper §10). CI runs through GitHub Actions with the Snowflake CLI; credentials are repository secrets, never committed.</p>
+<hr />
+<h2 id="10-phase-plan-and-ownership">10. Phase Plan and Ownership</h2>
+<p>Owners are roles, not named commitments. The venture lead (Bryan's team) owns product-direction sign-off at each exit gate; technical partners review architecture and validation, not delivery.</p>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Owner</th>
+<th>Key deliverables</th>
+<th>Dependencies</th>
+<th>Exit criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>P0 — Hackathon freeze</strong> (today, before 4:00 p.m.)</td>
+<td>Product Lead + Frontend Lead</td>
+<td>Working Streamlit map, four layers, one priority tract, city plan + Spanish resident summary, one-page export, demo video</td>
+<td>Florida subset loaded; Gemma endpoint reachable</td>
+<td>Demo runs end-to-end twice without manual SQL</td>
+</tr>
+<tr>
+<td><strong>P1 — Data foundation hardening</strong> (W1–4)</td>
+<td>Data Lead</td>
+<td>Immutable RAW partitions, vintage registry, coverage audit, reconciliation to national benchmarks</td>
+<td>Snowflake dev/prod accounts; source licenses reviewed</td>
+<td>Every table reproducible from a documented script; coverage ≥ 95% for core indicators</td>
+</tr>
+<tr>
+<td><strong>P2 — Scoring v1.1</strong> (W3–8)</td>
+<td>Scoring Lead</td>
+<td>Weight registry, sensitivity analysis, confidence flags, methodology doc</td>
+<td>P1 normalized features</td>
+<td>Weights sum to 1.0; sensitivity flags published; golden tests stable</td>
+</tr>
+<tr>
+<td><strong>P3 — Evidence and AI guardrails</strong> (W4–10)</td>
+<td>AI Lead</td>
+<td>Four audience prompts, validator suite, audit log, multilingual parity review</td>
+<td>P2 scores; Gemma endpoint SLA</td>
+<td>Whitelist rejects 100% of injected figures; citation resolution ≥ 98% on golden set</td>
+</tr>
+<tr>
+<td><strong>P4 — Pilot-ready application</strong> (W6–14)</td>
+<td>Frontend Lead + Platform Lead</td>
+<td>Scenario comparison, PDF export, partner directory schema, role-based access</td>
+<td>P2, P3; data-use agreement for pilot geography</td>
+<td>A planner completes "where is need highest and what should we do first?" unaided</td>
+</tr>
+<tr>
+<td><strong>P5 — Pilot operation</strong> (M4–9)</td>
+<td>Product Lead + QA Lead</td>
+<td>Quarterly refresh, usage metrics, plan-adoption tracking, review rubric</td>
+<td>Executed pilot agreement; local asset data</td>
+<td>Documented decision uptake in at least one planning process</td>
+</tr>
+<tr>
+<td><strong>P6 — Validation and policy-grade v1</strong> (M9–18)</td>
+<td>Validation Lead + AI Lead</td>
+<td>Face validity review, convergent validity against Map the Meal Gap and PLACES, dimensionality testing, red-team regression</td>
+<td>P5 pilot data; independent reviewers</td>
+<td>Published validation report; weights calibrated or explicitly retained with rationale</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="11-hackathon-3-hour-critical-path-today-before-400-pm">11. Hackathon 3-Hour Critical Path (Today, Before 4:00 p.m.)</h2>
+<p>The critical path is the shortest sequence that produces a defensible two-minute demo. Everything else is deferred. Times are T-minus from the submission cutoff.</p>
+<table>
+<thead>
+<tr>
+<th>Window</th>
+<th>Task</th>
+<th>Owner</th>
+<th>Done when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T-180 to T-150</td>
+<td>Freeze scope: Miami-Dade county plus three tracts; four layers; two narratives; one export</td>
+<td>Product Lead</td>
+<td>Scope written in <code>docs/demo-script.md</code>; no new features admitted</td>
+</tr>
+<tr>
+<td>T-150 to T-105</td>
+<td>Create <code>RAW</code>, <code>STAGED</code>, <code>FEATURES</code>, <code>APP</code>, <code>META</code>; load ACS, PLACES, SNAP retailers, FARA/SRAM for Florida</td>
+<td>Data Lead</td>
+<td><code>SELECT count(*)</code> returns expected row counts; GEOID coverage check passes</td>
+</tr>
+<tr>
+<td>T-105 to T-75</td>
+<td>Compute Access Gap, Nutrition–Health Burden, Production Opportunity, Resilience, Food Sovereignty Score with <code>food_sovereignty_v1.0.0</code></td>
+<td>Scoring Lead</td>
+<td>Three tracts return scores; components visible</td>
+</tr>
+<tr>
+<td>T-75 to T-50</td>
+<td>Build Streamlit map, layer toggles, detail panel with raw-beside-derived table</td>
+<td>Frontend Lead</td>
+<td>A judge can select a tract and see evidence without assistance</td>
+</tr>
+<tr>
+<td>T-50 to T-30</td>
+<td>Build evidence pack for selected tract; call Gemma; render city plan and Spanish resident summary</td>
+<td>AI Lead</td>
+<td>Numeric whitelist passes; no unsupported figures</td>
+</tr>
+<tr>
+<td>T-30 to T-15</td>
+<td>Export one-page Markdown proposal; verify citations</td>
+<td>Platform Lead</td>
+<td>Export opens cleanly; every number traces to the evidence pack</td>
+</tr>
+<tr>
+<td>T-15 to T-0</td>
+<td>Rehearse demo twice; record 2-minute video; submit</td>
+<td>Product Lead</td>
+<td>Two clean runs; video uploaded; repository README points to runbook</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Deferred to post-hackathon:</strong> PDF rendering, scenario comparison UI, full sensitivity analysis, Map the Meal Gap ingestion, partner directory, authentication, audit-log UI, and all validation work. The demo intentionally shows the <em>path</em>, not the finished platform.</p>
+<p>If a dependency fails, the fallback is explicit: if the Gemma endpoint is unavailable, <code>gemma_client.py</code> returns a deterministic template populated only from the evidence pack, labeled <code>generation_mode: template_fallback</code>. The demo still shows evidence-bound output; the AI claim is deferred, not faked.</p>
+<hr />
+<h2 id="12-demo-video-production">12. Demo Video Production</h2>
+<p>The two-minute video follows the research brief's demo path: open the Florida/Miami-Dade map, toggle four layers, select a high-priority tract, show original indicators beside derived scores, generate the city-official plan, show the Spanish resident summary, and export a one-page proposal.</p>
+<p>Production rules: record at 1080p with a clean browser profile; pre-load all data so no spinner exceeds two seconds; narration states that the composite is a prototype and that ROI is scenario-based; captions name the sources and vintages on screen. <code>docs/demo-script.md</code> contains the shot list and narration. The video must not claim partner commitments, funding, or causal health savings. A backup recording is made before submission in case the live demo environment changes.</p>
+<hr />
+<h2 id="13-post-hackathon-18-month-roadmap">13. Post-Hackathon 18-Month Roadmap</h2>
+<p><img alt="Eighteen-month implementation roadmap from hackathon MVP through hardening, pilot readiness, pilot operation, validation, and policy-grade v1." src="../../assets/diagrams/implementation-roadmap.png" /></p>
+<p><em>Figure 8. Roadmap: each phase closes only when its exit criteria and validation gates are met.</em></p>
+<table>
+<thead>
+<tr>
+<th>Months</th>
+<th>Theme</th>
+<th>Primary work</th>
+<th>Gate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M0–1</td>
+<td>Hackathon to hardened prototype</td>
+<td>P1 data foundation, CI, runbook, license review</td>
+<td>Reproducible build from clean account</td>
+</tr>
+<tr>
+<td>M1–3</td>
+<td>Transparent scoring</td>
+<td>P2 weights registry, sensitivity, confidence flags, methodology publication</td>
+<td>Sensitivity report published; golden tests stable</td>
+</tr>
+<tr>
+<td>M3–6</td>
+<td>Evidence-bound AI</td>
+<td>P3 guardrails, audit log, multilingual parity, red-team suite</td>
+<td>100% rejection of injected unsupported figures on regression set</td>
+</tr>
+<tr>
+<td>M6–9</td>
+<td>Pilot readiness</td>
+<td>P4 scenario comparison, PDF export, role-based access, partner directory schema</td>
+<td>Pilot geography can run a planning cycle</td>
+</tr>
+<tr>
+<td>M9–12</td>
+<td>Pilot operation</td>
+<td>P5 quarterly refresh, usage metrics, plan-adoption tracking</td>
+<td>Documented decision uptake</td>
+</tr>
+<tr>
+<td>M12–15</td>
+<td>Validation</td>
+<td>Face, convergent, and dimensionality testing; independent review</td>
+<td>Validation report published</td>
+</tr>
+<tr>
+<td>M15–18</td>
+<td>Policy-grade v1</td>
+<td>Calibrated or explicitly retained weights, public comment workflow, API for agencies</td>
+<td>Policy-grade release with published limitations</td>
+</tr>
+</tbody>
+</table>
+<p>The roadmap deliberately sequences <strong>validation before scale</strong>. The White Paper is explicit that the v1 weights are judgment-based and that different defensible weights produce different rankings (§5, §12); scaling before sensitivity and convergent validity are published would convert a transparent prototype into an opaque product.</p>
+<p>Deployment architecture supports this sequence. The Snowflake trial account hosts <code>NOURISHOS_DEV</code> and <code>NOURISHOS_PROD</code> databases; Streamlit in Snowflake serves the app; Gemma runs behind an endpoint configured per environment. CI deploys SQL migrations and runs contract tests before promoting to production.</p>
+<p><img alt="Deployment architecture showing browser client, application services, Snowflake schemas, cached demo extract, and external Gemma endpoint." src="../../assets/diagrams/deployment-architecture.png" /></p>
+<p><em>Figure 9. Deployment: infrastructure is deliberately minimal—Snowflake for state, an external endpoint for inference, and CI for reproducible promotion.</em></p>
+<hr />
+<h2 id="14-validation-and-evaluation">14. Validation and Evaluation</h2>
+<p>Validation implements White Paper §11 and is a first-class workstream, not a postscript.</p>
+<p><img alt="Validation loop connecting data reconciliation, face validity, sensitivity analysis, convergent validity, dimensionality testing, and AI evaluation." src="../../assets/diagrams/validation-loop.png" /></p>
+<p><em>Figure 10. Validation loop: each test feeds back into weights, prompts, or data coverage before the next release.</em></p>
+<ul>
+<li><strong>Data validation:</strong> reconcile ingested totals to published national and state benchmarks; GEOID integrity tests; coverage audits reporting the share of tracts with complete inputs per indicator; mandatory vintage registry.</li>
+<li><strong>Index validation:</strong> face validity sessions with planners, public health staff, and community organizations; systematic weight perturbation with rank-stability reporting; convergent validity against Map the Meal Gap county estimates and CDC PLACES outcomes, expecting partial correlation; principal component and factor analysis to test whether the six dimensions are empirically separable.</li>
+<li><strong>AI evaluation:</strong> held-out geographies with known answers; numeric fidelity, citation resolution, and prohibited-claim rates; human rubric scoring for usefulness, clarity, tone, and deficit framing; red-team prompts; native-speaker review of multilingual outputs.</li>
+<li><strong>Pilot evaluation:</strong> pre/post comparison with matched comparison geographies, not before-and-after claims. Process metrics include plan adoption, grant applications submitted and funded, interventions sited, and partner coordination frequency. Health and economic outcomes are long-horizon and reported with attribution caveats.</li>
+</ul>
+<hr />
+<h2 id="15-security-privacy-and-governance">15. Security, Privacy, and Governance</h2>
+<p>The prototype ingests only public aggregate data. No household-level records, no re-identification surface, no individual eligibility decisions (White Paper §12). Snowflake role-based access control defines <code>NOURISHOS_ADMIN</code>, <code>NOURISHOS_ENGINEER</code>, <code>NOURISHOS_ANALYST</code>, and <code>NOURISHOS_VIEWER</code>; least privilege applies, and production credentials are rotated through repository secrets.</p>
+<p>Governance is a flow, not a policy document.</p>
+<p><img alt="Governance flow from data licensing and ingest approval through scoring publication, AI draft generation, named human approval, export, and audit retention." src="../../assets/diagrams/governance-flow.png" /></p>
+<p><em>Figure 11. Governance flow: no generated plan reaches the public without a named human approver and a retained audit record.</em></p>
+<p>Controls include: source attribution and license notes carried in RAW and surfaced in exports; published weights and formulas; draft labeling on every AI output; named human approval before public release; audit logs retaining prompt, evidence pack, model version, output, and validation result; multilingual parity checks by qualified reviewers; and a use-policy statement prohibiting lending, insurance, or policing applications of neighborhood scores (White Paper §13). A platform intended for public planning must also avoid vendor lock-in: open-weight models, documented schemas, and exportable data ensure a jurisdiction can leave with its analytical assets intact.</p>
+<hr />
+<h2 id="16-risks-and-mitigations">16. Risks and Mitigations</h2>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Likelihood</th>
+<th>Impact</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vintage heterogeneity across sources</td>
+<td>High</td>
+<td>Medium</td>
+<td>Vintage registry; freshness flags in every score and export (White Paper §12)</td>
+</tr>
+<tr>
+<td>Composite hides uncertainty</td>
+<td>High</td>
+<td>High</td>
+<td>Components always published; sensitivity analysis mandatory; no score travels alone</td>
+</tr>
+<tr>
+<td>Gemma invents numbers or partners</td>
+<td>Medium</td>
+<td>High</td>
+<td>Numeric whitelist; citation resolution; red-team regression; human review</td>
+</tr>
+<tr>
+<td>Overclaimed ROI or causal health benefit</td>
+<td>Medium</td>
+<td>High</td>
+<td>Prohibited-construction checks; scenario labels; associational language only</td>
+</tr>
+<tr>
+<td>Deficit framing of neighborhoods</td>
+<td>Medium</td>
+<td>Medium</td>
+<td>Style guide; validator blocklist; community review before public release</td>
+</tr>
+<tr>
+<td>Snowflake cost overrun in pilot</td>
+<td>Low</td>
+<td>Medium</td>
+<td>Consumption monitoring; trial account for demo; query budgets in <code>APP</code></td>
+</tr>
+<tr>
+<td>Data license restricts redistribution</td>
+<td>Medium</td>
+<td>Medium</td>
+<td>License notes in RAW; export review; no redistribution without terms</td>
+</tr>
+<tr>
+<td>Demo failure on hackathon day</td>
+<td>Medium</td>
+<td>High</td>
+<td>Template fallback; pre-loaded data; two rehearsals; backup recording</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="17-acceptance-criteria-summary">17. Acceptance Criteria Summary</h2>
+<p>The MVP is accepted when a judge can open the app, toggle four layers, select a Miami-Dade tract, see raw indicators beside derived scores with source and vintage, generate a city-official plan and a Spanish resident summary, and export a one-page proposal—without manual SQL or developer assistance.</p>
+<p>The pilot-ready release is accepted when: every table is reproducible from a documented script; weights and sensitivity are published; the numeric whitelist rejects 100% of injected unsupported figures; citation resolution on the golden set is at least 98%; a planner can answer "where is need highest and what should we do first?" unaided; and every AI output carries a draft label and an audit ID.</p>
+<p>Policy-grade v1 is accepted when validation results are published, weights are either calibrated or explicitly retained with rationale, a named human approval workflow is operating, and at least one pilot planning process has documented decision uptake.</p>
+<hr />
+<h2 id="18-immediate-next-actions">18. Immediate Next Actions</h2>
+<p>Before 4:00 p.m.: freeze scope, load the Florida subset, compute the five demo signals, ship the Streamlit map and detail panel, generate the two narratives, export the one-page proposal, record the two-minute video, and submit.</p>
+<p>After submission: open P1 with a clean-account reproducibility test, publish the first methodology note, and schedule the face-validity session that begins the validation loop. The platform's credibility depends less on the elegance of its model than on whether a community can interrogate it—and whether a planner can defend it.</p></main></body></html>

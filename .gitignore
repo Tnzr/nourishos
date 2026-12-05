@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# DeepSeek generation process artifacts
+docs/research/*-run.log
+docs/research/*-draft.json
+docs/research/*-prompt.txt
