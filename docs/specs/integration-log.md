@@ -1,43 +1,50 @@
-# NourishOS Integration Log
+# Integration Log
 
-## 2026-12-05
+Implementation decisions and cross-agent integration points. Newest first.
 
-### Completed
+## 2026-12-05 — Product pivot: React + FastAPI becomes the primary demo surface
 
-- Repository `Tnzr/nourishos` initialized with full hackathon starter structure.
-- NourishOS name and positioning selected: **NourishOS — Food Sovereignty Intelligence Platform**.
-- Research source brief created with cited public datasets, architecture evidence, indicator model, risks and demo path.
-- Agent operating context created with hard 4 PM hackathon deadline.
-- Multi-agent/OpenMel dispatch brief created.
-- Machine-readable hackathon roadmap created.
-- Snowflake schemas, table definitions and application views drafted with idempotent DDL.
-- Indicator weights and evidence-bound Gemma prompt guardrails created.
-- Visual learning white paper completed in Markdown and print-ready PDF.
-- Business plan completed in Markdown and print-ready PDF.
-- Development plan completed in Markdown and print-ready PDF, with roadmap references to the white paper.
-- Eleven-diagram technical library generated and embedded across the white paper/development plan.
-- Twelve-slide PowerPoint pitch deck generated.
-- Devpost submission copy drafted.
-- 2:30 narrated UX walkthrough script drafted.
-- README, prototype setup guide, `.env.example`, validation log and documentation index completed.
+Scope per dispatch: React/TS frontend (`frontend/`), FastAPI backend (`backend/`),
+Streamlit demoted to reference implementation (`app/main.py` untouched this pass).
 
-### In progress
+**Created:**
 
-- MVP implementation by OpenMel/multi-agent execution.
-- Live Snowflake ingestion and scoring.
-- Interactive map/detail/plan application.
-- Demo screenshots, screen recording, ElevenLabs narration and final MP4.
-- Final README/Devpost updates after prototype verification.
+- `backend/main.py` + `backend/requirements.txt` — FastAPI exposing
+  `/api/health`, `/api/summary`, `/api/geojson`, `/api/geographies`,
+  `/api/geography/{geoid}`, `POST /api/plan`. Reuses `app/services/`
+  (`data_provider`, `evidence_pack`, `ai_planner`) so demo/live modes stay in
+  lockstep with the Streamlit reference. CORS open for local/static hosting.
+  `/api/geojson` flattens score columns into feature properties for MapLibre
+  data expressions.
+- `frontend/` — Vite + React 18 + TypeScript strict (`tsc -b` passes) with
+  MapLibre GL (token-free Carto raster basemap), 7 toggleable derived layers
+  with per-direction color ramps, missing-data rendered slate-gray and explained
+  as N/A, evidence panel (original beside derived, source/vintage/confidence,
+  completeness, caveats), stakeholder plan workflow (4 audiences, EN/ES,
+  `template_fallback` badge), `?geoid=` deep links, county snapshot + top-priority
+  list, source/vintage registry panel. API access goes through a typed,
+  Result-based client (`src/api/client.ts`) — errors are values, not throws.
+- `tests/test_backend_api.py` — 9 smoke tests pinning the API contract.
 
-### Blocked / needs decision
+**Fixed during integration:**
 
-- Snowflake account credentials are not yet available in this repository/session.
-- Gemma inference provider/credentials are not yet configured.
-- Exact Florida/Miami-Dade sample extract has not yet been ingested.
+- SRAM ingest mapping: prefix matcher had bound `low_access_population` to the
+  LA *flag* and the "share" field to the vehicle flag. Re-pointed to
+  `DD_SRAM_LAPOP1_10` and `DD_SRAM_lalowi1share`; pipeline re-run; LILA count now
+  28 real flagged tracts.
+- `/api/summary` LILA count compared float-strings to "1" → always 0; now
+  float-compared (28).
+- `POST /api/plan` GEOID length constraint 12 → 11 (tract GEOIDs).
+- `get_planner()` returns `(planner, status)`; backend unpacks the tuple and
+  forwards `provider_status` in plan metadata.
+- Streamlit `pdk.Deck` stray placeholder lines removed; MapLibre style switched
+  to token-free Carto tiles.
 
-### Important constraints
+**Open items (not done this pass):**
 
-- Do not present deterministic fallback output as Gemma-generated.
-- Do not fabricate numeric data.
-- Preserve hackathon context until after submission.
-- Prefer a reliable precomputed-real-data demo over a fragile live integration if the deadline becomes binding.
+- Root `README.md` status section still describes the Streamlit-first plan;
+  needs a one-paragraph update to point at `backend/` + `frontend/`.
+- Screenshots / demo video capture not yet done (`docs/specs/demo-video.md`).
+- In-browser (headless) UI data-load unconfirmed; API verified by tests + HTTP.
+- Gemma provider untested against a live endpoint (no credentials configured);
+  `template_fallback` path fully verified instead.

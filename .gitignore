@@ -10,3 +10,7 @@ __pycache__/
 docs/research/*-run.log
 docs/research/*-draft.json
 docs/research/*-prompt.txt
+frontend/node_modules/ 
+frontend/dist/ 
+__pycache__/ 
+.venv/

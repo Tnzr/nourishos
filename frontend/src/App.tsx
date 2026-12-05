@@ -1,0 +1,105 @@
+import { useEffect, useState } from "react";
+import type { EvidencePack, GeographyListItem, Health, Summary, TractCollection } from "./api/types";
+import { api, postPlan, type Result } from "./api/client";
+import { LAYERS, type LayerDef } from "./config";
+import MapView from "./components/MapView";
+import LayerPanel from "./components/LayerPanel";
+import DetailPanel from "./components/DetailPanel";
+
+export default function App() {
+  const [health, setHealth] = useState<Health | null>(null);
+  const [summary, setSummary] = useState<Summary | null>(null);
+  const [tracts, setTracts] = useState<TractCollection | null>(null);
+  const [geographies, setGeographies] = useState<GeographyListItem[] | null>(null);
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [activeLayer, setActiveLayer] = useState<LayerDef>(LAYERS[0]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [pack, setPack] = useState<EvidencePack | null>(null);
+  const [packLoading, setPackLoading] = useState(false);
+
+  useEffect(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get("geoid");
+    if (fromUrl) setSelectedId(fromUrl);
+    void api.health().then(handle);
+    void api.summary().then(handle);
+    void api.tracts().then(handle);
+    void api.geographies().then(handle);
+
+    function handle<T>(r: Result<T>) {
+      if (!r.ok) {
+        setApiError(`${r.error.tag}: ${"detail" in r.error ? r.error.detail : ""}`);
+        return;
+      }
+      setApiError(null);
+      const v = r.value;
+      if (Array.isArray(v)) setGeographies(v);
+      else if ((v as Health).status) setHealth(v as Health);
+      else if ((v as Summary).tract_count !== undefined) setSummary(v as Summary);
+      else setTracts(v as TractCollection);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!selectedId) {
+      setPack(null);
+      return;
+    }
+    setPackLoading(true);
+    void api.evidencePack(selectedId).then((r) => {
+      setPackLoading(false);
+      if (r.ok) setPack(r.value);
+      else setPack(null);
+    });
+  }, [selectedId]);
+
+  return (
+    <div className="shell">
+      <header className="topbar">
+        <div className="brand">
+          <span className="brand-mark">◉</span>
+          <div>
+            <h1>NourishOS</h1>
+            <p className="tagline">Food Sovereignty Intelligence · Miami-Dade prototype</p>
+          </div>
+        </div>
+        <div className="topbar-meta">
+          {health && (
+            <span
+              className={`mode-badge ${health.mode === "demo" ? "mode-demo" : "mode-live"}`}
+              title={health.mode_label}
+            >
+              {health.mode === "demo" ? "DEMO · bundled extract" : "LIVE · Snowflake"}
+            </span>
+          )}
+          {health && <span className="chip">{health.methodology_version}</span>}
+          {health && <span className="chip">{health.tracts} tracts</span>}
+        </div>
+      </header>
+
+      {apiError && (
+        <div className="api-error">
+          API unreachable ({apiError}). Start the backend:
+          <code>python -m uvicorn backend.main:app --port 8000</code>
+        </div>
+      )}
+
+      <div className="columns">
+        <LayerPanel
+          layers={LAYERS}
+          active={activeLayer}
+          onActivate={setActiveLayer}
+          summary={summary}
+          geographies={geographies}
+          onJump={setSelectedId}
+        />
+        <MapView tracts={tracts} activeLayer={activeLayer} selectedId={selectedId} onSelect={setSelectedId} />
+        <DetailPanel
+          pack={pack}
+          loading={packLoading}
+          geoid={selectedId}
+          onPlan={postPlan}
+        />
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,113 @@
+/**
+ * Typed API boundary (Effect-style): every call returns a Result instead of
+ * throwing, so failures are values the UI must handle, never surprises.
+ */
+import type {
+  EvidencePack,
+  GeographyListItem,
+  Health,
+  PlanResponse,
+  Summary,
+  TractCollection,
+} from "./types";
+
+export type ApiError =
+  | { tag: "network"; detail: string }
+  | { tag: "http"; status: number; detail: string }
+  | { tag: "decode"; detail: string };
+
+export type Result<T> = { ok: true; value: T } | { ok: false; error: ApiError };
+
+export const ok = <T>(value: T): Result<T> => ({ ok: true, value });
+export const err = <T>(error: ApiError): Result<T> => ({ ok: false, error });
+
+const BASE = import.meta.env.VITE_API_BASE ?? "";
+
+async function request<T>(path: string, decode: (raw: unknown) => T): Promise<Result<T>> {
+  try {
+    const res = await fetch(`${BASE}${path}`);
+    if (!res.ok) {
+      let detail = res.statusText;
+      try {
+        const body = (await res.json()) as { detail?: string };
+        if (body?.detail) detail = body.detail;
+      } catch {
+        /* non-JSON error body */
+      }
+      return err({ tag: "http", status: res.status, detail });
+    }
+    const raw: unknown = await res.json();
+    try {
+      return ok(decode(raw));
+    } catch (e) {
+      return err({ tag: "decode", detail: String(e) });
+    }
+  } catch (e) {
+    return err({ tag: "network", detail: e instanceof Error ? e.message : String(e) });
+  }
+}
+
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null;
+
+export const api = {
+  health: () =>
+    request<Health>("/api/health", (raw) => {
+      if (!isRecord(raw) || typeof raw.tracts !== "number") throw new Error("bad health payload");
+      return raw as unknown as Health;
+    }),
+
+  summary: () =>
+    request<Summary>("/api/summary", (raw) => {
+      if (!isRecord(raw) || typeof raw.tract_count !== "number") throw new Error("bad summary");
+      return raw as unknown as Summary;
+    }),
+
+  tracts: () =>
+    request<TractCollection>("/api/geojson", (raw) => {
+      if (!isRecord(raw) || raw.type !== "FeatureCollection" || !Array.isArray(raw.features)) {
+        throw new Error("bad geojson");
+      }
+      return raw as unknown as TractCollection;
+    }),
+
+  geographies: () =>
+    request<GeographyListItem[]>("/api/geographies", (raw) => {
+      if (!Array.isArray(raw)) throw new Error("bad geographies");
+      return raw as GeographyListItem[];
+    }),
+
+  evidencePack: (geoid: string) =>
+    request<EvidencePack>(`/api/geography/${encodeURIComponent(geoid)}`, (raw) => {
+      if (!isRecord(raw) || raw.schema_version !== "nourishos.evidence.v1") {
+        throw new Error("bad evidence pack");
+      }
+      return raw as unknown as EvidencePack;
+    }),
+};
+
+/** POST variant; the helper above is GET-only so plan keeps its own call. */
+export type { PlanResponse };
+export async function postPlan(
+  geographyId: string,
+  audience: string,
+  language: string,
+): Promise<Result<PlanResponse>> {
+  try {
+    const res = await fetch(`${BASE}/api/plan`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ geography_id: geographyId, audience, language }),
+    });
+    if (!res.ok) {
+      return err({ tag: "http", status: res.status, detail: res.statusText });
+    }
+    const raw: unknown = await res.json();
+    if (!isRecord(raw) || typeof raw.plan_markdown !== "string") {
+      return err({ tag: "decode", detail: "bad plan payload" });
+    }
+    return ok(raw as unknown as PlanResponse);
+  } catch (e) {
+    return err({ tag: "network", detail: e instanceof Error ? e.message : String(e) });
+  }
+}
