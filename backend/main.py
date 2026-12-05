@@ -223,22 +223,23 @@ def _evidence_fingerprint(row):
 
 @app.post("/api/plan")
 def plan(req: PlanRequest, request: Request):
-    if req.audience not in STAKEHOLDERS or req.language not in LANGS:
+    audience = {"state_econ_dev": "state"}.get(req.audience, req.audience)
+    if audience not in STAKEHOLDERS or req.language not in LANGS:
         raise HTTPException(422, "Unsupported audience or language")
     row = provider.get_geography(str(req.geography_id))
     if row is None:
         raise HTTPException(404, f"Unknown geography {req.geography_id}")
-    cache_key = (str(req.geography_id), req.audience, req.language, _evidence_fingerprint(row))
+    cache_key = (str(req.geography_id), audience, req.language, _evidence_fingerprint(row))
     if cache_key in PLAN_CACHE:
         return PLAN_CACHE[cache_key]
     client_host = request.client.host if request.client else "unknown"
     _plan_rate_check(client_host)
     pack = build_evidence_pack(row)
     planner, provider_status = get_planner()
-    text, meta = planner.generate(pack, req.audience, req.language)
+    text, meta = planner.generate(pack, audience, req.language)
     meta["provider_status"] = provider_status
     result = {"plan_markdown": text, "meta": meta, "geography_id": str(req.geography_id),
-              "audience": req.audience, "language": req.language}
+              "audience": audience, "language": req.language}
     if len(PLAN_CACHE) < 1000:
         PLAN_CACHE[cache_key] = result
     return result
