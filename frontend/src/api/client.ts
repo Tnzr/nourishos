@@ -7,6 +7,7 @@ import type {
   GeographyListItem,
   Health,
   LeadsResponse,
+  OutreachPacket,
   PlanResponse,
   Summary,
   TractCollection,
@@ -90,6 +91,14 @@ export const api = {
         throw new Error("bad evidence pack");
       }
       return raw as unknown as EvidencePack;
+    }),
+
+  outreachPacket: (geoid: string) =>
+    request<OutreachPacket>(`/api/outreach/${encodeURIComponent(geoid)}`, (raw) => {
+      if (!isRecord(raw) || raw.schema_version !== "nourishos.outreach.v1") {
+        throw new Error("bad outreach packet");
+      }
+      return raw as unknown as OutreachPacket;
     }),
 };
 

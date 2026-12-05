@@ -150,3 +150,25 @@ def test_leads_lila_filter_only_returns_lila_tracts():
     r = client.get("/api/leads?limit=50&lila_only=true")
     assert r.status_code == 200
     assert all(lead["low_income_low_access"] for lead in r.json()["leads"])
+
+
+def test_outreach_packet_is_evidence_bound_and_review_gated():
+    r = client.get("/api/outreach/12086011408")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["schema_version"] == "nourishos.outreach.v1"
+    assert body["human_review_required"] is True
+    assert "does not send outreach" in body["autonomy_boundary"]
+    assert body["investment_thesis"]["scenario_comparison"]
+    assert body["investment_thesis"]["recommended_scenario"]["capital_cost_label"]
+    assert body["targets"] and all(t["verification_required"] for t in body["targets"])
+    assert body["petition"]["approval_required_before_submission"] is True
+    assert body["flyer"]["qr_target_url"].endswith("?geoid=12086011408&tab=leads")
+
+
+def test_outreach_flyer_svg_contains_qr_and_evidence_note():
+    r = client.get("/api/outreach/12086011408/flyer.svg")
+    assert r.status_code == 200
+    assert r.headers["content-type"].startswith("image/svg+xml")
+    assert "NOURISHOS COMMUNITY ACTION" in r.text
+    assert "Human review required" in r.text

@@ -2,6 +2,21 @@
 
 Hackathon validation evidence. Newest first. Every claim lists how it was checked.
 
+## 2026-12-05 — Agentic outreach packet + QR flyer prototype
+
+**Added:** `/api/outreach/{geoid}` generates an evidence-bound outreach packet for any tract: investment thesis, transparent scenario benefit-cost screening, seeded institutions/NGOs/community networks, outreach email/call script, petition draft, deep link, QR code and personalized SVG flyer. `/api/outreach/{geoid}/flyer.svg` serves the print-ready flyer artifact.
+
+**Important boundary:** all target records are seeded demo records with `verification_required=true`. The packet explicitly states that NourishOS does **not** send outreach, submit petitions, contact officials or publish marketing without human verification and approval. Capital ranges are illustrative planning assumptions, not vendor quotes or validated ROI forecasts.
+
+**Verified (commands + outputs observed):**
+
+- `python -m pytest tests -q` → **28 passed** after adding outreach regression tests.
+- `cd frontend && npm run build` → strict TypeScript + Vite production build green.
+- Live server restarted after clearing a stale pre-outreach uvicorn process:
+  - `/api/outreach/12086011408` → HTTP 200, `Miami-Dade Census Tract 0114.08`, recommended `Greenhouse/hydroponic workforce pilot`, 6 seeded targets, petition goal 209.
+  - `/api/outreach/12086011408/flyer.svg` → HTTP 200 `image/svg+xml`, approximately 33 kB personalized flyer with QR matrix.
+- Frontend leads UI now exposes an **Outreach packet** expansion per ranked lead with thesis metrics, scenario comparison, target qualification, copy/download actions and flyer preview.
+
 ## 2026-12-05 — React/FastAPI vertical slice (feat/p0-mvp)
 
 **Verified (commands + outputs observed):**

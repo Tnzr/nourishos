@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from fastapi import FastAPI, HTTPException  # noqa: E402
+from fastapi import FastAPI, HTTPException, Request, Response  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from fastapi.middleware.gzip import GZipMiddleware  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
@@ -26,6 +26,7 @@ from pydantic import BaseModel, Field  # noqa: E402
 from app.services.ai_planner import get_planner  # noqa: E402
 from app.services.data_provider import get_provider  # noqa: E402
 from app.services.evidence_pack import build_evidence_pack  # noqa: E402
+from app.services.outreach import build_outreach_packet, flyer_svg  # noqa: E402
 
 app = FastAPI(title="NourishOS API", version="prototype.v0.1")
 app.add_middleware(
@@ -141,6 +142,23 @@ def leads(limit: int = 12, lila_only: bool = False):
         "count": len(out),
         "leads": out[: max(1, min(limit, 200))],
     }
+
+
+@app.get("/api/outreach/{geoid}")
+def outreach(geoid: str, request: Request):
+    row = provider.get_geography(str(geoid))
+    if row is None:
+        raise HTTPException(404, f"Unknown geography {geoid}")
+    return build_outreach_packet(row, str(request.base_url))
+
+
+@app.get("/api/outreach/{geoid}/flyer.svg")
+def outreach_flyer(geoid: str, request: Request):
+    row = provider.get_geography(str(geoid))
+    if row is None:
+        raise HTTPException(404, f"Unknown geography {geoid}")
+    packet = build_outreach_packet(row, str(request.base_url))
+    return Response(content=flyer_svg(packet), media_type="image/svg+xml")
 
 
 @app.get("/api/geojson")

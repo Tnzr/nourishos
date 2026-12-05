@@ -136,3 +136,77 @@ export interface LeadsResponse {
   count: number;
   leads: Lead[];
 }
+
+/** Human-review-gated outreach packet generated for one tract. */
+export interface OutreachScenario {
+  id: string;
+  label: string;
+  capital_cost_low_usd: number;
+  capital_cost_high_usd: number;
+  capital_cost_midpoint_usd: number;
+  capital_cost_label: string;
+  time_to_launch: string;
+  benefit_weight: number;
+  benefit_cost_index: number;
+  best_for: string;
+  fit_reason?: string;
+}
+
+export interface OutreachTarget {
+  id: string;
+  name: string;
+  type: string;
+  role: string;
+  fit_score: number;
+  why_now: string;
+  verification_required: boolean;
+  seeded_demo_record: boolean;
+}
+
+export interface OutreachPacket {
+  schema_version: string;
+  generated_at: string;
+  geography_id: string;
+  region_label: string;
+  deep_link: string;
+  human_review_required: boolean;
+  autonomy_boundary: string;
+  investment_thesis: {
+    headline: string;
+    need_index: number | null;
+    production_opportunity: number | null;
+    intervention_priority: number | null;
+    population: number | null;
+    estimated_high_need_residents: number | null;
+    benefit_index: number | null;
+    recommended_scenario: OutreachScenario;
+    scenario_comparison: OutreachScenario[];
+    cost_note: string;
+    benefit_note: string;
+  };
+  targets: OutreachTarget[];
+  outreach: {
+    email_subject: string;
+    email_markdown: string;
+    call_script: string;
+    meeting_ask: string;
+  };
+  petition: {
+    title: string;
+    summary: string;
+    body_markdown: string;
+    goal_signatures: number;
+    approval_required_before_submission: boolean;
+  };
+  flyer: {
+    headline: string;
+    subheadline: string;
+    bullets: string[];
+    stats: string[];
+    call_to_action: string;
+    qr_target_url: string;
+    qr_svg: string;
+    svg_url: string;
+    theme: string;
+  };
+}

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Lead, LeadsResponse } from "../api/types";
+import OutreachPacketView from "./OutreachPacketView";
 
 /**
  * Economic-development lead pipeline.
@@ -45,6 +46,7 @@ interface Props {
 
 export default function LeadsPanel({ leads, loading, error, activeId, onJump }: Props) {
   const [statuses, setStatuses] = useState<Record<string, LeadStatus>>(() => readStatuses());
+  const [openPacket, setOpenPacket] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -147,18 +149,28 @@ export default function LeadsPanel({ leads, loading, error, activeId, onJump }: 
                     ))}
                   </div>
 
-                  <select
-                    className={`status-select status-${status}`}
-                    value={status}
-                    onChange={(e) =>
-                      setStatuses((prev) => ({ ...prev, [lead.geography_id]: e.target.value as LeadStatus }))
-                    }
-                    aria-label={`Outreach status for tract ${lead.geography_id}`}
-                  >
-                    {STATUSES.map((s) => (
-                      <option key={s.id} value={s.id}>{s.label}</option>
-                    ))}
-                  </select>
+                  <div className="lead-actions">
+                    <select
+                      className={`status-select status-${status}`}
+                      value={status}
+                      onChange={(e) =>
+                        setStatuses((prev) => ({ ...prev, [lead.geography_id]: e.target.value as LeadStatus }))
+                      }
+                      aria-label={`Outreach status for tract ${lead.geography_id}`}
+                    >
+                      {STATUSES.map((s) => (
+                        <option key={s.id} value={s.id}>{s.label}</option>
+                      ))}
+                    </select>
+                    <button
+                      className="link-btn packet-toggle"
+                      onClick={() => setOpenPacket(openPacket === lead.geography_id ? null : lead.geography_id)}
+                    >
+                      {openPacket === lead.geography_id ? "Hide outreach" : "Outreach packet"}
+                    </button>
+                  </div>
+
+                  {openPacket === lead.geography_id && <OutreachPacketView geoid={lead.geography_id} />}
                 </li>
               );
             })}
