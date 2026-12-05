@@ -1,5 +1,5 @@
 from pathlib import Path
-import markdown, subprocess, re, sys
+import markdown, shutil, subprocess, re, sys
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = [
@@ -43,14 +43,14 @@ img + em, img + p em { font-size:8.8pt; }
 '''
 
 def render(md_path: Path, title: str):
-    md = md_path.read_text()
+    md = md_path.read_text(encoding='utf-8')
     body = markdown.markdown(md, extensions=['tables','fenced_code','toc','sane_lists'])
     subtitle = 'Food Sovereignty Intelligence Platform'
     html = f'''<!doctype html><html><head><meta charset="utf-8"><title>{title}</title><style>{CSS}</style></head><body>
     <section class="cover"><div class="brand">NourishOS</div><h1>{title}</h1><div class="subtitle">{subtitle}</div><div class="rule"></div><div class="meta">Hackathon documentation edition · December 5, 2026<br>Prepared for community, government and economic-development stakeholders</div></section>
     <main>{body}</main></body></html>'''
     html_path = md_path.with_suffix('.html')
-    html_path.write_text(html)
+    html_path.write_text(html, encoding='utf-8')
     pdf_path = md_path.parent / (md_path.stem.replace('nourishos-','NourishOS-').replace('-', '-').title().replace('-', '-') + '.pdf')
     # cleaner exact filenames
     names = {
@@ -59,7 +59,13 @@ def render(md_path: Path, title: str):
       'nourishos-development-plan':'NourishOS-Development-Plan.pdf',
     }
     pdf_path = md_path.parent / names.get(md_path.stem, md_path.stem + '.pdf')
-    cmd=['/home/ubuntu/.local/bin/google-chrome','--headless','--disable-gpu','--no-sandbox',f'--no-pdf-header-footer',f'--print-to-pdf={pdf_path}',html_path.as_uri()]
+    chrome = shutil.which('google-chrome') or shutil.which('chrome') or shutil.which('chromium') or shutil.which('chromium-browser')
+    local_chrome = Path.home()/'.local/bin/google-chrome'
+    if chrome is None and local_chrome.exists():
+        chrome = str(local_chrome)
+    if chrome is None:
+        raise RuntimeError('Chrome or Chromium is required to render PDFs')
+    cmd=[chrome,'--headless','--disable-gpu','--no-sandbox','--no-pdf-header-footer',f'--print-to-pdf={pdf_path}',html_path.as_uri()]
     subprocess.run(cmd,check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
     print(pdf_path)
 
