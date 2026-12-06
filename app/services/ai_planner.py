@@ -187,9 +187,94 @@ class GemmaPlanner:
         return text, {"provider": "gemma", "model": self.model}
 
 
+_LOCAL_GEMMA = {}
+
+
+class LocalGemmaPlanner:
+    """Evidence-bound local Gemma inference using Transformers on CPU/GPU.
+
+    The default is google/gemma-3-1b-it so hackathon judges can run the path
+    without a hosted-inference bill. Set GEMMA_LOCAL_MODEL to a larger local
+    Gemma variant when hardware permits.
+    """
+
+    provider = "gemma_local"
+
+    def __init__(self):
+        self.model = os.getenv("GEMMA_LOCAL_MODEL", "google/gemma-3-1b-it")
+        self.available = os.getenv("GEMMA_PROVIDER") == "local"
+
+    def _load(self):
+        if "bundle" not in _LOCAL_GEMMA:
+            import torch
+            from transformers import AutoModelForCausalLM, AutoTokenizer
+            token = os.getenv("HF_TOKEN")
+            tokenizer = AutoTokenizer.from_pretrained(self.model, token=token)
+            model = AutoModelForCausalLM.from_pretrained(
+                self.model,
+                token=token,
+                torch_dtype="auto",
+                low_cpu_mem_usage=True,
+            )
+            model.eval()
+            _LOCAL_GEMMA["bundle"] = (tokenizer, model, torch)
+        return _LOCAL_GEMMA["bundle"]
+
+    def generate(self, pack, stakeholder="community_org", language="en"):
+        if not self.available:
+            raise RuntimeError("local Gemma not configured")
+        try:
+            return self._generate_local(pack, stakeholder, language)
+        except Exception as exc:  # noqa: BLE001 - inference must degrade to the truthful fallback
+            text, meta = DeterministicPlanner().generate(pack, stakeholder, language)
+            meta["gemma_error"] = f"{exc.__class__.__name__}: local Gemma unavailable"
+            return text, meta
+
+    def _generate_local(self, pack, stakeholder="community_org", language="en"):
+        tokenizer, model, torch = self._load()
+        compact = {
+            "schema_version": pack.get("schema_version"),
+            "geography": pack.get("geography"),
+            "methodology": pack.get("methodology"),
+            "indicators": pack.get("indicators"),
+            "derived_scores": pack.get("derived_scores"),
+            "missing_data": pack.get("missing_data"),
+            "sources": pack.get("sources"),
+            "caveats": pack.get("caveats"),
+        }
+        messages = [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": (
+                f"Stakeholder: {STAKEHOLDERS.get(stakeholder, stakeholder)}. "
+                f"Language: {LANGS.get(language, language)}. "
+                "Write a concise evidence-bound development plan in Markdown. "
+                "Use only numeric values present in this evidence pack; render missing values as N/A.\n"
+                f"Evidence pack JSON:\n{json.dumps(compact, ensure_ascii=False)}")},
+        ]
+        inputs = tokenizer.apply_chat_template(
+            messages,
+            add_generation_prompt=True,
+            return_tensors="pt",
+            return_dict=True,
+        )
+        with torch.inference_mode():
+            output = model.generate(
+                **inputs,
+                max_new_tokens=int(os.getenv("GEMMA_MAX_NEW_TOKENS", "700")),
+                do_sample=True,
+                temperature=0.3,
+                top_p=0.9,
+            )
+        text = tokenizer.decode(output[0][inputs["input_ids"].shape[-1]:], skip_special_tokens=True).strip()
+        return text, {"provider": self.provider, "model": self.model}
+
+
 def get_planner():
     """Return (planner, status). Falls back to deterministic renderer."""
     mode = os.getenv("GEMMA_PROVIDER", "disabled")
+    if mode == "local":
+        p = LocalGemmaPlanner()
+        return p, f"gemma local ({p.model})"
     if mode == "huggingface" or mode == "endpoint":
         p = GemmaPlanner()
         if p.available:
@@ -197,4 +282,4 @@ def get_planner():
                 return p, f"gemma ({p.model})"
             except Exception:
                 pass
-    return DeterministicPlanner(), "template_fallback (Gemma not configured; set GEMMA_PROVIDER=huggingface + HF_TOKEN to enable)"
+    return DeterministicPlanner(), "template_fallback (Gemma not configured; set GEMMA_PROVIDER=local or huggingface + HF_TOKEN to enable)"
