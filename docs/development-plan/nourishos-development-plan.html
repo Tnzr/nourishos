@@ -32,7 +32,15 @@ h2,h3 { page-break-after:avoid; }
 img + em, img + p em { font-size:8.8pt; }
 </style></head><body>
     <section class="cover"><div class="brand">NourishOS</div><h1>NourishOS Development Plan</h1><div class="subtitle">Food Sovereignty Intelligence Platform</div><div class="rule"></div><div class="meta">Hackathon documentation edition · December 5, 2026<br>Prepared for community, government and economic-development stakeholders</div></section>
-    <main><h1 id="nourishos-development-plan-from-hackathon-mvp-to-policy-grade-food-sovereignty-intelligence">NourishOS Development Plan: From Hackathon MVP to Policy-Grade Food Sovereignty Intelligence</h1>
+    <main><h2 id="implementation-pivot-addendum-2026-12-05">Implementation Pivot Addendum — 2026-12-05</h2>
+<p>The original hackathon plan selected Streamlit in Snowflake for implementation speed. During execution the product direction changed to a hosted-ready <strong>React + TypeScript frontend with a Python FastAPI backend</strong>. The verified implementation now uses:</p>
+<ul>
+<li><code>frontend/</code> — React, TypeScript, Vite, MapLibre GL and Effect-style typed API service boundaries.</li>
+<li><code>backend/main.py</code> — FastAPI summary, GeoJSON, geography evidence and deterministic plan endpoints.</li>
+<li><code>app/</code> — Streamlit fallback/reference implementation only.</li>
+</ul>
+<p>The Snowflake medallion architecture, evidence-pack contract, scoring methodology, validation gates and roadmap governance in this document remain authoritative. Streamlit-specific MVP deployment language should be read as the fallback path, not the primary product surface.</p>
+<h1 id="nourishos-development-plan-from-hackathon-mvp-to-policy-grade-food-sovereignty-intelligence">NourishOS Development Plan: From Hackathon MVP to Policy-Grade Food Sovereignty Intelligence</h1>
 <p><strong>Version 1.0</strong> · Prepared for OpenMel/multi-agent developers, hackathon judges, technical partners, and Bryan's venture team</p>
 <p>This plan converts the NourishOS white paper (v1.0) and research source brief into an executable build sequence. It separates what must ship before the 4:00 p.m. hackathon submission from the hardening work that turns a transparent prototype into policy-grade infrastructure. It does not assert funding, traction, or partner commitments; every external dependency below is a target to be earned through executed agreements.</p>
 <hr />

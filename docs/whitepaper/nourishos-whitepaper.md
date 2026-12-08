@@ -170,7 +170,7 @@ The Public ROI Signal aggregates these into a scenario with explicit, editable a
 
 *Figure 6 — Cost-conscious deployment architecture with live Snowflake access and cached demo fallback.*
 
-Snowflake serves as the authoritative system of record. Trial accounts provide free evaluation usage, and production cost is consumption-based across storage, compute, and data transfer — a structure compatible with a cost-conscious pilot in a single county or metropolitan area [22][23]. Snowflake's native geospatial functions, Snowpark dataframes, Marketplace data, and Streamlit in Snowflake allow the entire analytical and presentation layer to run where the data lives [24]. Cortex Search provides low-latency hybrid vector and keyword retrieval over Snowflake data for retrieval-augmented applications, and Cortex vector embedding functions support semantic indexing of plans, policy documents, and prior grant narratives [25][26]. Gemma inference may run outside Snowflake without compromising the architecture, because the model never holds authoritative state.
+Snowflake serves as the authoritative system of record. Trial accounts provide free evaluation usage, and production cost is consumption-based across storage, compute, and data transfer — a structure compatible with a cost-conscious pilot in a single county or metropolitan area [22][23]. Snowflake's native geospatial functions, Snowpark dataframes, Marketplace data, and Cortex services allow the analytical layer to run where the data lives [24]. The hackathon implementation uses a Python FastAPI evidence service and hosted React + TypeScript frontend; Streamlit in Snowflake remains an optional lightweight operations surface. Cortex Search provides low-latency hybrid vector and keyword retrieval over Snowflake data for retrieval-augmented applications, and Cortex vector embedding functions support semantic indexing of plans, policy documents, and prior grant narratives [25][26]. Gemma inference may run outside Snowflake without compromising the architecture, because the model never holds authoritative state.
 
 ```mermaid
 flowchart TB
@@ -191,7 +191,7 @@ flowchart TB
         B3["FEATURES: normalized 0-100 indicators"]
         B4["APP: serving views, composite index + Cortex Search"]
         B5["META: weights, source registry, audit metadata"]
-        B6["Streamlit in Snowflake: map, layers, detail panels"]
+        B6["FastAPI + React/TypeScript: map, layers, detail panels"]
     end
 
     C1["Evidence Pack Builder: deterministic JSON"]
@@ -276,7 +276,7 @@ Gemma 3 open-weight models are available in 1B, 4B, 12B, and 27B parameter sizes
 | Phase | Scope | Key deliverables | Exit criteria |
 |---|---|---|---|
 | 0 — Data foundation | Florida subset ingest: ACS, FARA/SRAM, Food Environment Atlas, CDC PLACES, FEMA NRI, SNAP retailers [3][5][9][11][14][16] | RAW/STAGED/FEATURES/APP/META schemas; vintage registry; lineage documentation | Every table reproducible from a documented script |
-| 1 — Map and detail | Streamlit in Snowflake dashboard; geography selector; layer toggles; tract and county panels | Live map; original-data table beside normalized scores; confidence flags | A planner can answer "where is need highest?" unaided |
+| 1 — Map and detail | React + TypeScript dashboard served by FastAPI; geography selector; layer toggles; tract and county panels | Live map; original-data table beside normalized scores; confidence flags | A planner can answer "where is need highest?" unaided |
 | 2 — Evidence and narrative | Evidence pack builder; Gemma integration; guardrail validator | Four audience narratives with field citations; validator test suite | Numeric whitelist rejects 100% of injected unsupported figures |
 | 3 — Planning outputs | Scenario comparison; plan export; policy brief export | Markdown/PDF development plan; one-page proposal | Exported plan passes human review against a rubric |
 | 4 — Pilot | One county or metropolitan partnership; local asset data; partner directory | Pilot data agreement; quarterly indicator refresh; usage metrics | Documented decision uptake in at least one planning process |
