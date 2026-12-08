@@ -344,9 +344,10 @@ function ActivityComposer({ data, selectedNode, onPosted }: { data: SmartRoadmap
   const [error, setError] = useState<string | null>(null);
   const canWrite = data.activity.persistence.write_enabled;
 
+  const selectedNodeId = selectedNode?.id ?? "";
   useEffect(() => {
-    if (selectedNode) setNode(selectedNode.id);
-  }, [selectedNode]);
+    if (selectedNodeId) setNode(selectedNodeId);
+  }, [selectedNodeId]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
