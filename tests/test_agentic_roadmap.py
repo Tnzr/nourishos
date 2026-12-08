@@ -49,3 +49,17 @@ def test_agentic_roadmap_has_required_integration_nodes():
         "venture-paid-pilot",
         "social-impact-measurement",
     } <= ids
+
+
+def test_generated_evidence_links_resolve_from_projection():
+    text = (ROOT / "roadmap" / "nourishos-agentic-roadmap.generated.md").read_text()
+    assert "(../data/processed/tract_scores.csv)" in text
+    assert "(../sql/001_create_schemas.sql)" in text
+
+
+def test_agentic_roadmap_rejects_scalar_exit_criteria():
+    doc = yaml.safe_load((ROOT / "roadmap" / "nourishos-agentic-roadmap.yaml").read_text())
+    broken = copy.deepcopy(doc)
+    broken["nodes"][0]["exit_criteria"] = "one plain-text criterion"
+    with pytest.raises(SystemExit):
+        validate(broken)

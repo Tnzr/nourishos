@@ -122,22 +122,22 @@ flowchart LR
 
 ### Canonical smart roadmap system
 
-- **Measured:** Canonical roadmap YAML and renderer added in this branch. ([evidence](roadmap/nourishos-agentic-roadmap.yaml))
+- **Measured:** Canonical roadmap YAML and renderer added in this branch. ([evidence](../roadmap/nourishos-agentic-roadmap.yaml))
 - Exit: Renderer validates malformed nodes and edges in CI.
 - Exit: Roadmap projection is linked from README and development plan.
 - Exit: Sentinel report distinguishes scaffold evidence from validated outcomes.
 
 ### Live Snowflake data foundation
 
-- **Measured:** Snowflake schemas and loader exist, but PAT authentication was blocked by network policy during hackathon validation. ([evidence](sql/001_create_schemas.sql))
-- **Measured:** Frozen extract contains 706 Miami-Dade tracts with seven populated derived layers. ([evidence](data/processed/tract_scores.csv))
+- **Measured:** Snowflake schemas and loader exist, but PAT authentication was blocked by network policy during hackathon validation. ([evidence](../sql/001_create_schemas.sql))
+- **Measured:** Frozen extract contains 706 Miami-Dade tracts with seven populated derived layers. ([evidence](../data/processed/tract_scores.csv))
 - Exit: Scheduled refresh loads current USDA, Census, CDC and FEMA inputs.
 - Exit: GEOIDs remain strings and missingness is explicit.
 - Exit: Live/demo mode is labeled in API and UI.
 
 ### Civic institution, NGO and organizer directory
 
-- **Measured:** Hackathon build seeds example outreach targets, but they are demonstration data rather than a verified production directory. ([evidence](app/services/outreach.py))
+- **Measured:** Hackathon build seeds example outreach targets, but they are demonstration data rather than a verified production directory. ([evidence](../app/services/outreach.py))
 - Exit: Every record has source, license/terms, geography, role, contact channel, consent basis and last-verified date.
 - Exit: Unverified contacts are never used for external outreach.
 
@@ -150,7 +150,7 @@ flowchart LR
 
 ### Evidence-bound local investment thesis generator
 
-- **Measured:** MVP produces reviewable outreach packets and cost/need framing for selected leads. ([evidence](app/services/outreach.py))
+- **Measured:** MVP produces reviewable outreach packets and cost/need framing for selected leads. ([evidence](../app/services/outreach.py))
 - Exit: Every numeric claim is traceable to the evidence pack or a labeled assumption.
 - Exit: Benefit-cost language is scenario-based and reviewed before external use.
 
@@ -185,14 +185,14 @@ flowchart LR
 
 ### QR code and UTM campaign link infrastructure
 
-- **Measured:** MVP flyer generation includes QR code imagery for outreach artifacts. ([evidence](assets/screenshots/outreach_flyer_example.svg))
+- **Measured:** MVP flyer generation includes QR code imagery for outreach artifacts. ([evidence](../assets/screenshots/outreach_flyer_example.svg))
 - Exit: QR targets are configurable and testable before print.
 - Exit: Scan events can be attributed without collecting unnecessary identity data.
 - Exit: Printed artifacts include human-readable fallback URLs.
 
 ### Region-personalized generated art and flyer pipeline
 
-- **Measured:** MVP generates personalized SVG flyers with region statistics and QR codes, but not model-generated artwork. ([evidence](app/services/outreach.py))
+- **Measured:** MVP generates personalized SVG flyers with region statistics and QR codes, but not model-generated artwork. ([evidence](../app/services/outreach.py))
 - Exit: Art generation uses licensed providers and records provenance.
 - Exit: Every public artifact passes human review.
 - Exit: Text contrast, print size and accessibility checks pass.
@@ -220,7 +220,7 @@ flowchart LR
 
 ### Security, privacy, consent and deliverability controls
 
-- **Measured:** Hackathon artifacts are review-only and no autonomous outreach is enabled. ([evidence](docs/specs/data-contract.md))
+- **Measured:** Hackathon artifacts are review-only and no autonomous outreach is enabled. ([evidence](../docs/specs/data-contract.md))
 - Exit: Threat model covers phishing, impersonation, spam, data leakage and petition abuse.
 - Exit: Production sending requires authenticated domains and opt-out handling.
 - Exit: Audit logs are restricted and tamper-evident.
@@ -234,21 +234,21 @@ flowchart LR
 
 ### Customer discovery and design-partner recruitment
 
-- **Measured:** Business plan recommends partner-led discovery but no partner commitment is claimed. ([evidence](docs/business-plan/nourishos-business-plan.md))
+- **Measured:** Business plan recommends partner-led discovery but no partner commitment is claimed. ([evidence](../docs/business-plan/nourishos-business-plan.md))
 - Exit: At least 15 structured interviews are synthesized with consent.
 - Exit: Two design partners agree to evaluate a scoped pilot.
 - Exit: No partner names are publicized without written permission.
 
 ### First paid community pilot
 
-- **Modeled:** Pilot shape follows the business plan's recommended government/nonprofit subscription plus implementation-services wedge. ([evidence](docs/business-plan/nourishos-business-plan.md))
+- **Modeled:** Pilot shape follows the business plan's recommended government/nonprofit subscription plus implementation-services wedge. ([evidence](../docs/business-plan/nourishos-business-plan.md))
 - Exit: Signed agreement defines scope, data responsibilities, fees, deliverables and success criteria.
 - Exit: Pilot has one government or nonprofit buyer and one community partner.
 - Exit: Renewal or expansion decision is evidence-based.
 
 ### Grant and public-funding alignment
 
-- **Measured:** Business plan identifies relevant USDA program fit and funding ranges from cited public sources. ([evidence](docs/business-plan/nourishos-business-plan.md))
+- **Measured:** Business plan identifies relevant USDA program fit and funding ranges from cited public sources. ([evidence](../docs/business-plan/nourishos-business-plan.md))
 - Exit: Grant calendar, eligibility, partner roles and required evidence are tracked.
 - Exit: NourishOS outputs map to grant narrative, needs assessment and evaluation sections.
 - Exit: Submission decisions are partner-led and human-approved.
@@ -262,7 +262,7 @@ flowchart LR
 
 ### Revenue model and procurement validation
 
-- **Modeled:** Business plan recommends validating willingness to pay before publishing exact pricing. ([evidence](docs/business-plan/nourishos-business-plan.md))
+- **Modeled:** Business plan recommends validating willingness to pay before publishing exact pricing. ([evidence](../docs/business-plan/nourishos-business-plan.md))
 - Exit: Pricing is grounded in pilot cost-to-serve evidence.
 - Exit: Procurement pathway and buyer budget owner are understood for at least one segment.
 - Exit: Revenue claims remain absent until actual signed revenue exists.
@@ -283,7 +283,7 @@ flowchart LR
 
 ### Review-gated awareness campaign operations
 
-- **Measured:** MVP demonstrates personalized flyer/QR artifact generation for one tract scenario. ([evidence](assets/screenshots/07-qr-flyer-campaign.png))
+- **Measured:** MVP demonstrates personalized flyer/QR artifact generation for one tract scenario. ([evidence](../assets/screenshots/07-qr-flyer-campaign.png))
 - Exit: Campaign brief links objective, evidence, audience, geography, artifacts, forms, budget and owner.
 - Exit: Generated art and copy pass human review and accessibility checks.
 - Exit: Campaign performance and complaints are reviewed weekly.

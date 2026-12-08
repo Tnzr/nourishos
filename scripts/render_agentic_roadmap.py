@@ -2,6 +2,7 @@
 """Validate and project the canonical NourishOS agentic roadmap YAML."""
 from pathlib import Path
 import sys
+from urllib.parse import urlparse
 
 import yaml
 
@@ -54,9 +55,16 @@ def validate(doc):
         pct = node.get("scaffold_pct")
         if not isinstance(pct, int) or not 0 <= pct <= 100:
             errors.append(f"{label}: scaffold_pct must be integer 0..100")
-        for ev in node.get("evidence") or []:
-            if ev.get("label") not in EVIDENCE_LABELS:
-                errors.append(f"{label}: invalid evidence label {ev.get('label')}")
+        for field in ["evidence", "exit_criteria"]:
+            if not isinstance(node.get(field), list):
+                errors.append(f"{label}: {field} must be a list")
+        if isinstance(node.get("evidence"), list):
+            for ev in node["evidence"]:
+                if ev.get("label") not in EVIDENCE_LABELS:
+                    errors.append(f"{label}: invalid evidence label {ev.get('label')}")
+    for gate in doc.get("readiness_gates") or []:
+        if not isinstance(gate.get("required_evidence"), list):
+            errors.append(f"gate {gate.get('id')}: required_evidence must be a list")
     for edge in edges:
         if edge.get("source") not in ids:
             errors.append(f"edge has unknown source {edge.get('source')}")
@@ -75,6 +83,18 @@ def esc(text):
 
 def mermaid_id(node_id):
     return "n_" + "".join(ch if ch.isalnum() else "_" for ch in node_id)
+
+
+def as_list(value):
+    if value is None:
+        return []
+    return value if isinstance(value, list) else [value]
+
+
+def projection_url(url):
+    if not url or urlparse(url).scheme or url.startswith(("#", "../", "./")):
+        return url
+    return "../" + url
 
 
 def render(doc):
@@ -117,16 +137,16 @@ def render(doc):
     for node in nodes:
         lines.append(f"### {node['title']}")
         lines.append("")
-        for ev in node.get("evidence") or []:
-            url = ev.get("url")
+        for ev in as_list(node.get("evidence")):
+            url = projection_url(ev.get("url"))
             link = f" ([evidence]({url}))" if url else ""
             lines.append(f"- **{ev['label']}:** {ev['text']}{link}")
-        for item in node.get("exit_criteria") or []:
+        for item in as_list(node.get("exit_criteria")):
             lines.append(f"- Exit: {item}")
         lines.append("")
     lines.extend(["## Readiness gates", "", "| Gate | Status | Required evidence |", "|---|---|---|"])
     for gate in doc.get("readiness_gates") or []:
-        evidence = "<br>".join(esc(x) for x in gate.get("required_evidence", []))
+        evidence = "<br>".join(esc(x) for x in as_list(gate.get("required_evidence")))
         lines.append(f"| {esc(gate.get('id'))} | {esc(gate.get('status'))} | {evidence} |")
     lines.extend(["", "## Activity model", "", "```yaml", yaml.safe_dump(doc.get("activity_model"), sort_keys=False).strip(), "```", ""])
     return "\n".join(lines)
