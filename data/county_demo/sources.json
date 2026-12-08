@@ -1,0 +1,40 @@
+[
+  {
+    "source_id": "usda_fea_2025",
+    "source_name": "USDA Food Environment Atlas, July 2025 release",
+    "publisher": "USDA ERS",
+    "url": "https://www.ers.usda.gov/data-products/food-environment-atlas/data-access-and-documentation-downloads",
+    "download_url": "https://www.ers.usda.gov/media/5570/food-environment-atlas-csv-files.zip?v=42791",
+    "data_vintage": "2017\u20132023; see individual fields",
+    "sha256": "99750f549a3dd84222934dae77767724968a86b36f2cf15b3985bb6f0e863b8d",
+    "notes": "Access is 2019; production is 2017. Not current retailer inventory.",
+    "loaded_at": "2026-12-05T18:45:41.700512+00:00",
+    "geography_level": "county",
+    "license_terms": "Federal public aggregate data; cite publisher"
+  },
+  {
+    "source_id": "cdc_places_county_2025",
+    "source_name": "CDC PLACES county GIS-friendly 2025 release",
+    "publisher": "CDC",
+    "url": "https://data.cdc.gov/d/i46a-9kgh",
+    "download_url": "https://data.cdc.gov/resource/i46a-9kgh.json?stateabbr=FL&$limit=100",
+    "data_vintage": "2023 estimates; 2025 release",
+    "sha256": "ea0259041738e93ecd5361a319ae95089c0dd4382aaca7d5300dbd533b47b1d7",
+    "notes": "Model-based adult crude prevalence; not observed diagnoses or causal effects.",
+    "loaded_at": "2026-12-05T18:45:41.700512+00:00",
+    "geography_level": "county",
+    "license_terms": "Federal public aggregate data; cite publisher"
+  },
+  {
+    "source_id": "census_boundaries_2023",
+    "source_name": "2023 Census county cartographic boundaries, 1:500,000",
+    "publisher": "U.S. Census Bureau",
+    "url": "https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_us_county_500k.zip",
+    "data_vintage": "2023",
+    "sha256": "99d6597b1fc7767deef62e01d28d8b5dcbd578e151855f7dc0d173cbf5bf0868",
+    "notes": "County boundaries and internal points; no tract-level inference.",
+    "loaded_at": "2026-12-05T18:45:41.700512+00:00",
+    "geography_level": "county",
+    "license_terms": "Federal public aggregate data; cite publisher"
+  }
+]

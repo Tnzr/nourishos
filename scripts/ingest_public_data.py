@@ -19,6 +19,7 @@ import io
 import json
 import os
 import sys
+import urllib.request
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -43,6 +44,17 @@ NRI_URLS = [
     "https://hazards.fema.gov/nri/Content/Static/Data/DataTables/NRI_Table_CensusTracts/NRI_Table_CensusTracts.csv",
 ]
 ACS_BASE = "https://api.census.gov/data/2023/acs/acs5"
+# Key-free mirror (Census Reporter). The Census API has required a key since 2025
+# and returns an HTML "Missing Key" page with HTTP 200 for keyless requests, so
+# this mirror is the default path and ACS_BASE is only used when a key is set.
+ACS_REPORTER = "https://api.censusreporter.org/1.0/data/show/latest"
+ACS_REPORTER_TABLES = {
+    "B01003": {"estimate": {"B01003001": "population"}},
+    "B19013": {"estimate": {"B19013001": "median_income"}},
+    "B17001": {"estimate": {"B17001001": "poverty_universe", "B17001002": "poverty_count"}},
+    "B08201": {"estimate": {"B08201001": "households_total", "B08201002": "households_no_vehicle"}},
+    "B28002": {"estimate": {"B28002001": "internet_universe", "B28002013": "internet_none"}},
+}
 
 # ACS 5-year (2023) variables used by scoring
 ACS_VARS = {
@@ -67,10 +79,10 @@ SOURCES = {
         "notes": "Geometry only; no attributes.",
     },
     "census_acs_2023": {
-        "source_name": "American Community Survey 5-Year Estimates (2023)",
+        "source_name": "American Community Survey 5-Year Estimates (2024)",
         "publisher": "U.S. Census Bureau",
         "url": "https://www.census.gov/programs-surveys/acs/data/data-via-api.html",
-        "data_vintage": "2019-2023",
+        "data_vintage": "2020-2024",
         "geography_level": "tract",
         "license_terms": "public domain",
         "notes": "Population, income, poverty, vehicle access, internet access.",
@@ -196,17 +208,63 @@ def download_tiger_geoms(state_fips):
 
 
 def fetch_acs_tracts():
-    get = "NAME," + ",".join(ACS_VARS)
-    url = (f"{ACS_BASE}?get={get}&for=tract:*&in=state:{STATE_FIPS}+county:{COUNTY_FIPS[2:]}")
     census_key = os.environ.get("CENSUS_API_KEY")
     if census_key:
-        url += f"&key={census_key}"
+        return _fetch_acs_census_api(census_key)
+    return _fetch_acs_census_reporter()
+
+
+def _fetch_acs_census_reporter():
+    """Key-free ACS 5-year pull via Census Reporter, for tracts in our county."""
+    geo = f"140|05000US{STATE_FIPS}{COUNTY_FIPS[2:]}"
+    url = (f"{ACS_REPORTER}?table_ids={','.join(ACS_REPORTER_TABLES)}"
+           f"&geo_ids={geo}")
+    log("downloading ACS 5-year tract data (Census Reporter mirror) ...")
+    from urllib.parse import quote
+
+    req = urllib.request.Request(
+        url.replace("|", quote("|")),
+        headers={"User-Agent": "NourishOS-ingest/1.0 (+https://github.com/Tnzr/nourishos)"},
+    )
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        payload = json.load(resp)
+    log(f"ACS release: {payload.get('release', {}).get('name', 'unknown')}")
+    out = {}
+    for geoid_full, tables in payload.get("data", {}).items():
+        geoid = geoid_full.replace("14000US", "")
+        rec = {}
+        for table, spec in ACS_REPORTER_TABLES.items():
+            estimates = (tables.get(table) or {}).get("estimate") or {}
+            for col_id, field in spec["estimate"].items():
+                v = estimates.get(col_id)
+                if v is None or (isinstance(v, (int, float)) and v < 0):
+                    continue  # negative = Census "not available" sentinel
+                rec[field] = float(v)
+        _derive_acs_rates(rec)
+        out[geoid] = rec
+    log(f"ACS: {len(out)} tracts")
+    return out
+
+
+def _derive_acs_rates(rec):
+    if rec.get("poverty_universe") and rec.get("poverty_count") is not None:
+        rec["poverty_rate"] = round(100.0 * rec["poverty_count"] / rec["poverty_universe"], 2)
+    if rec.get("households_total") and rec.get("households_no_vehicle") is not None:
+        rec["no_vehicle_rate"] = round(100.0 * rec["households_no_vehicle"] / rec["households_total"], 2)
+    if rec.get("internet_universe") and rec.get("internet_none") is not None:
+        rec["no_internet_rate"] = round(100.0 * rec["internet_none"] / rec["internet_universe"], 2)
+
+
+def _fetch_acs_census_api(census_key):
+    get = "NAME," + ",".join(ACS_VARS)
+    url = (f"{ACS_BASE}?get={get}&for=tract:*&in=state:{STATE_FIPS}+county:{COUNTY_FIPS[2:]}")
+    url += f"&key={census_key}"
     log("downloading ACS 2023 5-year tract data ...")
     try:
         rows = fetch(url).json()
     except Exception as e:  # noqa: BLE001 - Census API requires a key since 2025
         log(f"ACS unavailable ({e.__class__.__name__}); socioeconomic fields "
-            "will be documented as a gap. Set CENSUS_API_KEY to enable.")
+            "will be documented as a gap.")
         return {}
     header, data = rows[0], rows[1:]
     out = {}
@@ -217,12 +275,7 @@ def fetch_acs_tracts():
         for var, col in ACS_VARS.items():
             v = d[var]
             rec[col] = None if v in (-666666666, -666666668, "-666666666", "-666666668", "") else float(v)
-        if rec.get("poverty_universe") and rec.get("poverty_count") is not None:
-            rec["poverty_rate"] = round(100.0 * rec["poverty_count"] / rec["poverty_universe"], 2)
-        if rec.get("households_total") and rec.get("households_no_vehicle") is not None:
-            rec["no_vehicle_rate"] = round(100.0 * rec["households_no_vehicle"] / rec["households_total"], 2)
-        if rec.get("internet_universe") and rec.get("internet_none") is not None:
-            rec["no_internet_rate"] = round(100.0 * rec["internet_none"] / rec["internet_universe"], 2)
+        _derive_acs_rates(rec)
         rec["name"] = d["NAME"]
         out[geoid] = rec
     log(f"ACS: {len(out)} tracts")

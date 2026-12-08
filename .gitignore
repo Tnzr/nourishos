@@ -5,16 +5,12 @@
 __pycache__/
 *.pyc
 .DS_Store
-node_modules/
-frontend/dist/
-data/raw/
 
 # DeepSeek generation process artifacts
 docs/research/*-run.log
 docs/research/*-draft.json
 docs/research/*-prompt.txt
-
-# Demo production intermediates
-demo-video/raw/
-demo-video/build/
-*.tsbuildinfo
+frontend/node_modules/ 
+frontend/dist/ 
+__pycache__/ 
+.venv/

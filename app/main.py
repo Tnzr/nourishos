@@ -77,7 +77,7 @@ def main():
 
     for f in geojson.get("features", []):
         sc = f["properties"].get("scores", {})
-        v = sc.get(base_col) if sc.get(base_col) is not None else sc.get(f"score_{base_col}")
+        v = sc.get(base_col)
         f["properties"]["color"] = score_color(v, direction)
         f["properties"]["value"] = v
         f["properties"]["label"] = f"{base_layer[1]}: {v if v is not None else 'N/A'}"
@@ -86,12 +86,13 @@ def main():
     st.caption(f"Layer: **{base_layer[1]}** — {base_layer[2]} · tract-level percentile (0–100) · gray = missing data")
 
     deck = pdk.Deck(
-        map_style="mapbox://styles/mapbox/light-v9",
+        map_style="carto-positron",
         initial_view_state=pdk.ViewState(
             latitude=25.72, longitude=-80.42, zoom=10, pitch=0),
         layers=[
             pdk.Layer(
                 "GeoJsonLayer",
+                id="tracts",
                 data=geojson,
                 get_fill_color="properties.color",
                 get_line_color=[255, 255, 255, 120],
@@ -102,7 +103,7 @@ def main():
         ],
         tooltip={"text": "{label}"},
     )
-    event = st.pydeck_chart(deck, use_container_width=True, selection_mode="single_select", on_select="rerun")
+    event = st.pydeck_chart(deck, use_container_width=True, selection_mode="single-object", on_select="rerun")
 
     # --- Geography selection: map click or selectbox ---
     sel_ids = [f["properties"]["geography_id"] for f in (event.selection or {}).get("features", [])]

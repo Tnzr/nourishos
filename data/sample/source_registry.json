@@ -12,10 +12,10 @@
   },
   {
     "source_id": "census_acs_2023",
-    "source_name": "American Community Survey 5-Year Estimates (2023)",
+    "source_name": "American Community Survey 5-Year Estimates (2024)",
     "publisher": "U.S. Census Bureau",
     "url": "https://www.census.gov/programs-surveys/acs/data/data-via-api.html",
-    "data_vintage": "2019-2023",
+    "data_vintage": "2020-2024",
     "geography_level": "tract",
     "license_terms": "public domain",
     "notes": "Population, income, poverty, vehicle access, internet access.",

@@ -2,13 +2,13 @@
 
 **Tagline:** From fragmented food data to investable community plans.
 
-- Food sovereignty is community capacity to access, produce, distribute and govern nutritious food.
-- NourishOS converts fragmented public data into spatial intelligence and investable plans.
-- Built on Snowflake; accelerated by open Gemma models.
-- Demo: Florida/Miami-Dade; architecture national.
-- From map layer to community and state development plan.
+- NourishOS is a need-based strategic economic-development network for food sovereignty.
+- Converts fragmented public data into tract intelligence, qualified leads and coordinated action.
+- Demo: 706 real Miami-Dade census tracts in a React + FastAPI decision surface.
+- Generates review-gated outreach packets, petitions and QR flyers personalized to local evidence.
+- Snowflake-ready architecture; AI narratives are evidence-bound and provenance-labeled.
 
-**Speaker notes:** Every community has food data. Almost none have a shared way to turn it into decisions. NourishOS is a food-sovereignty intelligence platform: it unifies public food, health, demographic and hazard data in Snowflake, exposes original values beside derived signals, and generates evidence-bound plans for residents, community organizations, cities, counties and states. Our tagline is simple: from fragmented food data to investable community plans. The demo focuses on Florida and Miami-Dade, but the architecture is national. This is not a chatbot. It is a visual decision-support system where the core asset is a trustworthy geospatial data model. Tonight we will show the map, the indicators, the plans and the public ROI logic.
+**Speaker notes:** Every community has food data, but very few have a shared way to turn it into coordinated development action. NourishOS is a need-based strategic economic-development network for food sovereignty: it maps evidence, ranks where need meets local production opportunity, and converts that intelligence into reviewable plans, outreach packets, petitions and QR-coded community flyers. The hackathon demo uses 706 real Miami-Dade census tracts in a React and FastAPI decision surface. Snowflake provides the target governance architecture; AI narration is constrained to evidence packs and labeled by provenance.
 
 **Visual direction:** Full-bleed Florida tract map fading into a split-screen plan card; title left, tagline right, Snowflake and Gemma badges bottom.
 
@@ -44,13 +44,13 @@
 
 ## Slide 4 — The Solution: A Decision-Support System
 
-- NourishOS is a Snowflake-native food-sovereignty intelligence and planning platform.
-- Unifies public data into tract/county layers with original values and transparent signals.
-- Generates stakeholder-specific development plans from deterministic evidence packs.
-- Gemma writes multilingual, citation-bound narratives—not open-ended chatbot answers.
-- Ships map, indicator panel, intervention cards and exportable policy briefs.
+- NourishOS is a need-based strategic economic-development network for food sovereignty.
+- Unifies public tract data with original values, transparent derived signals and uncertainty flags.
+- Ranks economic-development leads where unmet need meets local production opportunity.
+- Generates investment theses, stakeholder plans, outreach drafts, petitions and QR flyers.
+- Keeps human review as the control point before contact, distribution or petition submission.
 
-**Speaker notes:** NourishOS is a Snowflake-native intelligence and planning platform. We ingest authoritative public data, normalize it by census tract and county, and publish original indicators beside derived signals. A user selects a geography, toggles map layers, and sees why a score is high or low. Then they generate a stakeholder-specific plan: a resident action guide, a community-organization grant evidence pack, a city intervention plan, or a state investment brief. Gemma 3 4B IT writes only from a deterministic evidence pack, so every narrative is citation-bound and human-reviewable. The platform ships with maps, intervention cards and exportable briefs. It is designed for the real workflow: decide where to invest, what to build, who owns it and how to measure impact.
+**Speaker notes:** NourishOS is not just a dashboard. It is a decision-support network that moves from evidence to coordinated action. The platform unifies tract-level public data, exposes original indicators beside transparent derived signals, and ranks leads where unmet need meets local production opportunity. For each lead it generates an investment thesis, costed intervention scenarios, stakeholder plans, outreach drafts, petition copy and a personalized QR flyer. The system deliberately stops at reviewable artifacts: humans verify targets and approve any public outreach.
 
 **Visual direction:** Product UI hero: map center, layer toggles left, original-vs-derived panel right, and a prominent “Generate development plan” action.
 
@@ -58,13 +58,13 @@
 
 ## Slide 5 — Map Intelligence Demo
 
-- Open Florida/Miami-Dade; toggle Food Access Gap, Nutrition-Health Burden, Production Opportunity, Resilience.
-- Click a tract: see SNAP retailer distance, meal cost, chronic disease, hazard risk.
-- Original data sits beside derived scores, confidence flags and vintage dates.
-- Compare intervention cards: mobile market, garden, food hub, SNAP incentive, transit fix.
-- Export a one-page brief for a city planner or community coalition.
+- Explore 706 real Miami-Dade census tracts across seven transparent derived layers.
+- Click or search a tract: original indicators sit beside normalized scores, vintages and missing-data flags.
+- Development leads rank where food-access, affordability and health need meet production opportunity.
+- Open an outreach packet: thesis, benefit-cost screen, seeded targets, petition and QR flyer.
+- Demo mode is honestly labeled when using the frozen public-data extract rather than live Snowflake.
 
-**Speaker notes:** Here is the demo path. We open Florida and Miami-Dade. The base map shows tracts, SNAP retailers, food access, chronic disease and hazard risk. We toggle the Food Access Gap layer, then Nutrition-Health Burden, Production Opportunity and Resilience. We click one high-priority tract. The detail panel shows original values: distance to retailer, meal cost, vehicle access, diabetes prevalence, flood risk. Beside them are derived scores with confidence and vintage flags. We compare intervention cards—mobile market, community garden, food hub, SNAP incentive, transit improvement. Then we generate a city-official plan and a community-facing English/Spanish summary. Finally, we export a one-page proposal. The point is not a pretty map. The point is a defensible decision.
+**Speaker notes:** The demo starts with 706 real Miami-Dade census tracts. A planner can toggle food-access gap, affordability need, nutrition-health burden, production opportunity, resilience risk, food sovereignty and intervention priority. Selecting a tract shows original indicators beside normalized scores, source vintages and missing-data flags. The development-leads view ranks where need meets production opportunity. Opening a lead reveals the agentic workflow: investment thesis, scenario comparison, seeded institutional targets, outreach draft, petition and QR flyer. The UI labels frozen-extract demo mode honestly when live Snowflake is unavailable.
 
 **Visual direction:** Four-frame demo storyboard: state map, layer toggles, tract detail with original data beside derived scores, and generated plan export.
 
@@ -84,27 +84,27 @@
 
 ---
 
-## Slide 7 — Actionable Plans by Stakeholder
+## Slide 7 — Lead Qualification, Outreach and Community Intake
 
-- Resident plan: nearby food, program enrollment, garden/co-op steps, contacts, English/Spanish.
-- Community organization plan: target tracts, evidence pack, partners, metrics for grant applications.
-- City/county plan: prioritized sites, intervention phases, budgets, owners, performance indicators.
-- State plan: county investment zones linked to workforce, health-cost containment and resilience.
-- All plans are evidence-bound, human-reviewed and exportable as Markdown or PDF.
+- Lead qualification ranks need, opportunity, population and illustrative benefit-cost fit.
+- Investment theses compare garden, mobile-market and controlled-environment workforce pilots.
+- Seeded targets span economic-development offices, planners, NGOs, funders and community networks.
+- Artifacts include outreach email/call copy, petition draft, deep link and personalized QR flyer.
+- No autonomous contacting or petition submission: verification and approval stay human.
 
-**Speaker notes:** The output is not one generic report. Residents get practical steps: where to access food, how to enroll in programs, how to start a garden or co-op, and whom to contact—in English and Spanish. Community organizations get target tracts, an evidence pack, partner lists and metrics for grant applications. City and county planners get prioritized sites, intervention phases, budget ranges, owners and performance indicators. State policymakers get county investment zones linked to workforce stability, health-cost containment and disaster resilience. Every plan is generated from the same evidence pack, so the resident summary and the state brief cannot contradict each other. Human review is required before public release. The export is Markdown or PDF, ready for a council packet or a grant portal.
+**Speaker notes:** This is the network effect. NourishOS qualifies leads using need, opportunity, population and transparent benefit-cost screening. It compares bounded intervention scenarios and identifies seeded economic-development institutions, planners, NGOs, funders and community organizer networks. The output is not a black-box automation: it is a reviewable packet containing outreach copy, a petition draft, a deep link and a personalized QR-coded flyer. That design lets residents, nonprofits and officials coordinate around the same evidence without surrendering human control.
 
 **Visual direction:** Four vertical plan cards—resident, community organization, city/county, state—all fed by one shared evidence pack in the center.
 
 ---
 
-## Slide 8 — Snowflake + Gemma Architecture
+## Slide 8 — Snowflake-Ready Evidence Architecture
 
-- Ingest USDA, Census, CDC, FEMA and SNAP data into Snowflake RAW.
-- Snowpark and SQL transforms build STAGED, FEATURES and APP views with GEOID keys.
-- React + TypeScript renders the hosted decision surface; FastAPI serves governed evidence and GeoJSON.
-- Evidence pack JSON constrains Gemma 3 4B IT to cited, multilingual plans.
-- Cortex Search retrieves source context; exports flow to PDF/Markdown.
+- React + TypeScript + MapLibre frontend; Python FastAPI evidence, lead, plan and outreach APIs.
+- Snowflake medallion design governs RAW, FEATURES, APP and metadata layers when configured.
+- Hackathon demo uses a frozen real-data extract produced by the same pipeline when live access is blocked.
+- Evidence-pack JSON constrains optional Gemma/Hugging Face narratives; fallback is explicitly labeled.
+- Public data sources include USDA, Census/ACS, CDC PLACES, FEMA NRI and tract geometry.
 
 ```mermaid
 flowchart LR
@@ -116,8 +116,7 @@ flowchart LR
   R --> S[STAGED<br/>normalize GEOID + vintage]
   S --> F[FEATURES<br/>original + derived indicators]
   F --> V[APP<br/>serving views + governance metadata]
-  V --> API[FastAPI evidence service<br/>GeoJSON + indicator APIs]
-  API --> G[React + TypeScript<br/>map layers + detail panel]
+  V --> G[Streamlit in Snowflake<br/>map layers + detail panel]
   F --> H[Evidence Pack JSON<br/>values, ranks, sources, caveats]
   H --> I[Gemma 3 4B IT<br/>stakeholder narratives]
   F --> J[Cortex Search<br/>source retrieval]
@@ -126,7 +125,7 @@ flowchart LR
   G --> K
 ```
 
-**Speaker notes:** The architecture is intentionally boring where it matters. Snowflake is the authoritative system: RAW, STAGED, FEATURES, APP and META schemas keyed by GEOID and vintage. USDA, Census, CDC, FEMA and SNAP retailer data land in RAW. Snowpark and SQL transforms normalize geography and build features. FastAPI exposes governed evidence, GeoJSON and plan endpoints; the React + TypeScript frontend renders the hosted map and detail panels. Streamlit remains only a rapid fallback path. For AI, we build a deterministic evidence pack JSON with values, ranks, sources and caveats. Gemma 3 4B IT receives only that pack and writes stakeholder narratives. Cortex Search retrieves source context. The model cannot invent numbers because the evidence pack is the only numeric source. Plans export to Markdown or PDF. This keeps the demo reproducible and the AI auditable. Snowflake stores and governs the data; FastAPI serves it; React makes it usable; Gemma explains it.
+**Speaker notes:** The implemented hackathon architecture uses a React, TypeScript and MapLibre frontend with a Python FastAPI backend serving evidence, GeoJSON, leads, plans and outreach packets. Snowflake remains the target system of record through a medallion design: RAW, FEATURES, APP and metadata. Because the supplied hackathon token was blocked by Snowflake network policy, the demo runs from a frozen real-data extract produced by the same pipeline and labels that mode clearly. AI narratives are constrained to evidence-pack JSON; if Gemma inference is unavailable, the deterministic fallback is labeled rather than disguised.
 
 **Visual direction:** Use the Mermaid diagram as the hero; highlight Snowflake as the governed source of truth, Gemma as the constrained narrative layer, and the evidence pack as the guardrail.
 
@@ -162,13 +161,13 @@ flowchart LR
 
 ## Slide 11 — Roadmap and Asks
 
-- Now: documentation and implementation specifications complete; Florida demo build in progress.
-- 30 days: validate indicators with a county food council and community partners.
-- 90 days: Miami-Dade pilot, three plans, grant submission, baseline metrics.
-- Asks: Snowflake credits, Gemma inference, public-data partners, pilot host, policy mentors.
-- Next: national tract-level coverage, collaborative proposals, public-comment workflow.
+- Now: interactive Miami-Dade MVP complete; map, evidence, leads, outreach and narrated demo merged.
+- 30 days: validate indicators and outreach workflow with community and public-sector reviewers.
+- 90 days: live Snowflake pilot, three funded-plans pipeline, baseline metrics and partner governance.
+- Asks: policy-compliant Snowflake access, pilot host, verified institutional data, community reviewers.
+- Next: Florida expansion, national tract coverage, collaborative proposals and public-comment workflow.
 
-**Speaker notes:** We are pitching a focused implementation path, not a vague concept. The documentation, data contracts, Snowflake architecture, Gemma guardrails and multi-agent build plan are complete; the Florida demo is the immediate implementation milestone. The next 30 days are validation with a county food council and community partners. The 90-day pilot turns the demo into three real plans and a grant submission. To get there we need Snowflake credits, Gemma inference, public-data partners, a pilot host and policy mentors. After the pilot, we expand to national tract-level coverage, collaborative proposals and a public-comment workflow. The roadmap is staged because trust is staged. We prove the method in one county, document it, and then scale the same reproducible pipeline. That is how a hackathon project becomes public infrastructure.
+**Speaker notes:** The hackathon milestone is no longer a concept: the interactive Miami-Dade MVP is implemented with map intelligence, tract evidence, lead ranking, outreach packets and a narrated demo. The next 30 days should validate indicators and the outreach workflow with community and public-sector reviewers. The 90-day pilot connects policy-compliant Snowflake access, produces three real development plans, and establishes baseline metrics. Our asks are a pilot host, verified institutional data, community reviewers and least-privilege Snowflake access.
 
 **Visual direction:** Three-horizon roadmap—now, 30 days, 90 days—with asks displayed as five partner icons and a national-scale horizon line.
 
@@ -177,11 +176,11 @@ flowchart LR
 ## Slide 12 — Team and Closing
 
 - Team roles: geospatial data engineering, public-sector product, community partnerships, applied AI.
-- Built for reproducibility: starter repo, Snowflake, open Gemma, documented setup.
-- What we need tonight: pilot partner, data steward, technical mentor, impact funder.
+- Built for reproducibility: public data, React/FastAPI, Snowflake-ready contracts and documented fallback.
+- What we need next: pilot partner, data steward, verified outreach network, impact funder.
 - NourishOS turns public data into visible, evidence-bound, investable food-sovereignty decisions.
-- Closing: food sovereignty is not a dashboard; it is a decision we can map, fund and measure.
+- Closing: food sovereignty is not a dashboard; it is a development network we can map, fund and measure.
 
-**Speaker notes:** NourishOS is built by a cross-functional team: geospatial data engineering, public-sector product, community partnerships and applied AI. We built on the hackathon starter repo, Snowflake and open Gemma models, with setup documentation so judges and mentors can reproduce the demo. What we need tonight is a pilot partner, a data steward, a technical mentor and an impact funder. But the bigger point is this: food sovereignty is not a dashboard. It is a decision about where a community invests, what it builds and who governs the benefit. NourishOS makes that decision visible, evidence-bound and investable. From fragmented food data to investable community plans. Let’s map the next one together.
+**Speaker notes:** NourishOS combines geospatial data engineering, public-sector product design, community partnership and applied AI. It is built for reproducibility with public data, a React and FastAPI implementation, Snowflake-ready contracts and a documented fallback mode. What we need next is a pilot partner, a data steward, verified outreach-network participation and an impact funder. Food sovereignty is not just a dashboard. It is a development network we can map, fund and measure.
 
 **Visual direction:** Team role labels arranged around a map table; closing line full-width in bold, with the tagline returning beneath it.

@@ -8,8 +8,6 @@ requests
 pyshp
 openpyxl
 pytest
-fastapi
-uvicorn[standard]
 
 # Optional live integrations (install separately):
 #   pip install -r requirements-snowflake.txt  (live Snowflake mode)

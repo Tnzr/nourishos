@@ -23,14 +23,13 @@ LABELS = {
     "disability_rate": ("Disability prevalence", "percent"),
     "low_income_low_access_flag": ("Low-income/low-access tract (USDA SRAM)", "flag 0/1"),
     "low_access_population": ("Population in low-access area", "count"),
-    "low_income_low_access_share": ("Low-income low-access population share", "percent"),
     "nri_risk_score": ("FEMA NRI tract risk score", "index"),
     "nri_social_vulnerability_score": ("FEMA NRI social vulnerability", "index"),
     "nri_community_resilience_score": ("FEMA NRI community resilience", "index"),
 }
 
 VINTAGE = {
-    "census_acs_2023": "2019-2023 ACS 5-year",
+    "census_acs_2023": "2020-2024 ACS 5-year",
     "cdc_places_2025": "2025 PLACES release (model-based)",
     "usda_sram_2025": "2025 SRAM release",
     "fema_nri_tracts": "NRI 2024 release",
@@ -74,10 +73,7 @@ def build_evidence_pack(row, registry=None):
     derived_scores = {}
     for score_id, interp in SCORE_INTERP.items():
         v = _f(row.get(f"score_{score_id}"))
-        item = {"value": v if v is not None else "N/A", "interpretation": interp}
-        canonical = score_id[:-6] if score_id.endswith("_score") else score_id
-        derived_scores[canonical] = item
-        derived_scores[score_id] = item  # backward-compatible alias
+        derived_scores[score_id] = {"value": v if v is not None else "N/A", "interpretation": interp}
 
     county_context = [k for k in ("nri_risk_score", "nri_social_vulnerability_score",
                                   "nri_community_resilience_score")
@@ -136,7 +132,7 @@ def _source_of(key):
 def _vintage_year(row, key):
     src = _source_of(key)
     if src == "census_acs_2023":
-        return "2019-2023"
+        return "2020-2024"
     if src == "usda_sram_2025":
         return "2025"
     if src == "fema_nri_tracts":

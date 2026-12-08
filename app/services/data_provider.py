@@ -94,52 +94,90 @@ class SnowflakeProvider:
         self.mode = "live_snowflake"
         self.mode_label = "LIVE — Snowflake (NOURISHOS.APP)"
         self._conn = None
+        self._geometry = None
 
     def _connect(self):
         if self._conn is None:
             import snowflake.connector
-            self._conn = snowflake.connector.connect(
-                account=self.cfg["SNOWFLAKE_ACCOUNT"],
-                user=self.cfg["SNOWFLAKE_USER"],
-                password=self.cfg["SNOWFLAKE_PASSWORD"],
-                role=self.cfg.get("SNOWFLAKE_ROLE") or None,
-                warehouse=self.cfg.get("SNOWFLAKE_WAREHOUSE") or None,
-                database=self.cfg.get("SNOWFLAKE_DATABASE", "NOURISHOS"),
-                schema=self.cfg.get("SNOWFLAKE_SCHEMA", "APP"),
-            )
+            kwargs = {
+                "account": self.cfg["SNOWFLAKE_ACCOUNT"],
+                "user": self.cfg["SNOWFLAKE_USER"],
+                "role": self.cfg.get("SNOWFLAKE_ROLE") or None,
+                "warehouse": self.cfg.get("SNOWFLAKE_WAREHOUSE") or None,
+                "database": self.cfg.get("SNOWFLAKE_DATABASE") or "NOURISHOS",
+                "schema": self.cfg.get("SNOWFLAKE_SCHEMA") or "APP",
+            }
+            if self.cfg.get("SNOWFLAKE_PAT"):
+                kwargs["token"] = self.cfg["SNOWFLAKE_PAT"]
+                kwargs["authenticator"] = "programmatic_access_token"
+            else:
+                kwargs["password"] = self.cfg.get("SNOWFLAKE_PASSWORD")
+            self._conn = snowflake.connector.connect(**kwargs)
         return self._conn
 
-    def _query(self, sql):
+    def _query(self, sql, params=None):
         cur = self._conn.cursor()
-        cur.execute(sql)
-        cols = [d[0] for d in cur.description]
+        cur.execute(sql, params or ())
+        cols = [d[0].lower() for d in cur.description]
         return [dict(zip(cols, row)) for row in cur.fetchall()]
 
     def load(self):
         self._connect()
+        gpath = SAMPLE / "tract_geometry.geojson"
+        self._geometry = json.loads(gpath.read_text(encoding="utf-8")) if gpath.exists() else {"type": "FeatureCollection", "features": []}
         return self
+
+    def _normalize_score_row(self, row):
+        """Accept both the architecture DDL's unprefixed derived columns and the
+        scoring pipeline's `score_*` export columns."""
+        row = dict(row)
+        for base in (
+            "food_access_gap_score", "affordability_need_score",
+            "nutrition_health_burden_score", "production_opportunity_score",
+            "resilience_risk_score", "food_sovereignty_score",
+            "intervention_priority_score",
+        ):
+            prefixed = f"score_{base}"
+            if prefixed not in row and base in row:
+                row[prefixed] = row[base]
+        row["geography_id"] = str(row.get("geography_id", ""))
+        return row
 
     @property
     def scores(self):
-        return self._query("SELECT * FROM APP.GEOGRAPHY_FOOD_SYSTEM")
+        return [self._normalize_score_row(r) for r in self._query("SELECT * FROM APP.V_GEOGRAPHY_SCORES")]
 
     def list_geographies(self):
-        return self._query(
-            "SELECT geography_id, name, population, intervention_priority_score "
-            "FROM APP.GEOGRAPHY_FOOD_SYSTEM")
+        return [{"geography_id": r["geography_id"], "name": r.get("name", ""),
+                 "population": _f(r.get("population")),
+                 "intervention_priority_score": _f(r.get("score_intervention_priority_score"))}
+                for r in self.scores]
 
     def get_geography(self, geoid):
         rows = self._query(
-            "SELECT * FROM APP.GEOGRAPHY_FOOD_SYSTEM "
-            f"WHERE geography_id = '{str(geoid)}'")
-        return rows[0] if rows else None
+            "SELECT * FROM APP.V_GEOGRAPHY_SCORES WHERE geography_id = %s",
+            (str(geoid),))
+        return self._normalize_score_row(rows[0]) if rows else None
 
     def source_registry(self):
-        return self._query("SELECT * FROM META.SOURCE_REGISTRY")
+        return self._query("SELECT * FROM APP.V_SOURCE_REGISTRY")
 
     def scored_geometry(self):
-        raise NotImplementedError("Geometry served from bundled GeoJSON in MVP; "
-                                  "GEOGRAPHY type columns are in the Snowflake DDL.")
+        """Join live scores to the bundled Miami-Dade boundary extract.
+
+        The MVP keeps geometry in versioned GeoJSON because the hackathon map only
+        needs a frozen county boundary extract; Snowflake remains the source of
+        scored attributes. GEOIDs are strings on both sides of the join.
+        """
+        scores = {str(r["geography_id"]): r for r in self.scores}
+        out = []
+        for f in self._geometry.get("features", []):
+            gid = str(f["properties"].get("geography_id"))
+            if gid in scores:
+                props = dict(f["properties"])
+                props["scores"] = _numeric(scores[gid])
+                out.append({"type": "Feature", "properties": props, "geometry": f["geometry"]})
+        return {"type": "FeatureCollection", "features": out}
 
 
 def _f(v):
@@ -160,11 +198,12 @@ def get_provider():
     from dotenv import load_dotenv
     load_dotenv(ROOT / ".env")
     demo = os.getenv("DEMO_MODE", "true").strip().lower() == "true"
-    sf_ok = all(os.getenv(k) for k in ("SNOWFLAKE_ACCOUNT", "SNOWFLAKE_USER", "SNOWFLAKE_PASSWORD"))
+    sf_ok = all(os.getenv(k) for k in ("SNOWFLAKE_ACCOUNT", "SNOWFLAKE_USER")) and bool(
+        os.getenv("SNOWFLAKE_PASSWORD") or os.getenv("SNOWFLAKE_PAT"))
     if not demo and sf_ok:
         try:
             return SnowflakeProvider({k: os.getenv(k) for k in (
-                "SNOWFLAKE_ACCOUNT", "SNOWFLAKE_USER", "SNOWFLAKE_PASSWORD",
+                "SNOWFLAKE_ACCOUNT", "SNOWFLAKE_USER", "SNOWFLAKE_PASSWORD", "SNOWFLAKE_PAT",
                 "SNOWFLAKE_ROLE", "SNOWFLAKE_WAREHOUSE", "SNOWFLAKE_DATABASE",
                 "SNOWFLAKE_SCHEMA")}).load()
         except Exception as e:  # noqa: BLE001 - fall back, but say so

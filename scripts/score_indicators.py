@@ -29,10 +29,10 @@ METHODOLOGY_VERSION = "prototype.v0.1"
 # direction: higher_need | higher_capacity
 INDICATORS = [
     ("population", "Population", "count", "2025", "cdc_places_2025", "context", "high", False),
-    ("median_income", "Median household income", "dollars", "2019-2023", "census_acs_2023", "higher_capacity", "high", False),
-    ("poverty_rate", "Poverty rate", "percent", "2019-2023", "census_acs_2023", "higher_need", "high", False),
-    ("no_vehicle_rate", "Households without a vehicle", "percent", "2019-2023", "census_acs_2023", "higher_need", "high", False),
-    ("no_internet_rate", "Households without internet", "percent", "2019-2023", "census_acs_2023", "higher_need", "high", False),
+    ("median_income", "Median household income", "dollars", "2020-2024", "census_acs_2023", "higher_capacity", "high", False),
+    ("poverty_rate", "Poverty rate", "percent", "2020-2024", "census_acs_2023", "higher_need", "high", False),
+    ("no_vehicle_rate", "Households without a vehicle", "percent", "2020-2024", "census_acs_2023", "higher_need", "high", False),
+    ("no_internet_rate", "Households without internet", "percent", "2020-2024", "census_acs_2023", "higher_need", "high", False),
     ("diabetes_rate", "Diabetes prevalence", "percent", "2025", "cdc_places_2025", "higher_need", "medium", True),
     ("obesity_rate", "Obesity prevalence", "percent", "2025", "cdc_places_2025", "higher_need", "medium", True),
     ("high_blood_pressure_rate", "High blood pressure prevalence", "percent", "2025", "cdc_places_2025", "higher_need", "medium", True),

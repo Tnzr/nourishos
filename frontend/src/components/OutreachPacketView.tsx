@@ -1,0 +1,142 @@
+import { useEffect, useState } from "react";
+import { api } from "../api/client";
+import type { OutreachPacket } from "../api/types";
+
+function downloadText(filename: string, text: string, type = "text/markdown;charset=utf-8") {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function fmt(value: number | null | undefined, suffix = ""): string {
+  return value === null || value === undefined ? "N/A" : `${Math.round(value).toLocaleString()}${suffix}`;
+}
+
+export default function OutreachPacketView({ geoid }: { geoid: string }) {
+  const [packet, setPacket] = useState<OutreachPacket | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setPacket(null);
+    setError(null);
+    void api.outreachPacket(geoid).then((result) => {
+      if (cancelled) return;
+      if (result.ok) setPacket(result.value);
+      else setError(result.error.detail);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [geoid]);
+
+  if (error) return <p className="api-error inline">Outreach packet unavailable: {error}</p>;
+  if (!packet) return <p className="hint">Generating evidence-bound outreach packet…</p>;
+
+  const thesis = packet.investment_thesis;
+  const scenario = thesis.recommended_scenario;
+  const copy = async (label: string, text: string) => {
+    setCopied((await copyText(text)) ? label : "copy failed");
+    window.setTimeout(() => setCopied(null), 1800);
+  };
+
+  return (
+    <section className="outreach-packet" aria-label={`Outreach packet for ${packet.region_label}`}>
+      <div className="outreach-head">
+        <div>
+          <h3>{thesis.headline}</h3>
+          <p className="hint">{packet.region_label} · generated {new Date(packet.generated_at).toLocaleString()}</p>
+        </div>
+        <span className="review-badge">Human review required</span>
+      </div>
+
+      <div className="thesis-grid">
+        <div><span>Need</span><strong>{thesis.need_index ?? "N/A"}</strong></div>
+        <div><span>Opportunity</span><strong>{thesis.production_opportunity ?? "N/A"}</strong></div>
+        <div><span>Benefit index</span><strong>{thesis.benefit_index ?? "N/A"}</strong></div>
+        <div><span>Population</span><strong>{fmt(thesis.population)}</strong></div>
+        <div><span>High-need residents</span><strong>{fmt(thesis.estimated_high_need_residents)}</strong></div>
+      </div>
+
+      <div className="scenario-card">
+        <h4>Recommended investment thesis</h4>
+        <strong>{scenario.label}</strong>
+        <p>{scenario.fit_reason}</p>
+        <div className="scenario-meta">
+          <span>{scenario.capital_cost_label}</span>
+          <span>{scenario.time_to_launch}</span>
+          <span>benefit-cost index {scenario.benefit_cost_index}</span>
+        </div>
+      </div>
+
+      <details className="scenario-table-wrap">
+        <summary>Compare intervention scenarios</summary>
+        <table className="scenario-table">
+          <thead>
+            <tr><th>Scenario</th><th>Cost</th><th>Launch</th><th>B/C index</th></tr>
+          </thead>
+          <tbody>
+            {thesis.scenario_comparison.map((s) => (
+              <tr key={s.id} className={s.id === scenario.id ? "scenario-selected" : ""}>
+                <td>{s.label}</td><td>{s.capital_cost_label}</td><td>{s.time_to_launch}</td><td>{s.benefit_cost_index}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="hint">{thesis.cost_note}</p>
+        <p className="hint">{thesis.benefit_note}</p>
+      </details>
+
+      <div className="targets">
+        <h4>Seeded qualification targets</h4>
+        {packet.targets.slice(0, 4).map((target) => (
+          <div className="target" key={target.id}>
+            <div><strong>{target.name}</strong><span>{target.fit_score}</span></div>
+            <p>{target.type} · {target.role}</p>
+          </div>
+        ))}
+        <p className="hint">Demo seeds only: verify the current office, contact and authority before outreach.</p>
+      </div>
+
+      <div className="artifact-actions">
+        <button className="ghost-btn" onClick={() => void copy("email", packet.outreach.email_markdown)}>
+          Copy outreach email
+        </button>
+        <button className="ghost-btn" onClick={() => void copy("petition", packet.petition.body_markdown)}>
+          Copy petition draft
+        </button>
+        <button
+          className="ghost-btn"
+          onClick={() => downloadText(`nourishos-petition-${geoid}.md`, `# ${packet.petition.title}\n\n${packet.petition.body_markdown}`)}
+        >
+          Download petition
+        </button>
+        <a className="ghost-btn artifact-link" href={packet.flyer.svg_url} download={`nourishos-flyer-${geoid}.svg`}>
+          Download flyer SVG
+        </a>
+      </div>
+      {copied && <p className="copy-note">{copied === "copy failed" ? "Copy failed" : `${copied} copied`}</p>}
+
+      <details className="flyer-preview">
+        <summary>Preview personalized flyer + QR code</summary>
+        <img src={packet.flyer.svg_url} alt={`Personalized NourishOS flyer for ${packet.region_label}`} />
+        <p className="hint">QR opens this tract's evidence deep link. Goal: {packet.petition.goal_signatures} signatures.</p>
+      </details>
+
+      <p className="autonomy-note">{packet.autonomy_boundary}</p>
+    </section>
+  );
+}

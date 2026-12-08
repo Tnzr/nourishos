@@ -28,21 +28,17 @@ NourishOS connects three outcomes:
   - Food System Resilience Risk
   - Food Sovereignty Score
 - Generates stakeholder-specific plans for residents, nonprofits, city/county planners and state officials.
-- Uses Snowflake as the authoritative data system and Gemma as an evidence-bound narrative layer.
+- Uses a Snowflake-ready medallion architecture and an optional Gemma-compatible evidence-bound narrative layer.
 
 ## Hackathon status
 
-Current repository state: **working React + TypeScript / FastAPI MVP in truthful demo mode**, plus documentation, research, architecture and implementation specifications.
+Current repository state: **interactive Miami-Dade MVP implemented and merged for hackathon submission.** The React + TypeScript frontend and FastAPI backend visualize 706 real census tracts, derived indicators, evidence panels, stakeholder plans, ranked economic-development leads and review-gated outreach packets with QR flyer artifacts.
 
-Verified locally on 2026-12-05:
+The demo currently runs from a frozen real-data public extract unless live Snowflake credentials are configured. Snowflake medallion DDL and a demo loader are included; the supplied hackathon PAT was blocked by Snowflake network policy, so the UI truthfully labels bundled-extract demo mode. Gemma/Hugging Face inference is optional and falls back to a deterministic evidence-bound template when unavailable.
 
-- 706 real Miami-Dade census tracts in the frozen public-data extract.
-- `python3 -m pytest tests -q`: **15 passed**.
-- `cd frontend && npm run build`: **passes**.
-- UI walkthrough verified: choropleth map, derived-layer toggles, tract evidence panel and deterministic plan generation.
-- Live Snowflake and Gemma are **not yet configured**; demo mode and `template_fallback` are labeled explicitly.
-
-![NourishOS React MVP](assets/screenshots/react-map-clean.png)
+- Final narrated UX walkthrough: [demo-video/NourishOS-UX-Walkthrough-Final.mp4](demo-video/NourishOS-UX-Walkthrough-Final.mp4)
+- MLH submission fields: [devpost/mlh-submission-fields.md](devpost/mlh-submission-fields.md)
+- Validation evidence: [docs/specs/validation.md](docs/specs/validation.md)
 
 ## Documentation
 
@@ -91,34 +87,28 @@ Snowflake RAW → STAGED → FEATURES → APP views
         ↓
 Evidence-pack builder
         ↓
-React/FastAPI dashboard + evidence-bound stakeholder plans
+Map dashboard + Gemma stakeholder plans
         ↓
 Community, city/county and state development actions
 ```
 
-Snowflake is the source of truth. Gemma does not calculate or retrieve facts independently; it explains deterministic, source-linked evidence packs.
+Snowflake is designed as the source of truth when configured. The hackathon demo serves the same real-data extract through FastAPI. Gemma does not calculate or retrieve facts independently; when configured, it explains deterministic, source-linked evidence packs.
 
 ## Repository map
 
 ```text
 nourishos/
 ├── AGENTS.md              # agent operating context and deadline constraints
-├── app/                   # Streamlit fallback/reference implementation
 ├── assets/diagrams/       # generated technical diagrams
-├── assets/screenshots/    # verified demo screenshots
-├── backend/               # FastAPI backend serving evidence, GeoJSON and plans
 ├── config/                # scoring/methodology configuration
-├── data/                  # frozen real public-data extracts and scored tracts
 ├── demo-video/            # 2:30 walkthrough script and production plan
 ├── devpost/               # submission copy
 ├── docs/                  # research, white paper, business plan, dev plan, specs
 ├── presentation/          # pitch deck source and PowerPoint
-├── frontend/              # React + TypeScript + Vite primary demo frontend
 ├── prompts/               # AI system prompts and guardrails
 ├── prototype/             # setup instructions
 ├── roadmap/               # machine-readable hackathon execution plan
-├── scripts/               # ingestion, scoring, documentation and diagram utilities
-├── tests/                 # scoring and evidence-bound output tests
+├── scripts/               # documentation/diagram generation utilities
 └── sql/                   # Snowflake schemas, tables and app views
 ```
 
@@ -126,9 +116,9 @@ nourishos/
 
 - [Pitch deck source](presentation/nourishos-pitch-deck.md)
 - [Pitch deck PowerPoint](presentation/NourishOS-Pitch-Deck.pptx)
-- [Narrated UX walkthrough MP4](demo-video/NourishOS-UX-Walkthrough.mp4)
 - [Demo video script](demo-video/script.md)
 - [Devpost copy](devpost/nourishos-devpost.md)
+- [Judge links index](devpost/judge-links.md)
 - [Prototype setup](prototype/README.md)
 
 ## Principles
@@ -136,5 +126,5 @@ nourishos/
 - Real public data or explicit fallback — never fabricated evidence.
 - Original indicators remain visible beside derived scores.
 - Composite scores are labeled prototype methodology until validated.
-- Gemma output is evidence-bound, reviewed and source-aware.
+- AI output is evidence-bound, reviewed, source-aware and labeled by provider/provenance.
 - Community dignity matters: frame structural barriers and assets, not deficient neighborhoods.

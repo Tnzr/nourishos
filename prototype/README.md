@@ -1,134 +1,88 @@
-# NourishOS Prototype Setup Guide
+# NourishOS Prototype — React + FastAPI (primary) / Streamlit (reference)
 
-## Current verified status
+Two frontends share one deterministic pipeline. The **primary demo surface is the
+React + TypeScript app served by the FastAPI backend**. The Streamlit app under
+`app/main.py` is kept as a reference/fallback implementation of the same
+evidence contract.
 
-The hackathon MVP is a **React + TypeScript frontend** with a **Python FastAPI backend** running in truthful demo mode against a frozen real Miami-Dade public-data extract. Streamlit remains in `app/main.py` as a fallback/reference implementation, not the primary demo surface.
+## 1. Data pipeline (run once)
 
-Verified locally on 2026-12-05:
+Requires Python 3.12 (`py` launcher or the full path used in CI:
+`%LOCALAPPDATA%\Programs\Python\Python312\python.exe`).
 
-- 706 Miami-Dade census tracts load in demo mode.
-- `python3 -m pytest tests -q`: **15 passed**.
-- `cd frontend && npm run build`: **passes**.
-- FastAPI serves the built React app and API on port 8000.
-- UI walkthrough verified: map renders, layer toggles work, tract evidence panel opens, deterministic `template_fallback` plan generation works.
-- Live Snowflake and Gemma are **not** configured; the UI labels this honestly.
+```bat
+python -m pip install -r requirements.txt
+python scripts\ingest_public_data.py --county 12086 --state 12
+python scripts\score_indicators.py --county 12086
+```
 
-## Prerequisites
+This downloads **real public data** (CDC PLACES 2025, USDA SRAM 2025, FEMA NRI
+tract service, TIGER 2023 geometry) into `data/` and writes:
 
-| Tool | Version | Check with |
-|------|---------|-----------|
-| Python | 3.11+ | `python --version` |
-| Node.js | 20+ | `node --version` |
-| npm | 10+ | `npm --version` |
-| Git | any | `git --version` |
-| Snowflake account | optional for live mode | — |
-| Hugging Face token | optional for Gemma | — |
+- `data/sample/florida_miami_dade_extract.csv` — 706 Miami-Dade tracts
+- `data/sample/tract_geometry.geojson` — tract polygons
+- `data/processed/tract_scores.csv` — normalized + scored extract
+  (methodology `prototype.v0.1`, weights from `config/indicator_weights.yaml`)
 
-## 1. Clone and install
+Known gap: Census ACS now requires an API key; median income / poverty /
+vehicle-access fields are left **null (shown as N/A, never zero)** unless
+`CENSUS_API_KEY` is set and the ingest is re-run.
 
-```bash
-git clone https://github.com/Tnzr/nourishos.git
-cd nourishos
+## 2. Backend (FastAPI)
 
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+```bat
+python -m pip install -r backend\requirements.txt
+python -m uvicorn backend.main:app --port 8000
+```
 
+Endpoints: `/api/health`, `/api/summary`, `/api/geojson`, `/api/geographies`,
+`/api/geography/{geoid}` (evidence pack), `POST /api/plan`.
+Mode labeling is contractual: `DEMO_MODE=true` (default) serves the bundled
+extract and the UI labels it **"DEMO · bundled extract (not a live Snowflake
+session)"**. Live Snowflake requires credentials in `.env` and `DEMO_MODE=false`.
+
+**Single-process hosting:** after `npm run build`, FastAPI also serves the built
+UI from `frontend/dist` — open <http://127.0.0.1:8000/> and one process serves
+the app and the API on the same origin. This is the demo/deploy configuration.
+
+## 3. Frontend (React + TypeScript, Vite)
+
+```bat
 cd frontend
 npm install
-cd ..
+npm run dev      # http://localhost:5173, proxies /api -> :8000
+npm run build    # strict TypeScript; static output in frontend/dist (host-ready)
 ```
 
-## 2. Configure environment variables
+The UI is a dark command-center layout: MapLibre choropleth of the seven derived
+layers, layer toggles with descriptions, county snapshot, jump-to-tract, an
+evidence panel (original indicators beside derived scores, source/vintage,
+confidence, completeness, caveats, missing-data as N/A) and a stakeholder plan
+workflow (community org / city-county / resident / state econ-dev, EN/ES).
+Plans are labeled `template_fallback` unless a Gemma provider is configured;
+they are never presented as Gemma output when the deterministic renderer runs.
+Two optional Gemma paths exist:
 
-```bash
-cp .env.example .env
+- Hosted: `GEMMA_PROVIDER=huggingface` + `HF_TOKEN`, defaulting to
+  `google/gemma-3-4b-it` through the OpenAI-compatible Hugging Face router.
+- Local: `GEMMA_PROVIDER=local` + `HF_TOKEN`, defaulting to
+  `google/gemma-3-1b-it`. Install optional dependencies with
+  `python -m pip install -r backend/requirements-gemma-local.txt` after accepting
+  the model license on Hugging Face.
+
+## 4. Tests
+
+```bat
+python -m pytest tests -q
 ```
 
-For the verified hackathon demo path:
+22 tests cover scoring, evidence-pack honesty (N/A policy, provenance), planner
+labeling, and the backend API contract (demo-mode labels, GEOID string
+preservation, flattened GeoJSON properties, plan provenance).
 
-```bash
-DEMO_MODE=true
-GEMMA_PROVIDER=disabled
+## 5. Streamlit reference app (fallback)
+
+```bat
+python -m pip install -r requirements.txt
+python -m streamlit run app/main.py
 ```
-
-For future live Snowflake mode, fill the Snowflake variables in `.env`. For future Gemma generation, configure `GEMMA_PROVIDER`, `GEMMA_MODEL` and the provider credential. Never commit `.env`.
-
-## 3. Rebuild the data extract (optional)
-
-The repository includes the verified frozen extract. To regenerate it from public sources:
-
-```bash
-python scripts/ingest_public_data.py --county 12086 --state 12
-python scripts/score_indicators.py --county 12086
-```
-
-Current known data gap: Census API access requires a key in this environment, so income/poverty/vehicle/internet inputs remain missing and are displayed as `N/A` rather than zero. Set `CENSUS_API_KEY` when available.
-
-## 4. Build the frontend
-
-```bash
-cd frontend
-npm run build
-cd ..
-```
-
-The build emits the React application and the required MapLibre worker into `frontend/dist/`.
-
-## 5. Run the primary React + FastAPI demo
-
-```bash
-python3 -m uvicorn backend.main:app --host 0.0.0.0 --port 8000
-```
-
-Open:
-
-```text
-http://localhost:8000/
-```
-
-Useful API endpoints:
-
-- `GET /api/health`
-- `GET /api/summary`
-- `GET /api/geojson`
-- `GET /api/geographies`
-- `GET /api/geography/{geoid}`
-- `POST /api/plan`
-
-## 6. Run the Streamlit fallback (optional)
-
-```bash
-streamlit run app/main.py
-```
-
-Use this only as a fallback/reference implementation. The primary demo is the React application.
-
-## 7. 60-second test path
-
-1. Open `http://localhost:8000/`.
-2. Confirm the header says demo mode, not live Snowflake.
-3. Toggle Food Access Gap, Nutrition-Health Burden and Food Sovereignty Score.
-4. Click a tract or select a highest-priority tract.
-5. Confirm original indicators, normalized scores, completeness, missing-data warning and caveats appear.
-6. Generate a city/county planner plan.
-7. Confirm the plan is labeled deterministic `template_fallback`, not Gemma output.
-
-## Validation commands
-
-```bash
-python3 -m pytest tests -q
-cd frontend && npm run build
-python3 - <<'PY'
-from backend.main import app, ROWS
-print('rows', len(ROWS), 'routes', len(app.routes))
-PY
-```
-
-## Demo limitations to state honestly
-
-- Demo mode uses a frozen real public-data extract, not a live Snowflake session.
-- Gemma is not configured; generated plans are deterministic template output.
-- Several Census economic/transport inputs are missing because the Census API required a key during ingestion.
-- Production opportunity is a prototype proxy until land-use, zoning and site-suitability inputs are added.
-- Scores are percentile prototypes for hackathon decision support, not validated policy indices.
