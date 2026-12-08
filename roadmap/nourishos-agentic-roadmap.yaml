@@ -443,7 +443,7 @@ nodes:
     evidence:
       - label: Measured
         text: MVP demonstrates personalized flyer/QR artifact generation for one tract scenario.
-        url: assets/screenshots/07-qr-flyer-campaign.png
+        url: assets/screenshots/outreach_flyer_browser.png
     exit_criteria:
       - Campaign brief links objective, evidence, audience, geography, artifacts, forms, budget and owner.
       - Generated art and copy pass human review and accessibility checks.

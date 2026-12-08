@@ -287,7 +287,7 @@ flowchart LR
 
 ### Review-gated awareness campaign operations
 
-- **Measured:** MVP demonstrates personalized flyer/QR artifact generation for one tract scenario. ([evidence](../assets/screenshots/07-qr-flyer-campaign.png))
+- **Measured:** MVP demonstrates personalized flyer/QR artifact generation for one tract scenario. ([evidence](../assets/screenshots/outreach_flyer_browser.png))
 - Exit: Campaign brief links objective, evidence, audience, geography, artifacts, forms, budget and owner.
 - Exit: Generated art and copy pass human review and accessibility checks.
 - Exit: Campaign performance and complaints are reviewed weekly.
