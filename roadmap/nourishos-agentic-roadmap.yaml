@@ -1,0 +1,620 @@
+topic: NourishOS Smart Agentic Economic-Development Roadmap
+version: 1.0.0
+canonical_source: roadmap/nourishos-agentic-roadmap.yaml
+principles:
+  - intelligence_before_action
+  - agents_prepare_humans_decide
+  - evidence_bound_claims
+  - consent_before outreach
+  - scaffold_percent_is_not_real_world_validation
+  - public_data_and_licensed_assets_only
+  - measure_campaigns_and_outcomes_feedback
+nodes:
+  - id: tech-roadmap-system
+    kind: artifact
+    track: technical
+    title: Canonical smart roadmap system
+    status: in_progress
+    scaffold_pct: 45
+    exit_status: in_progress
+    owner: product-engineering
+    horizon: 0-30 days
+    methodology: Maintain one typed YAML source, validate edges, project Markdown/Mermaid, and inspect evidence drift read-only.
+    evidence:
+      - label: Measured
+        text: Canonical roadmap YAML and renderer added in this branch.
+        url: roadmap/nourishos-agentic-roadmap.yaml
+    exit_criteria:
+      - Renderer validates malformed nodes and edges in CI.
+      - Roadmap projection is linked from README and development plan.
+      - Sentinel report distinguishes scaffold evidence from validated outcomes.
+  - id: tech-live-data-foundation
+    kind: workstream
+    track: data
+    title: Live Snowflake data foundation
+    status: in_progress
+    scaffold_pct: 55
+    exit_status: blocked
+    owner: data-engineering
+    horizon: 0-30 days
+    methodology: Move from frozen demo extract to reproducible RAW/STAGED/FEATURES/APP refresh with network-policy-compliant credentials and visible source lineage.
+    evidence:
+      - label: Measured
+        text: Snowflake schemas and loader exist, but PAT authentication was blocked by network policy during hackathon validation.
+        url: sql/001_create_schemas.sql
+      - label: Measured
+        text: Frozen extract contains 706 Miami-Dade tracts with seven populated derived layers.
+        url: data/processed/tract_scores.csv
+    exit_criteria:
+      - Scheduled refresh loads current USDA, Census, CDC and FEMA inputs.
+      - GEOIDs remain strings and missingness is explicit.
+      - Live/demo mode is labeled in API and UI.
+  - id: tech-civic-directory
+    kind: submodule
+    track: data
+    title: Civic institution, NGO and organizer directory
+    status: planned
+    scaffold_pct: 20
+    exit_status: not_started
+    owner: partnerships-data
+    horizon: 0-30 days
+    methodology: Build a source-licensed, deduplicated directory of economic-development institutions, agencies, NGOs, food councils, community organizers and public contact channels.
+    evidence:
+      - label: Measured
+        text: Hackathon build seeds example outreach targets, but they are demonstration data rather than a verified production directory.
+        url: app/services/outreach.py
+    exit_criteria:
+      - Every record has source, license/terms, geography, role, contact channel, consent basis and last-verified date.
+      - Unverified contacts are never used for external outreach.
+  - id: tech-lead-qualification
+    kind: submodule
+    track: technical
+    title: Lead qualification and opportunity scoring engine
+    status: in_progress
+    scaffold_pct: 60
+    exit_status: in_progress
+    owner: product-engineering
+    horizon: 0-30 days
+    methodology: Combine need, production opportunity, feasibility, partner coverage, estimated cost scenario and community readiness into explainable lead scores.
+    evidence:
+      - label: Measured
+        text: MVP ranks economic-development leads from tract indicators and exposes top opportunities.
+        url: https://github.com/Tnzr/nourishos/pull/3
+    exit_criteria:
+      - Score components and missing-data penalties are visible.
+      - Leads can be assigned statuses such as new, researching, qualified, contacted, partner engaged and rejected.
+      - No lead is represented as a guaranteed investment return.
+  - id: tech-investment-thesis
+    kind: submodule
+    track: technical
+    title: Evidence-bound local investment thesis generator
+    status: in_progress
+    scaffold_pct: 55
+    exit_status: in_progress
+    owner: product-engineering
+    horizon: 0-30 days
+    methodology: Generate intervention-specific thesis drafts only from deterministic evidence packs, cost assumptions and clearly labeled scenario ranges.
+    evidence:
+      - label: Measured
+        text: MVP produces reviewable outreach packets and cost/need framing for selected leads.
+        url: app/services/outreach.py
+    exit_criteria:
+      - Every numeric claim is traceable to the evidence pack or a labeled assumption.
+      - Benefit-cost language is scenario-based and reviewed before external use.
+  - id: tech-party-matching
+    kind: submodule
+    track: technical
+    title: Party matching and connection workflow
+    status: planned
+    scaffold_pct: 10
+    exit_status: not_started
+    owner: product-engineering
+    horizon: 31-90 days
+    methodology: Match each qualified lead to relevant agencies, NGOs, funders, community anchors and technical assistance providers using explicit match reasons.
+    evidence:
+      - label: Projected
+        text: Required to convert ranked opportunities into coordinated action rather than passive dashboards.
+    exit_criteria:
+      - Match rationale is explainable and editable.
+      - Suggested connections require operator approval before contact.
+      - Outcomes of introductions feed back into lead scoring.
+  - id: tech-community-intake
+    kind: submodule
+    track: social_initiative
+    title: Community intake and needs-reporting forms
+    status: planned
+    scaffold_pct: 5
+    exit_status: not_started
+    owner: community-product
+    horizon: 0-30 days
+    methodology: Capture resident needs, local assets, organizer interest, business interest and problem reports through multilingual forms with clear consent and data-use notices.
+    evidence:
+      - label: Projected
+        text: Community intake is required to validate map-derived need with lived experience.
+    exit_criteria:
+      - Form schema supports intake type, geography, consent, contact permission and language.
+      - Responses are stored with provenance and review state.
+      - No sensitive personal data is collected unless strictly necessary.
+  - id: tech-google-forms
+    kind: workstream
+    track: technical
+    title: Google Forms and Sheets pilot integration
+    status: planned
+    scaffold_pct: 0
+    exit_status: not_started
+    owner: product-engineering
+    horizon: 0-30 days
+    methodology: Use Google Forms for fast pilots with a Google Sheets response sink or Forms API where appropriate; migrate high-volume or branded flows to native React forms later.
+    evidence:
+      - label: Estimated
+        text: Google Forms is the fastest pilot path because form creation, sharing and response collection are already familiar to community partners.
+    exit_criteria:
+      - QR codes open the correct form with UTM campaign metadata.
+      - Responses can be imported or synchronized without manual copy/paste.
+      - Consent checkboxes and response ownership are documented.
+      - NourishOS never auto-submits forms on behalf of residents.
+  - id: tech-petition-workflow
+    kind: submodule
+    track: social_initiative
+    title: Petition drafting, signature intake and review workflow
+    status: in_progress
+    scaffold_pct: 35
+    exit_status: in_progress
+    owner: community-product
+    horizon: 31-90 days
+    methodology: Draft evidence-bound petitions, collect signatures through consented forms, verify completeness and require human review before delivery to any public body.
+    evidence:
+      - label: Measured
+        text: MVP generates petition drafts inside outreach packets but does not submit them.
+        url: https://github.com/Tnzr/nourishos/pull/3
+    exit_criteria:
+      - Petition text shows evidence, geography and requested action.
+      - Signature intake records consent and prevents duplicate obvious spam.
+      - Delivery is manually approved and audit logged.
+  - id: tech-qr-utm
+    kind: submodule
+    track: agentic_marketing
+    title: QR code and UTM campaign link infrastructure
+    status: in_progress
+    scaffold_pct: 45
+    exit_status: in_progress
+    owner: growth-engineering
+    horizon: 0-30 days
+    methodology: Generate per-geography QR codes that resolve to campaign landing pages or forms with UTM source, medium, campaign, geography and artifact identifiers.
+    evidence:
+      - label: Measured
+        text: MVP flyer generation includes QR code imagery for outreach artifacts.
+        url: assets/screenshots/outreach_flyer_example.svg
+    exit_criteria:
+      - QR targets are configurable and testable before print.
+      - Scan events can be attributed without collecting unnecessary identity data.
+      - Printed artifacts include human-readable fallback URLs.
+  - id: tech-generated-art
+    kind: submodule
+    track: agentic_marketing
+    title: Region-personalized generated art and flyer pipeline
+    status: in_progress
+    scaffold_pct: 30
+    exit_status: in_progress
+    owner: growth-engineering
+    horizon: 31-90 days
+    methodology: Generate culturally appropriate flyer/art variants from approved templates, local evidence and licensed image/model providers; store prompts, licenses and reviewer decisions.
+    evidence:
+      - label: Measured
+        text: MVP generates personalized SVG flyers with region statistics and QR codes, but not model-generated artwork.
+        url: app/services/outreach.py
+    exit_criteria:
+      - Art generation uses licensed providers and records provenance.
+      - Every public artifact passes human review.
+      - Text contrast, print size and accessibility checks pass.
+  - id: tech-outreach-console
+    kind: submodule
+    track: technical
+    title: Outreach approval console
+    status: planned
+    scaffold_pct: 10
+    exit_status: not_started
+    owner: product-engineering
+    horizon: 31-90 days
+    methodology: Give operators a queue of drafted emails, introductions, petitions, flyers and follow-ups with approve/edit/reject actions and immutable audit history.
+    evidence:
+      - label: Projected
+        text: Required before any scaled outreach beyond demo artifacts.
+    exit_criteria:
+      - External communications cannot be sent directly by an autonomous agent.
+      - Approval state, reviewer, timestamp and final text are auditable.
+      - Rate limits and quiet-hours policies are enforced.
+  - id: tech-campaign-analytics
+    kind: submodule
+    track: agentic_marketing
+    title: Campaign response analytics and learning loop
+    status: planned
+    scaffold_pct: 0
+    exit_status: not_started
+    owner: growth-engineering
+    horizon: 31-90 days
+    methodology: Measure QR scans, form starts/completions, petition signatures, partner replies, meetings and conversions by geography and artifact without invasive tracking.
+    evidence:
+      - label: Projected
+        text: Needed to learn which messages and channels produce legitimate community engagement.
+    exit_criteria:
+      - Metrics distinguish scans, submissions, verified signatures and human replies.
+      - Campaign reviews include adverse signals such as spam complaints or opt-outs.
+      - Learnings update lead and message prioritization.
+  - id: tech-crm-sync
+    kind: workstream
+    track: technical
+    title: CRM and Snowflake synchronization
+    status: planned
+    scaffold_pct: 0
+    exit_status: not_started
+    owner: revenue-operations
+    horizon: 91-180 days
+    methodology: Synchronize verified contacts, lead status, outreach state, form responses and campaign outcomes to a CRM and Snowflake mart without copying unnecessary personal data.
+    evidence:
+      - label: Estimated
+        text: HubSpot or a nonprofit CRM is appropriate after pilot workflows are stable; CSV/Sheets are enough for the first controlled pilot.
+    exit_criteria:
+      - Sync direction and system of record are explicit per object.
+      - Personal data minimization and deletion workflows are implemented.
+      - Agents can read status but cannot alter commitments without review.
+  - id: tech-security-privacy
+    kind: workstream
+    track: governance
+    title: Security, privacy, consent and deliverability controls
+    status: planned
+    scaffold_pct: 10
+    exit_status: not_started
+    owner: governance-security
+    horizon: 0-30 days
+    methodology: Implement least-privilege credentials, secrets handling, consent records, unsubscribe/opt-out, domain authentication, rate limits, retention rules and PII minimization.
+    evidence:
+      - label: Measured
+        text: Hackathon artifacts are review-only and no autonomous outreach is enabled.
+        url: docs/specs/data-contract.md
+    exit_criteria:
+      - Threat model covers phishing, impersonation, spam, data leakage and petition abuse.
+      - Production sending requires authenticated domains and opt-out handling.
+      - Audit logs are restricted and tamper-evident.
+  - id: tech-sentinel
+    kind: workstream
+    track: governance
+    title: Sentinel consistency and safety inspector
+    status: planned
+    scaffold_pct: 0
+    exit_status: not_started
+    owner: governance-security
+    horizon: 0-30 days
+    methodology: Read-only inspection of roadmap state, evidence freshness, gate failures, unsafe fallback persistence, malformed graph edges and missing validation.
+    evidence:
+      - label: Projected
+        text: Required to prevent stale roadmap claims from becoming operational truth.
+    exit_criteria:
+      - Sentinel reports critical, warning and info findings without mutating state.
+      - Completed nodes lacking measured evidence are flagged.
+      - Unsafe production fallbacks block readiness gates.
+  - id: venture-discovery
+    kind: workstream
+    track: venture
+    title: Customer discovery and design-partner recruitment
+    status: planned
+    scaffold_pct: 10
+    exit_status: not_started
+    owner: venture-lead
+    horizon: 0-30 days
+    methodology: Interview city/county planners, economic-development officials, food councils, nonprofits, organizers and funders around live planning or grant deadlines.
+    evidence:
+      - label: Measured
+        text: Business plan recommends partner-led discovery but no partner commitment is claimed.
+        url: docs/business-plan/nourishos-business-plan.md
+    exit_criteria:
+      - At least 15 structured interviews are synthesized with consent.
+      - Two design partners agree to evaluate a scoped pilot.
+      - No partner names are publicized without written permission.
+  - id: venture-paid-pilot
+    kind: phase
+    track: venture
+    title: First paid community pilot
+    status: planned
+    scaffold_pct: 5
+    exit_status: not_started
+    owner: venture-lead
+    horizon: 31-90 days
+    methodology: Sell a bounded 90-day pilot combining map intelligence, local evidence review, stakeholder workshops, outreach artifacts and impact measurement.
+    evidence:
+      - label: Modeled
+        text: Pilot shape follows the business plan's recommended government/nonprofit subscription plus implementation-services wedge.
+        url: docs/business-plan/nourishos-business-plan.md
+    exit_criteria:
+      - Signed agreement defines scope, data responsibilities, fees, deliverables and success criteria.
+      - Pilot has one government or nonprofit buyer and one community partner.
+      - Renewal or expansion decision is evidence-based.
+  - id: venture-grant-alignment
+    kind: workstream
+    track: venture
+    title: Grant and public-funding alignment
+    status: planned
+    scaffold_pct: 20
+    exit_status: not_started
+    owner: venture-lead
+    horizon: 31-90 days
+    methodology: Map pilot outputs to USDA NIFA Community Food Projects, AMS LFPP, local health/food-policy grants and economic-development programs with eligible partners.
+    evidence:
+      - label: Measured
+        text: Business plan identifies relevant USDA program fit and funding ranges from cited public sources.
+        url: docs/business-plan/nourishos-business-plan.md
+    exit_criteria:
+      - Grant calendar, eligibility, partner roles and required evidence are tracked.
+      - NourishOS outputs map to grant narrative, needs assessment and evaluation sections.
+      - Submission decisions are partner-led and human-approved.
+  - id: venture-partnerships
+    kind: workstream
+    track: venture
+    title: Partnership and coalition development
+    status: planned
+    scaffold_pct: 10
+    exit_status: not_started
+    owner: partnerships
+    horizon: 31-90 days
+    methodology: Develop reciprocal relationships with agencies, food councils, universities, GIS/data partners, nonprofits, funders and community anchors.
+    evidence:
+      - label: Projected
+        text: NourishOS becomes useful when intelligence connects parties capable of acting.
+    exit_criteria:
+      - Partner records include capabilities, geographies, constraints and preferred coordination channel.
+      - Partnership asks are specific, evidence-linked and mutually beneficial.
+      - Community partners are compensated or otherwise fairly supported where feasible.
+  - id: venture-revenue-validation
+    kind: decision
+    track: venture
+    title: Revenue model and procurement validation
+    status: planned
+    scaffold_pct: 10
+    exit_status: not_started
+    owner: venture-lead
+    horizon: 91-180 days
+    methodology: Test paid pilots, implementation services, subscriptions, grant-funded deployments and later API licensing against cost-to-serve and procurement constraints.
+    evidence:
+      - label: Modeled
+        text: Business plan recommends validating willingness to pay before publishing exact pricing.
+        url: docs/business-plan/nourishos-business-plan.md
+    exit_criteria:
+      - Pricing is grounded in pilot cost-to-serve evidence.
+      - Procurement pathway and buyer budget owner are understood for at least one segment.
+      - Revenue claims remain absent until actual signed revenue exists.
+  - id: social-impact-measurement
+    kind: workstream
+    track: social_initiative
+    title: Community outcome and impact measurement
+    status: planned
+    scaffold_pct: 5
+    exit_status: not_started
+    owner: impact-measurement
+    horizon: 91-180 days
+    methodology: "Track process, output and outcome indicators separately: engagement, partner formation, projects launched, investment secured, food-access changes and community-reported outcomes."
+    evidence:
+      - label: Projected
+        text: Long-term legitimacy depends on measuring whether coordination produces community benefit.
+    exit_criteria:
+      - KPI dictionary distinguishes outputs from outcomes and avoids causal overclaiming.
+      - Community partners help define success measures.
+      - Public dashboards disclose uncertainty and missingness.
+  - id: social-public-transparency
+    kind: workstream
+    track: governance
+    title: Public transparency and community representation
+    status: in_progress
+    scaffold_pct: 35
+    exit_status: in_progress
+    owner: governance-community
+    horizon: 0-30 days
+    methodology: Publish methodology, weights, source vintages, missingness, review gates, campaign provenance and correction channels in plain language.
+    evidence:
+      - label: Measured
+        text: Hackathon UI exposes original indicators, derived scores, caveats and demo/fallback provenance.
+        url: https://github.com/Tnzr/nourishos/pull/5
+    exit_criteria:
+      - Residents can challenge or correct local evidence.
+      - Campaign materials identify NourishOS and review status.
+      - Community-facing language avoids deficit-only framing.
+  - id: marketing-campaign-ops
+    kind: phase
+    track: agentic_marketing
+    title: Review-gated awareness campaign operations
+    status: planned
+    scaffold_pct: 15
+    exit_status: not_started
+    owner: growth-community
+    horizon: 31-90 days
+    methodology: Use agents to segment audiences, draft art/copy, generate QR/UTM assets and recommend channels; humans approve every artifact, audience and publication.
+    evidence:
+      - label: Measured
+        text: MVP demonstrates personalized flyer/QR artifact generation for one tract scenario.
+        url: assets/screenshots/07-qr-flyer-campaign.png
+    exit_criteria:
+      - Campaign brief links objective, evidence, audience, geography, artifacts, forms, budget and owner.
+      - Generated art and copy pass human review and accessibility checks.
+      - Campaign performance and complaints are reviewed weekly.
+  - id: marketing-awareness-intake-loop
+    kind: workstream
+    track: agentic_marketing
+    title: Awareness-to-intake conversion loop
+    status: planned
+    scaffold_pct: 5
+    exit_status: not_started
+    owner: growth-community
+    horizon: 31-90 days
+    methodology: Connect flyers, QR codes, landing pages, Google Forms/native forms, petitions and organizer signup into one measurable journey.
+    evidence:
+      - label: Projected
+        text: This loop converts awareness into structured participation rather than vanity impressions.
+    exit_criteria:
+      - Each artifact has exactly one primary call to action.
+      - Intake completion routes to a human-reviewed follow-up queue.
+      - Community members can opt out or request deletion.
+edges:
+  - source: tech-roadmap-system
+    target: tech-sentinel
+    type: produces
+    label: canonical state
+  - source: tech-live-data-foundation
+    target: tech-lead-qualification
+    type: informs
+    label: current indicators
+  - source: tech-lead-qualification
+    target: tech-investment-thesis
+    type: produces
+    label: qualified evidence
+  - source: tech-civic-directory
+    target: tech-party-matching
+    type: informs
+    label: verified actors
+  - source: tech-investment-thesis
+    target: tech-party-matching
+    type: informs
+    label: opportunity thesis
+  - source: tech-party-matching
+    target: tech-outreach-console
+    type: produces
+    label: draft introductions
+  - source: tech-community-intake
+    target: tech-lead-qualification
+    type: validates
+    label: lived-experience evidence
+  - source: tech-google-forms
+    target: tech-community-intake
+    type: produces
+    label: pilot responses
+  - source: tech-google-forms
+    target: tech-petition-workflow
+    type: produces
+    label: signature intake
+  - source: tech-qr-utm
+    target: tech-google-forms
+    type: produces
+    label: scan-to-form links
+  - source: tech-generated-art
+    target: marketing-campaign-ops
+    type: produces
+    label: reviewed creative
+  - source: tech-qr-utm
+    target: marketing-awareness-intake-loop
+    type: produces
+    label: attributable entry points
+  - source: marketing-campaign-ops
+    target: marketing-awareness-intake-loop
+    type: produces
+    label: public awareness
+  - source: marketing-awareness-intake-loop
+    target: tech-community-intake
+    type: produces
+    label: participation
+  - source: marketing-awareness-intake-loop
+    target: tech-campaign-analytics
+    type: produces
+    label: conversion events
+  - source: tech-campaign-analytics
+    target: tech-lead-qualification
+    type: informs
+    label: engagement feedback
+  - source: tech-outreach-console
+    target: tech-crm-sync
+    type: produces
+    label: approved outreach state
+  - source: tech-security-privacy
+    target: tech-outreach-console
+    type: validates
+    label: consent and deliverability
+  - source: tech-security-privacy
+    target: marketing-campaign-ops
+    type: validates
+    label: safe publication
+  - source: tech-sentinel
+    target: tech-security-privacy
+    type: informs
+    label: consistency findings
+  - source: venture-discovery
+    target: venture-paid-pilot
+    type: produces
+    label: design-partner demand
+  - source: venture-partnerships
+    target: venture-paid-pilot
+    type: informs
+    label: coalition capacity
+  - source: venture-grant-alignment
+    target: venture-paid-pilot
+    type: informs
+    label: funding pathway
+  - source: venture-paid-pilot
+    target: venture-revenue-validation
+    type: validates
+    label: willingness to pay
+  - source: venture-paid-pilot
+    target: social-impact-measurement
+    type: produces
+    label: pilot outcomes
+  - source: social-impact-measurement
+    target: social-public-transparency
+    type: informs
+    label: accountable results
+  - source: tech-community-intake
+    target: social-impact-measurement
+    type: informs
+    label: community-reported outcomes
+  - source: social-public-transparency
+    target: venture-partnerships
+    type: validates
+    label: public trust
+readiness_gates:
+  - id: pilot-launch
+    status: blocked
+    required_evidence:
+      - Live or explicitly frozen data mode documented
+      - Pilot geography and partner roles agreed
+      - Intake consent language reviewed
+      - Sentinel has no critical findings
+  - id: public-campaign
+    status: blocked
+    required_evidence:
+      - Human-approved creative and copy
+      - QR targets tested
+      - Forms ownership and consent verified
+      - Opt-out and correction channels active
+  - id: external-outreach
+    status: blocked
+    required_evidence:
+      - Verified contact directory
+      - Outreach approval console active
+      - Deliverability controls configured
+      - Audit logging enabled
+  - id: grant-submission
+    status: blocked
+    required_evidence:
+      - Eligible lead applicant confirms role
+      - Evidence citations reviewed
+      - Budget and evaluation plan approved by partners
+      - No fabricated commitments or outcomes
+activity_model:
+  operational_activity:
+    storage: append_only_activity_events
+    visibility: internal_operators
+    examples:
+      - lead_qualified
+      - evidence_pack_generated
+      - outreach_drafted
+      - flyer_generated
+      - qr_created
+      - form_response_received
+      - petition_reviewed
+      - campaign_published
+  audit_log:
+    storage: restricted_security_audit_events
+    visibility: compliance_and_security_only
+    examples:
+      - external_message_approved
+      - external_message_sent
+      - petition_delivered
+      - contact_record_exported
+      - personal_data_accessed
+      - partner_commitment_recorded
+  separation_rule: Operational progress may be visible to operators; security-sensitive audit history must not become broadly readable campaign data.
