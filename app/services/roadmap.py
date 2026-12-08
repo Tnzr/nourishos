@@ -71,11 +71,13 @@ def write_requires_operator_token(event_type):
 
 def valid_operator_token(authorization_header):
     configured = operator_token()
-    prefix = "Bearer "
-    if not configured or not authorization_header or not authorization_header.startswith(prefix):
+    if not configured or not authorization_header:
         return False
-    presented = authorization_header[len(prefix):].strip()
-    return bool(presented) and hmac.compare_digest(presented, configured)
+    parts = authorization_header.split(None, 1)
+    if len(parts) != 2 or parts[0].lower() != "bearer":
+        return False
+    presented = parts[1].strip()
+    return bool(presented) and hmac.compare_digest(presented.encode("utf-8"), configured.encode("utf-8"))
 
 
 def empty_roadmap_document():

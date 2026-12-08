@@ -140,6 +140,15 @@ def test_progress_activity_requires_operator_token(tmp_path, monkeypatch):
     assert unauthenticated_note.status_code == 401
 
 
+def test_operator_token_auth_handles_unicode_and_case(monkeypatch):
+    from app.services.roadmap import valid_operator_token
+    monkeypatch.setenv("ROADMAP_OPERATOR_TOKEN", "töken-üñí")
+    assert valid_operator_token("bearer töken-üñí") is True
+    assert valid_operator_token("Bearer töken-üñí") is True
+    assert valid_operator_token("BEARER töken-üñí") is True
+    assert valid_operator_token("Bearer wrong") is False
+
+
 def test_node_status_validation(tmp_path, monkeypatch):
     monkeypatch.setenv("ROADMAP_ACTIVITY_PATH", str(tmp_path / "activity.jsonl"))
     monkeypatch.setenv("ROADMAP_OPERATOR_TOKEN", "test-operator-token")
