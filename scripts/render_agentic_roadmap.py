@@ -28,7 +28,7 @@ def fail(errors):
     raise SystemExit(1)
 
 
-def validate(doc):
+def validate_errors(doc):
     errors = []
     for key in ["topic", "version", "canonical_source", "principles", "nodes", "edges", "readiness_gates", "activity_model"]:
         if key not in doc:
@@ -72,6 +72,11 @@ def validate(doc):
             errors.append(f"edge has unknown target {edge.get('target')}")
         if edge.get("type") not in EDGE_TYPES:
             errors.append(f"edge {edge.get('source')}->{edge.get('target')}: invalid type {edge.get('type')}")
+    return errors
+
+
+def validate(doc):
+    errors = validate_errors(doc)
     if errors:
         fail(errors)
     return doc

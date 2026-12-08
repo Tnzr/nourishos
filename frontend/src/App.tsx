@@ -5,6 +5,7 @@ import { LAYERS, type LayerDef } from "./config";
 import MapView from "./components/MapView";
 import LayerPanel from "./components/LayerPanel";
 import DetailPanel from "./components/DetailPanel";
+import RoadmapPage from "./components/RoadmapPage";
 
 export default function App() {
   const [health, setHealth] = useState<Health | null>(null);
@@ -22,6 +23,17 @@ export default function App() {
   const [leads, setLeads] = useState<LeadsResponse | null>(null);
   const [leadsLoading, setLeadsLoading] = useState(true);
   const [leadsError, setLeadsError] = useState<string | null>(null);
+  const [view, setView] = useState<"map" | "roadmap">(() =>
+    new URLSearchParams(window.location.search).get("view") === "roadmap" ? "roadmap" : "map",
+  );
+
+  const selectView = (next: "map" | "roadmap") => {
+    setView(next);
+    const url = new URL(window.location.href);
+    if (next === "roadmap") url.searchParams.set("view", "roadmap");
+    else url.searchParams.delete("view");
+    window.history.replaceState(null, "", url);
+  };
 
   useEffect(() => {
     const fromUrl = new URLSearchParams(window.location.search).get("geoid");
@@ -81,6 +93,10 @@ export default function App() {
           </div>
         </div>
         <div className="topbar-meta">
+          <nav className="view-nav" aria-label="Primary views">
+            <button type="button" className={view === "map" ? "view-active" : ""} onClick={() => selectView("map")}>Map</button>
+            <button type="button" className={view === "roadmap" ? "view-active" : ""} onClick={() => selectView("roadmap")}>Smart roadmap</button>
+          </nav>
           {health && (
             <span
               className={`mode-badge ${health.mode === "demo" ? "mode-demo" : "mode-live"}`}
@@ -101,28 +117,32 @@ export default function App() {
         </div>
       )}
 
-      <div className="columns">
-        <LayerPanel
-          layers={LAYERS}
-          active={activeLayer}
-          onActivate={setActiveLayer}
-          summary={summary}
-          geographies={geographies}
-          tracts={tracts}
-          leads={leads}
-          leadsLoading={leadsLoading}
-          leadsError={leadsError}
-          selectedId={selectedId}
-          onJump={setSelectedId}
-        />
-        <MapView tracts={tracts} activeLayer={activeLayer} selectedId={selectedId} onSelect={setSelectedId} />
-        <DetailPanel
-          pack={pack}
-          loading={packLoading}
-          geoid={selectedId}
-          onPlan={postPlan}
-        />
-      </div>
+      {view === "roadmap" ? (
+        <RoadmapPage />
+      ) : (
+        <div className="columns">
+          <LayerPanel
+            layers={LAYERS}
+            active={activeLayer}
+            onActivate={setActiveLayer}
+            summary={summary}
+            geographies={geographies}
+            tracts={tracts}
+            leads={leads}
+            leadsLoading={leadsLoading}
+            leadsError={leadsError}
+            selectedId={selectedId}
+            onJump={setSelectedId}
+          />
+          <MapView tracts={tracts} activeLayer={activeLayer} selectedId={selectedId} onSelect={setSelectedId} />
+          <DetailPanel
+            pack={pack}
+            loading={packLoading}
+            geoid={selectedId}
+            onPlan={postPlan}
+          />
+        </div>
+      )}
     </div>
   );
 }

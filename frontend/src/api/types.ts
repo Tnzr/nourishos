@@ -210,3 +210,132 @@ export interface OutreachPacket {
     theme: string;
   };
 }
+
+/** Smart agentic roadmap API types (nourishos.smart_roadmap.v1). */
+export type RoadmapStatus = "complete" | "in_progress" | "planned" | "blocked";
+export type RoadmapExitStatus = "validated" | "in_progress" | "not_started" | "blocked";
+
+export interface RoadmapEvidence {
+  label: "Measured" | "Estimated" | "Projected" | "Modeled" | string;
+  text: string;
+  url?: string;
+  local_exists?: boolean | null;
+}
+
+export interface RoadmapActivityEvent {
+  schema_version?: string;
+  id: string;
+  ts: string;
+  type: string;
+  node: string;
+  actor: string;
+  text: string;
+  details: Record<string, unknown>;
+}
+
+export interface RoadmapNode {
+  id: string;
+  kind: string;
+  track: string;
+  title: string;
+  status: RoadmapStatus;
+  scaffold_pct: number;
+  exit_status: RoadmapExitStatus;
+  owner: string;
+  horizon: string;
+  methodology: string;
+  evidence: RoadmapEvidence[];
+  exit_criteria: string[];
+  effective_status: RoadmapStatus;
+  effective_scaffold_pct: number;
+  effective_exit_status: RoadmapExitStatus;
+  progress_source: "activity_overlay" | "canonical_yaml" | string;
+  activity_count: number;
+  last_activity?: RoadmapActivityEvent | null;
+  computed: {
+    measured_evidence_count: number;
+    missing_measured_local_evidence_count: number;
+    overlaid_fields: string[];
+  };
+}
+
+export interface RoadmapEdge {
+  source: string;
+  target: string;
+  type: string;
+  label?: string;
+}
+
+export interface ReadinessCheck {
+  text: string;
+  met: boolean;
+  rationale: string;
+}
+
+export interface ReadinessGate {
+  id: string;
+  canonical_status: string;
+  status: "ready" | "partial" | "blocked" | string;
+  met_count: number;
+  total_count: number;
+  required_evidence: ReadinessCheck[];
+}
+
+export interface SentinelFinding {
+  severity: "critical" | "warning" | "info" | string;
+  code: string;
+  message: string;
+  recommendation?: string;
+  node?: string;
+  gate?: string;
+}
+
+export interface SentinelReport {
+  generated_at: string;
+  read_only: boolean;
+  counts: Record<string, number>;
+  findings: SentinelFinding[];
+}
+
+export interface RoadmapPersistence {
+  mode: string;
+  label: string;
+  path: string;
+  write_enabled: boolean;
+  database_configured: boolean;
+  fail_closed_when_database_configured: boolean;
+}
+
+export interface SmartRoadmap {
+  schema_version: string;
+  generated_at: string;
+  topic: string;
+  version: string;
+  canonical_source: string;
+  principles: string[];
+  data_mode: string;
+  nodes: RoadmapNode[];
+  edges: RoadmapEdge[];
+  readiness_gates: ReadinessGate[];
+  activity: {
+    events: RoadmapActivityEvent[];
+    count: number;
+    errors: string[];
+    persistence: RoadmapPersistence;
+  };
+  activity_model: Record<string, unknown>;
+  sentinel: SentinelReport;
+}
+
+export interface RoadmapActivityResponse {
+  events: RoadmapActivityEvent[];
+  count: number;
+  errors: string[];
+  persistence: RoadmapPersistence;
+}
+
+export interface RoadmapActivityPostResponse {
+  event: RoadmapActivityEvent;
+  persistence: RoadmapPersistence;
+  review_boundary: string;
+}

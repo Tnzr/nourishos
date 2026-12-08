@@ -6,7 +6,7 @@ This file is generated from `roadmap/nourishos-agentic-roadmap.yaml` by `scripts
 
 ```mermaid
 flowchart LR
-  n_tech_roadmap_system["Canonical smart roadmap system\nin_progress · scaffold 45% · exit in_progress"]
+  n_tech_roadmap_system["Canonical smart roadmap system\nin_progress · scaffold 75% · exit in_progress"]
   n_tech_live_data_foundation["Live Snowflake data foundation\nin_progress · scaffold 55% · exit blocked"]
   n_tech_civic_directory["Civic institution, NGO and organizer directory\nplanned · scaffold 20% · exit not_started"]
   n_tech_lead_qualification["Lead qualification and opportunity scoring engine\nin_progress · scaffold 60% · exit in_progress"]
@@ -21,7 +21,7 @@ flowchart LR
   n_tech_campaign_analytics["Campaign response analytics and learning loop\nplanned · scaffold 0% · exit not_started"]
   n_tech_crm_sync["CRM and Snowflake synchronization\nplanned · scaffold 0% · exit not_started"]
   n_tech_security_privacy["Security, privacy, consent and deliverability controls\nplanned · scaffold 10% · exit not_started"]
-  n_tech_sentinel["Sentinel consistency and safety inspector\nplanned · scaffold 0% · exit not_started"]
+  n_tech_sentinel["Sentinel consistency and safety inspector\nin_progress · scaffold 45% · exit in_progress"]
   n_venture_discovery["Customer discovery and design-partner recruitment\nplanned · scaffold 10% · exit not_started"]
   n_venture_paid_pilot["First paid community pilot\nplanned · scaffold 5% · exit not_started"]
   n_venture_grant_alignment["Grant and public-funding alignment\nplanned · scaffold 20% · exit not_started"]
@@ -85,7 +85,7 @@ flowchart LR
 | Node | Kind | Status | Scaffold | Exit status | Horizon | Owner | Methodology |
 |---|---|---:|---:|---:|---|---|---|
 | Security, privacy, consent and deliverability controls (`tech-security-privacy`) | workstream | planned | 10% | not_started | 0-30 days | governance-security | Implement least-privilege credentials, secrets handling, consent records, unsubscribe/opt-out, domain authentication, rate limits, retention rules and PII minimization. |
-| Sentinel consistency and safety inspector (`tech-sentinel`) | workstream | planned | 0% | not_started | 0-30 days | governance-security | Read-only inspection of roadmap state, evidence freshness, gate failures, unsafe fallback persistence, malformed graph edges and missing validation. |
+| Sentinel consistency and safety inspector (`tech-sentinel`) | workstream | in_progress | 45% | in_progress | 0-30 days | governance-security | Read-only inspection of roadmap state, evidence freshness, gate failures, unsafe fallback persistence, malformed graph edges and missing validation. |
 | Public transparency and community representation (`social-public-transparency`) | workstream | in_progress | 35% | in_progress | 0-30 days | governance-community | Publish methodology, weights, source vintages, missingness, review gates, campaign provenance and correction channels in plain language. |
 
 ### Social Initiative
@@ -100,7 +100,7 @@ flowchart LR
 
 | Node | Kind | Status | Scaffold | Exit status | Horizon | Owner | Methodology |
 |---|---|---:|---:|---:|---|---|---|
-| Canonical smart roadmap system (`tech-roadmap-system`) | artifact | in_progress | 45% | in_progress | 0-30 days | product-engineering | Maintain one typed YAML source, validate edges, project Markdown/Mermaid, and inspect evidence drift read-only. |
+| Canonical smart roadmap system (`tech-roadmap-system`) | artifact | in_progress | 75% | in_progress | 0-30 days | product-engineering | Maintain one typed YAML source, validate edges, project Markdown/Mermaid, serve live state through the API, and inspect evidence drift read-only. |
 | Lead qualification and opportunity scoring engine (`tech-lead-qualification`) | submodule | in_progress | 60% | in_progress | 0-30 days | product-engineering | Combine need, production opportunity, feasibility, partner coverage, estimated cost scenario and community readiness into explainable lead scores. |
 | Evidence-bound local investment thesis generator (`tech-investment-thesis`) | submodule | in_progress | 55% | in_progress | 0-30 days | product-engineering | Generate intervention-specific thesis drafts only from deterministic evidence packs, cost assumptions and clearly labeled scenario ranges. |
 | Party matching and connection workflow (`tech-party-matching`) | submodule | planned | 10% | not_started | 31-90 days | product-engineering | Match each qualified lead to relevant agencies, NGOs, funders, community anchors and technical assistance providers using explicit match reasons. |
@@ -122,7 +122,10 @@ flowchart LR
 
 ### Canonical smart roadmap system
 
-- **Measured:** Canonical roadmap YAML and renderer added in this branch. ([evidence](../roadmap/nourishos-agentic-roadmap.yaml))
+- **Measured:** Canonical roadmap YAML and renderer validate the typed graph. ([evidence](../roadmap/nourishos-agentic-roadmap.yaml))
+- **Measured:** FastAPI exposes live roadmap, readiness, activity and Sentinel endpoints. ([evidence](../backend/main.py))
+- **Measured:** React smart-roadmap page renders interactive dependency flow, evidence, gates, Sentinel and activity composer. ([evidence](../frontend/src/components/RoadmapPage.tsx))
+- **Measured:** API regression tests cover overlay progress, invalid metadata, unknown nodes and malformed activity. ([evidence](../tests/test_smart_roadmap_api.py))
 - Exit: Renderer validates malformed nodes and edges in CI.
 - Exit: Roadmap projection is linked from README and development plan.
 - Exit: Sentinel report distinguishes scaffold evidence from validated outcomes.
@@ -227,7 +230,8 @@ flowchart LR
 
 ### Sentinel consistency and safety inspector
 
-- **Projected:** Required to prevent stale roadmap claims from becoming operational truth.
+- **Measured:** Backend Sentinel reports schema errors, missing measured evidence, unsafe fallback persistence and blocked readiness gates without mutating state. ([evidence](../app/services/roadmap.py))
+- **Measured:** Sentinel findings are exposed through GET /api/roadmap/sentinel and the React inspector panel. ([evidence](../frontend/src/components/RoadmapPage.tsx))
 - Exit: Sentinel reports critical, warning and info findings without mutating state.
 - Exit: Completed nodes lacking measured evidence are flagged.
 - Exit: Unsafe production fallbacks block readiness gates.

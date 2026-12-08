@@ -15,15 +15,24 @@ nodes:
     track: technical
     title: Canonical smart roadmap system
     status: in_progress
-    scaffold_pct: 45
+    scaffold_pct: 75
     exit_status: in_progress
     owner: product-engineering
     horizon: 0-30 days
-    methodology: Maintain one typed YAML source, validate edges, project Markdown/Mermaid, and inspect evidence drift read-only.
+    methodology: Maintain one typed YAML source, validate edges, project Markdown/Mermaid, serve live state through the API, and inspect evidence drift read-only.
     evidence:
       - label: Measured
-        text: Canonical roadmap YAML and renderer added in this branch.
+        text: Canonical roadmap YAML and renderer validate the typed graph.
         url: roadmap/nourishos-agentic-roadmap.yaml
+      - label: Measured
+        text: FastAPI exposes live roadmap, readiness, activity and Sentinel endpoints.
+        url: backend/main.py
+      - label: Measured
+        text: React smart-roadmap page renders interactive dependency flow, evidence, gates, Sentinel and activity composer.
+        url: frontend/src/components/RoadmapPage.tsx
+      - label: Measured
+        text: API regression tests cover overlay progress, invalid metadata, unknown nodes and malformed activity.
+        url: tests/test_smart_roadmap_api.py
     exit_criteria:
       - Renderer validates malformed nodes and edges in CI.
       - Roadmap projection is linked from README and development plan.
@@ -280,15 +289,19 @@ nodes:
     kind: workstream
     track: governance
     title: Sentinel consistency and safety inspector
-    status: planned
-    scaffold_pct: 0
-    exit_status: not_started
+    status: in_progress
+    scaffold_pct: 45
+    exit_status: in_progress
     owner: governance-security
     horizon: 0-30 days
     methodology: Read-only inspection of roadmap state, evidence freshness, gate failures, unsafe fallback persistence, malformed graph edges and missing validation.
     evidence:
-      - label: Projected
-        text: Required to prevent stale roadmap claims from becoming operational truth.
+      - label: Measured
+        text: Backend Sentinel reports schema errors, missing measured evidence, unsafe fallback persistence and blocked readiness gates without mutating state.
+        url: app/services/roadmap.py
+      - label: Measured
+        text: Sentinel findings are exposed through GET /api/roadmap/sentinel and the React inspector panel.
+        url: frontend/src/components/RoadmapPage.tsx
     exit_criteria:
       - Sentinel reports critical, warning and info findings without mutating state.
       - Completed nodes lacking measured evidence are flagged.

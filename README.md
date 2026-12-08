@@ -53,6 +53,7 @@ The demo currently runs from a frozen real-data public extract unless live Snowf
 | [Development plan PDF](docs/development-plan/NourishOS-Development-Plan.pdf) | Print-ready export |
 | [Smart agentic roadmap](docs/development-plan/nourishos-smart-agentic-roadmap.md) | Post-hackathon technical, venture, community and agentic-marketing operating roadmap |
 | [Canonical agentic roadmap](roadmap/nourishos-agentic-roadmap.yaml) | Machine-readable source of truth for nodes, dependencies, evidence and readiness gates |
+| [Interactive roadmap operations](docs/specs/smart-roadmap-operations.md) | Live `/?view=roadmap` app operations, activity overlay, Sentinel, persistence and safety gates |
 | [Implementation specs](docs/specs/README.md) | Product, architecture, Snowflake, Gemma, UX and validation requirements |
 | [OpenMel dispatch](docs/specs/openmel-dispatch.md) | Multi-agent workstream ownership and sequencing |
 | [Hackathon roadmap](roadmap/hackathon-plan.yaml) | Machine-readable execution plan |

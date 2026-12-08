@@ -1,7 +1,7 @@
 # NourishOS Smart Agentic Roadmap
 *Post-hackathon plan for a Food Sovereignty Intelligence Platform*
 
-Canonical machine-readable source: [`roadmap/nourishos-agentic-roadmap.yaml`](../../roadmap/nourishos-agentic-roadmap.yaml). Generated graph/table projection: [`roadmap/nourishos-agentic-roadmap.generated.md`](../../roadmap/nourishos-agentic-roadmap.generated.md). This narrative is an operator-facing projection; update the YAML first when roadmap state changes.
+Canonical machine-readable source: [`roadmap/nourishos-agentic-roadmap.yaml`](../../roadmap/nourishos-agentic-roadmap.yaml). Generated graph/table projection: [`roadmap/nourishos-agentic-roadmap.generated.md`](../../roadmap/nourishos-agentic-roadmap.generated.md). This narrative is an operator-facing projection; update the YAML first when roadmap structure changes. Interactive implementation and operating instructions: [`docs/specs/smart-roadmap-operations.md`](../specs/smart-roadmap-operations.md). The live app view is `/?view=roadmap`; it combines the canonical YAML with append-only operational activity at read time.
 
 ## 1. Executive summary
 

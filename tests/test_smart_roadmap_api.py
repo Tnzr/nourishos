@@ -1,0 +1,112 @@
+"""Smart roadmap API tests: canonical projection, activity validation and Sentinel."""
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+from backend.main import app  # noqa: E402
+
+client = TestClient(app)
+
+
+def test_roadmap_projection_shape():
+    r = client.get("/api/roadmap")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["schema_version"] == "nourishos.smart_roadmap.v1"
+    assert len(body["nodes"]) == 25
+    assert len(body["edges"]) == 28
+    node = next(n for n in body["nodes"] if n["id"] == "tech-roadmap-system")
+    assert "effective_status" in node and "effective_scaffold_pct" in node
+    assert node["progress_source"] in {"canonical_yaml", "activity_overlay"}
+    assert body["activity"]["persistence"]["mode"] == "jsonl_development_fallback"
+    assert body["sentinel"]["read_only"] is True
+    assert len(body["readiness_gates"]) == 4
+
+
+def test_append_activity_and_overlay_progress(tmp_path, monkeypatch):
+    monkeypatch.setenv("ROADMAP_ACTIVITY_PATH", str(tmp_path / "activity.jsonl"))
+    note = client.post("/api/roadmap/activity", json={
+        "type": "note",
+        "node": "tech-roadmap-system",
+        "actor": "pytest",
+        "text": "Validated the live roadmap API.",
+        "details": {"artifact": "tests/test_smart_roadmap_api.py"},
+    })
+    assert note.status_code == 201, note.text
+    assert note.json()["event"]["details"]["artifact"] == "tests/test_smart_roadmap_api.py"
+
+    status = client.post("/api/roadmap/activity", json={
+        "type": "node_status",
+        "node": "tech-roadmap-system",
+        "actor": "pytest",
+        "text": "Roadmap UI implementation evidence is present.",
+        "details": {"status": "in_progress", "scaffold_pct": 70, "exit_status": "in_progress"},
+    })
+    assert status.status_code == 201, status.text
+
+    roadmap = client.get("/api/roadmap").json()
+    node = next(n for n in roadmap["nodes"] if n["id"] == "tech-roadmap-system")
+    assert node["effective_scaffold_pct"] == 70
+    assert node["progress_source"] == "activity_overlay"
+    assert node["activity_count"] == 2
+    events = client.get("/api/roadmap/activity?node=tech-roadmap-system").json()["events"]
+    assert len(events) == 2
+    assert events[0]["ts"] >= events[1]["ts"]
+
+
+def test_activity_rejects_invalid_details_and_unknown_node(tmp_path, monkeypatch):
+    monkeypatch.setenv("ROADMAP_ACTIVITY_PATH", str(tmp_path / "activity.jsonl"))
+    from app.services.roadmap import validate_details
+    try:
+        validate_details({"value": float("nan")})
+        raise AssertionError("NaN details should be rejected")
+    except ValueError as exc:
+        assert "finite" in str(exc)
+    unknown = client.post("/api/roadmap/activity", json={
+        "type": "note",
+        "node": "not-a-node",
+        "actor": "pytest",
+        "text": "bad node",
+        "details": {},
+    })
+    assert unknown.status_code == 422
+    assert not (tmp_path / "activity.jsonl").exists()
+
+
+def test_node_status_validation(tmp_path, monkeypatch):
+    monkeypatch.setenv("ROADMAP_ACTIVITY_PATH", str(tmp_path / "activity.jsonl"))
+    bad = client.post("/api/roadmap/activity", json={
+        "type": "node_status",
+        "node": "tech-roadmap-system",
+        "actor": "pytest",
+        "text": "invalid scaffold",
+        "details": {"scaffold_pct": 101},
+    })
+    assert bad.status_code == 422
+
+
+def test_sentinel_flags_malformed_activity(tmp_path, monkeypatch):
+    path = tmp_path / "activity.jsonl"
+    path.write_text("not-json\n", encoding="utf-8")
+    monkeypatch.setenv("ROADMAP_ACTIVITY_PATH", str(path))
+    body = client.get("/api/roadmap/sentinel").json()
+    assert body["counts"]["critical"] >= 1
+    assert any(f["code"] == "activity_store" for f in body["findings"])
+
+
+def test_database_configuration_fails_closed(tmp_path, monkeypatch):
+    monkeypatch.setenv("ROADMAP_ACTIVITY_PATH", str(tmp_path / "activity.jsonl"))
+    monkeypatch.setenv("ROADMAP_DATABASE_URL", "postgresql://example.invalid/db")
+    response = client.post("/api/roadmap/activity", json={
+        "type": "note",
+        "actor": "pytest",
+        "text": "must fail closed when a database is configured",
+        "details": {},
+    })
+    assert response.status_code == 403
+    body = client.get("/api/roadmap/sentinel").json()
+    assert any(f["code"] == "database_configured_unavailable" for f in body["findings"])
