@@ -77,6 +77,22 @@ def test_overlay_uses_full_activity_history(tmp_path, monkeypatch):
     assert node["effective_scaffold_pct"] == 66
 
 
+def test_unicode_line_separators_survive_jsonl_roundtrip(tmp_path, monkeypatch):
+    monkeypatch.setenv("ROADMAP_ACTIVITY_PATH", str(tmp_path / "activity.jsonl"))
+    note = client.post("/api/roadmap/activity", json={
+        "type": "note",
+        "node": "tech-roadmap-system",
+        "actor": "pytest",
+        "text": "first\u2028second\u2029third",
+        "details": {"multiline": "alpha\u2028beta"},
+    })
+    assert note.status_code == 201, note.text
+    events = client.get("/api/roadmap/activity?node=tech-roadmap-system").json()
+    assert events["count"] == 1
+    assert events["errors"] == []
+    assert events["events"][0]["text"] == "first\u2028second\u2029third"
+
+
 def test_activity_rejects_invalid_details_and_unknown_node(tmp_path, monkeypatch):
     monkeypatch.setenv("ROADMAP_ACTIVITY_PATH", str(tmp_path / "activity.jsonl"))
     from app.services.roadmap import validate_details

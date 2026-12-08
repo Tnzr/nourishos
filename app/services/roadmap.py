@@ -139,7 +139,8 @@ def read_activity(limit=None):
     if not path.exists():
         return events, errors
     try:
-        lines = path.read_text(encoding="utf-8").splitlines()
+        # JSONL records are LF-delimited; splitlines() would corrupt valid in-string U+2028/U+2029 separators.
+        lines = path.read_text(encoding="utf-8").split("\n")
         if limit is not None:
             lines = lines[-limit:]
     except OSError as exc:
