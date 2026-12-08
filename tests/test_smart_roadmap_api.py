@@ -133,6 +133,18 @@ def test_sentinel_flags_malformed_activity(tmp_path, monkeypatch):
     assert any(f["code"] == "activity_store" for f in body["findings"])
 
 
+def test_invalid_yaml_returns_sentinel_diagnostic(tmp_path, monkeypatch):
+    invalid = tmp_path / "invalid-roadmap.yaml"
+    invalid.write_text("nodes: [unclosed\n", encoding="utf-8")
+    import app.services.roadmap as roadmap_service
+    monkeypatch.setattr(roadmap_service, "ROADMAP_PATH", invalid)
+    response = client.get("/api/roadmap/sentinel")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["counts"]["critical"] >= 1
+    assert any(f["code"] == "canonical_schema" and "invalid YAML" in f["message"] for f in body["findings"])
+
+
 def test_empty_write_override_uses_demo_default(monkeypatch):
     from app.services.roadmap import write_enabled
     monkeypatch.setenv("ROADMAP_ACTIVITY_WRITE", "")

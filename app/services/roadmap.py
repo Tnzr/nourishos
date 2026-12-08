@@ -54,8 +54,27 @@ def write_enabled(data_mode="demo"):
     return data_mode == "demo"
 
 
+def empty_roadmap_document():
+    return {
+        "topic": "NourishOS Smart Agentic Roadmap",
+        "version": "unavailable",
+        "canonical_source": "roadmap/nourishos-agentic-roadmap.yaml",
+        "principles": [],
+        "nodes": [],
+        "edges": [],
+        "readiness_gates": [],
+        "activity_model": {},
+    }
+
+
 def load_roadmap():
-    doc = yaml.safe_load(ROADMAP_PATH.read_text(encoding="utf-8"))
+    try:
+        doc = yaml.safe_load(ROADMAP_PATH.read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError) as exc:
+        summary = str(exc).splitlines()[0] if str(exc) else exc.__class__.__name__
+        return empty_roadmap_document(), [f"canonical source unreadable or invalid YAML: {summary}"]
+    if not isinstance(doc, dict):
+        return empty_roadmap_document(), ["canonical source must be a YAML mapping"]
     try:
         from scripts.render_agentic_roadmap import validate_errors
         errors = validate_errors(doc)
