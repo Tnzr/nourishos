@@ -140,6 +140,26 @@ def test_progress_activity_requires_operator_token(tmp_path, monkeypatch):
     assert unauthenticated_note.status_code == 401
 
 
+def test_failed_auth_does_not_block_valid_operator(tmp_path, monkeypatch):
+    monkeypatch.setenv("ROADMAP_ACTIVITY_PATH", str(tmp_path / "activity.jsonl"))
+    monkeypatch.setenv("ROADMAP_OPERATOR_TOKEN", "test-operator-token")
+    import app.services.roadmap as roadmap_service
+    with roadmap_service.RATE_LOCK:
+        roadmap_service.REQUEST_TIMES.clear()
+    payload = {
+        "type": "node_status",
+        "node": "tech-roadmap-system",
+        "actor": "pytest",
+        "text": "rate limit isolation check",
+        "details": {"scaffold_pct": 80},
+    }
+    for _ in range(30):
+        response = client.post("/api/roadmap/activity", json=payload)
+        assert response.status_code == 401
+    valid = client.post("/api/roadmap/activity", headers={"Authorization": "Bearer test-operator-token"}, json=payload)
+    assert valid.status_code == 201
+
+
 def test_operator_token_auth_handles_unicode_and_case(monkeypatch):
     from app.services.roadmap import valid_operator_token
     monkeypatch.setenv("ROADMAP_OPERATOR_TOKEN", "töken-üñí")

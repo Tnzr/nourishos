@@ -244,11 +244,11 @@ def append_activity(event_type, node, actor, text, details):
     return event
 
 
-def rate_limit(client_key, limit=30):
+def rate_limit(client_key, limit=30, bucket="write"):
     import time
     now = time.monotonic()
     with RATE_LOCK:
-        times = REQUEST_TIMES.setdefault(client_key, [])
+        times = REQUEST_TIMES.setdefault((bucket, client_key), [])
         while times and now - times[0] > 60:
             times.pop(0)
         if len(times) >= limit:
