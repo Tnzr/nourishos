@@ -342,13 +342,11 @@ def post_roadmap_activity(req: RoadmapActivityRequest, request: Request):
         raise HTTPException(403, detail)
     client_host = request.client.host if request.client else "unknown"
     if write_requires_operator_token(req.type):
+        if not roadmap_rate_limit(client_host, bucket="auth_attempt"):
+            raise HTTPException(429, "Roadmap authentication rate limit reached; retry in a minute")
         if not operator_token_configured():
-            if not roadmap_rate_limit(client_host, bucket="auth_failure"):
-                raise HTTPException(429, "Roadmap authentication rate limit reached; retry in a minute")
             raise HTTPException(403, "Roadmap status, progress and approval events require ROADMAP_OPERATOR_TOKEN to be configured")
         if not valid_operator_token(request.headers.get("authorization")):
-            if not roadmap_rate_limit(client_host, bucket="auth_failure"):
-                raise HTTPException(429, "Roadmap authentication rate limit reached; retry in a minute")
             raise HTTPException(401, "Valid bearer operator token required for status, progress and approval activity")
     if not roadmap_rate_limit(client_host):
         raise HTTPException(429, "Roadmap activity rate limit reached; retry in a minute")
