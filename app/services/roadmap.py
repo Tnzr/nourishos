@@ -48,9 +48,9 @@ def write_enabled(data_mode="demo"):
     # the JSONL development fallback.
     if database_configured():
         return False
-    override = os.getenv("ROADMAP_ACTIVITY_WRITE")
-    if override is not None:
-        return override.lower() in {"1", "true", "yes", "on"}
+    override = (os.getenv("ROADMAP_ACTIVITY_WRITE") or "").strip().lower()
+    if override:
+        return override in {"1", "true", "yes", "on"}
     return data_mode == "demo"
 
 

@@ -133,6 +133,14 @@ def test_sentinel_flags_malformed_activity(tmp_path, monkeypatch):
     assert any(f["code"] == "activity_store" for f in body["findings"])
 
 
+def test_empty_write_override_uses_demo_default(monkeypatch):
+    from app.services.roadmap import write_enabled
+    monkeypatch.setenv("ROADMAP_ACTIVITY_WRITE", "")
+    monkeypatch.delenv("ROADMAP_DATABASE_URL", raising=False)
+    assert write_enabled("demo") is True
+    assert write_enabled("live") is False
+
+
 def test_database_configuration_fails_closed(tmp_path, monkeypatch):
     monkeypatch.setenv("ROADMAP_ACTIVITY_PATH", str(tmp_path / "activity.jsonl"))
     monkeypatch.setenv("ROADMAP_DATABASE_URL", "postgresql://example.invalid/db")
