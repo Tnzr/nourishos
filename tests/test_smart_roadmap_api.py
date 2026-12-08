@@ -29,7 +29,9 @@ def test_roadmap_projection_shape():
 
 def test_append_activity_and_overlay_progress(tmp_path, monkeypatch):
     monkeypatch.setenv("ROADMAP_ACTIVITY_PATH", str(tmp_path / "activity.jsonl"))
-    note = client.post("/api/roadmap/activity", json={
+    monkeypatch.setenv("ROADMAP_OPERATOR_TOKEN", "test-operator-token")
+    headers = {"Authorization": "Bearer test-operator-token"}
+    note = client.post("/api/roadmap/activity", headers=headers, json={
         "type": "note",
         "node": "tech-roadmap-system",
         "actor": "pytest",
@@ -39,7 +41,7 @@ def test_append_activity_and_overlay_progress(tmp_path, monkeypatch):
     assert note.status_code == 201, note.text
     assert note.json()["event"]["details"]["artifact"] == "tests/test_smart_roadmap_api.py"
 
-    status = client.post("/api/roadmap/activity", json={
+    status = client.post("/api/roadmap/activity", headers=headers, json={
         "type": "node_status",
         "node": "tech-roadmap-system",
         "actor": "pytest",
@@ -112,9 +114,36 @@ def test_activity_rejects_invalid_details_and_unknown_node(tmp_path, monkeypatch
     assert not (tmp_path / "activity.jsonl").exists()
 
 
+def test_progress_activity_requires_operator_token(tmp_path, monkeypatch):
+    monkeypatch.setenv("ROADMAP_ACTIVITY_PATH", str(tmp_path / "activity.jsonl"))
+    monkeypatch.delenv("ROADMAP_OPERATOR_TOKEN", raising=False)
+    payload = {
+        "type": "node_status",
+        "node": "tech-roadmap-system",
+        "actor": "pytest",
+        "text": "unauthenticated progress claim",
+        "details": {"scaffold_pct": 80},
+    }
+    unconfigured = client.post("/api/roadmap/activity", json=payload)
+    assert unconfigured.status_code == 403
+
+    monkeypatch.setenv("ROADMAP_OPERATOR_TOKEN", "test-operator-token")
+    missing = client.post("/api/roadmap/activity", json=payload)
+    wrong = client.post("/api/roadmap/activity", headers={"Authorization": "Bearer wrong"}, json=payload)
+    assert missing.status_code == 401
+    assert wrong.status_code == 401
+    authed = client.post("/api/roadmap/activity", headers={"Authorization": "Bearer test-operator-token"}, json=payload)
+    assert authed.status_code == 201
+    unauthenticated_note = client.post("/api/roadmap/activity", json={
+        "type": "note", "actor": "pytest", "text": "even notes require auth once configured", "details": {},
+    })
+    assert unauthenticated_note.status_code == 401
+
+
 def test_node_status_validation(tmp_path, monkeypatch):
     monkeypatch.setenv("ROADMAP_ACTIVITY_PATH", str(tmp_path / "activity.jsonl"))
-    bad = client.post("/api/roadmap/activity", json={
+    monkeypatch.setenv("ROADMAP_OPERATOR_TOKEN", "test-operator-token")
+    bad = client.post("/api/roadmap/activity", headers={"Authorization": "Bearer test-operator-token"}, json={
         "type": "node_status",
         "node": "tech-roadmap-system",
         "actor": "pytest",

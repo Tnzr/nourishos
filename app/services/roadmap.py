@@ -5,6 +5,7 @@ append-only activity stream overlaid at read time, so agents can report progress
 without rewriting roadmap structure. JSONL is an explicit development fallback;
 it is not a production system of record.
 """
+import hmac
 import json
 import math
 import os
@@ -52,6 +53,29 @@ def write_enabled(data_mode="demo"):
     if override:
         return override in {"1", "true", "yes", "on"}
     return data_mode == "demo"
+
+
+def operator_token():
+    return (os.getenv("ROADMAP_OPERATOR_TOKEN") or "").strip()
+
+
+def operator_token_configured():
+    return bool(operator_token())
+
+
+def write_requires_operator_token(event_type):
+    # Generic notes are harmless in the local demo when no operator token exists.
+    # State/approval/progress events always require an operator credential.
+    return operator_token_configured() or event_type.strip().lower() != "note"
+
+
+def valid_operator_token(authorization_header):
+    configured = operator_token()
+    prefix = "Bearer "
+    if not configured or not authorization_header or not authorization_header.startswith(prefix):
+        return False
+    presented = authorization_header[len(prefix):].strip()
+    return bool(presented) and hmac.compare_digest(presented, configured)
 
 
 def empty_roadmap_document():
@@ -400,6 +424,7 @@ def persistence_info(data_mode):
         "label": "JSONL development fallback (not a production system of record)",
         "path": display_path,
         "write_enabled": write_enabled(data_mode),
+        "operator_token_configured": operator_token_configured(),
         "database_configured": database_configured(),
         "fail_closed_when_database_configured": True,
     }

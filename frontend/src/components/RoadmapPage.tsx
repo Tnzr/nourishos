@@ -332,6 +332,7 @@ function ActivityComposer({ data, selectedNode, onPosted }: { data: SmartRoadmap
   const [type, setType] = useState("note");
   const [node, setNode] = useState(selectedNode?.id ?? "");
   const [actor, setActor] = useState("operator");
+  const [operatorToken, setOperatorToken] = useState("");
   const [text, setText] = useState("");
   const [status, setStatus] = useState("");
   const [exitStatus, setExitStatus] = useState("");
@@ -372,7 +373,7 @@ function ActivityComposer({ data, selectedNode, onPosted }: { data: SmartRoadmap
         return;
       }
     }
-    const result = await postRoadmapActivity({ type, node, actor, text, details });
+    const result = await postRoadmapActivity({ type, node, actor, text, details }, operatorToken);
     setBusy(false);
     if (!result.ok) {
       setError(result.error.detail);
@@ -405,6 +406,9 @@ function ActivityComposer({ data, selectedNode, onPosted }: { data: SmartRoadmap
         </label>
         <label>Actor
           <input value={actor} onChange={(e) => setActor(e.target.value)} maxLength={120} required />
+        </label>
+        <label>Operator token
+          <input type="password" value={operatorToken} onChange={(e) => setOperatorToken(e.target.value)} autoComplete="off" placeholder="required for status/approval events" />
         </label>
         <label className="wide">Activity note
           <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} rows={3} placeholder="What changed, what evidence was produced, and what needs review?" required />

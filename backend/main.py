@@ -34,9 +34,12 @@ from app.services.outreach import build_outreach_packet, flyer_svg  # noqa: E402
 from app.services.roadmap import (  # noqa: E402
     append_activity,
     build_roadmap,
+    operator_token_configured,
     persistence_info,
     rate_limit as roadmap_rate_limit,
     read_activity,
+    valid_operator_token,
+    write_requires_operator_token,
 )  # noqa: E402
 
 app = FastAPI(title="NourishOS API", version="prototype.v0.1")
@@ -337,6 +340,11 @@ def post_roadmap_activity(req: RoadmapActivityRequest, request: Request):
             else "Roadmap activity writes are disabled outside demo/development mode"
         )
         raise HTTPException(403, detail)
+    if write_requires_operator_token(req.type):
+        if not operator_token_configured():
+            raise HTTPException(403, "Roadmap status, progress and approval events require ROADMAP_OPERATOR_TOKEN to be configured")
+        if not valid_operator_token(request.headers.get("authorization")):
+            raise HTTPException(401, "Valid bearer operator token required for status, progress and approval activity")
     client_host = request.client.host if request.client else "unknown"
     if not roadmap_rate_limit(client_host):
         raise HTTPException(429, "Roadmap activity rate limit reached; retry in a minute")

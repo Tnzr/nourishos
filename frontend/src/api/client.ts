@@ -127,11 +127,14 @@ export interface RoadmapActivityInput {
   details?: Record<string, unknown>;
 }
 
-export async function postRoadmapActivity(input: RoadmapActivityInput): Promise<Result<RoadmapActivityPostResponse>> {
+export async function postRoadmapActivity(input: RoadmapActivityInput, operatorToken = ""): Promise<Result<RoadmapActivityPostResponse>> {
   try {
     const res = await fetch(`${BASE}/api/roadmap/activity`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...(operatorToken ? { Authorization: `Bearer ${operatorToken}` } : {}),
+      },
       body: JSON.stringify({ node: "", details: {}, ...input }),
     });
     if (!res.ok) {

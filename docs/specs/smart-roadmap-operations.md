@@ -15,6 +15,7 @@ Operating principles:
 - **External actions remain human-review-gated.** External communications, petition delivery, publication, funding commitments, and partner commitments are not automated.
 - **Sentinel is read-only.** It reports issues; it never mutates state.
 - **Writes fail closed when persistence is uncertain.** If `ROADMAP_DATABASE_URL` is configured before database-backed persistence exists, writes are disabled rather than silently falling back to JSONL.
+- **State/progress/approval writes require operator authentication.** Configure `ROADMAP_OPERATOR_TOKEN` and send it as a bearer token. When no token is configured, only generic `note` writes are available in the local demo; once configured, all writes require it.
 
 ## 2. Architecture overview
 
@@ -69,13 +70,13 @@ Routes are implemented in `backend/main.py`; roadmap behavior is in `app/service
 | GET | `/api/roadmap` | Read roadmap structure and effective read-time overlay | Read-only |
 | GET | `/api/roadmap/readiness` | Read readiness gates | Read-only |
 | GET | `/api/roadmap/activity` | Read activity feed | Read-only |
-| POST | `/api/roadmap/activity` | Append validated activity event | Mutates append-only activity; write-gated and validated; only validated `node_status` can affect effective node state |
+| POST | `/api/roadmap/activity` | Append validated activity event | Mutates append-only activity; write-gated, bearer-token protected for state/progress/approval events, and validated; only validated `node_status` can affect effective node state |
 | GET | `/api/roadmap/architecture` | Read schema, node/edge types, activity model, persistence mode, endpoint list and review boundary | Read-only |
 | GET | `/api/roadmap/sentinel` | Read Sentinel report | Read-only; Sentinel never mutates state |
 
 ## 5. Activity event conventions
 
-POST JSON body fields are exactly: `type`, `node`, `actor`, `text`, `details`.
+POST JSON body fields are exactly: `type`, `node`, `actor`, `text`, `details`. State/progress/approval events require `Authorization: Bearer $ROADMAP_OPERATOR_TOKEN`; once `ROADMAP_OPERATOR_TOKEN` is configured, all writes require it.
 
 | Field | Convention |
 |---|---|
@@ -108,6 +109,7 @@ Use environment placeholders; never put secrets in the payload. Replace placehol
 ```bash
 curl -sS -X POST "$NOURISHOS_BASE_URL/api/roadmap/activity" \
   -H 'Content-Type: application/json' \
+  -H "Authorization: Bearer $ROADMAP_OPERATOR_TOKEN" \
   --data '{
     "type": "node_status",
     "node": "tech-roadmap-system",
@@ -124,7 +126,7 @@ curl -sS -X POST "$NOURISHOS_BASE_URL/api/roadmap/activity" \
   }'
 ```
 
-Writes are enabled by default only in demo/development mode. Outside demo, set `ROADMAP_ACTIVITY_WRITE=true` deliberately. If `ROADMAP_DATABASE_URL` is configured, writes currently remain disabled because database persistence is future work. `ROADMAP_ACTIVITY_PATH` can relocate the JSONL file.
+Writes are enabled by default only in demo/development mode. Outside demo, set `ROADMAP_ACTIVITY_WRITE=true` deliberately. Configure `ROADMAP_OPERATOR_TOKEN` for state/progress/approval writes and for all writes in shared deployments. If `ROADMAP_DATABASE_URL` is configured, writes currently remain disabled because database persistence is future work. `ROADMAP_ACTIVITY_PATH` can relocate the JSONL file.
 
 ## 8. How to add or revise roadmap nodes/edges safely
 
@@ -143,7 +145,7 @@ Writes are enabled by default only in demo/development mode. Outside demo, set `
 - Activity and audit are separate. Security-sensitive audit events are restricted and are not part of this feed.
 - Do not put secrets, credentials, restricted audit data, or unnecessary personal data into activity payloads.
 - POST `details` validation rejects non-string keys, NaN/Infinity, null bytes and deep/oversized objects. Unknown top-level `node` ids are rejected separately. `node_status` details support only `status`, `scaffold_pct`, `exit_status`, `evidence_text`, `evidence_url`, and `note`.
-- Activity writes are process-rate-limited (30 per minute per client by default) as abuse protection for the unauthenticated demo.
+- Activity writes are process-rate-limited (30 per minute per client by default). Generic local-demo `note` writes may be unauthenticated only when no operator token is configured; state/progress/approval writes always require `ROADMAP_OPERATOR_TOKEN`.
 - Readiness gates use explicit activity conventions; absence of evidence is not a pass.
 - Sentinel is read-only and reports issues without mutating state.
 - Future database-backed persistence must fail closed on write errors or misconfiguration; it must not silently fall back to JSONL.
@@ -153,6 +155,7 @@ Writes are enabled by default only in demo/development mode. Outside demo, set `
 - Current persistence is a development fallback: `data/runtime/roadmap-activity.jsonl`. It is an append-only operational stream overlaid at read time and is **not** a production system of record.
 - No database is configured in the current implementation. Future database-backed persistence is future work.
 - Writes are enabled by default only in demo/development mode. Outside demo, require `ROADMAP_ACTIVITY_WRITE=true`.
+- Configure `ROADMAP_OPERATOR_TOKEN` as an environment secret, never in the repository or activity payloads. State/progress/approval writes require it; once configured, every activity write requires the bearer token.
 - `ROADMAP_ACTIVITY_PATH` can relocate the JSONL file.
 - If `ROADMAP_DATABASE_URL` is configured before database persistence exists, writes fail closed rather than silently falling back.
 - UI polling is every 15 seconds; activity composer submissions append without a full-page reload.
@@ -164,7 +167,7 @@ Writes are enabled by default only in demo/development mode. Outside demo, set `
 |---|---|
 | UI not showing latest activity | Wait for 15-second poll or refresh; verify `GET /api/roadmap/activity`; check UI view is `?view=roadmap`. |
 | POST activity rejected | Validate body fields are exactly `type`, `node`, `actor`, `text`, `details`; use known node id; remove non-string keys, NaN/Infinity, null bytes, deep/oversized objects. |
-| POST activity forbidden/disabled | Confirm demo/development mode, or set `ROADMAP_ACTIVITY_WRITE=true` deliberately outside demo. If `ROADMAP_DATABASE_URL` is configured, writes intentionally fail closed until database persistence exists. Check `ROADMAP_ACTIVITY_PATH`. |
+| POST activity forbidden/disabled | Confirm demo/development mode, or set `ROADMAP_ACTIVITY_WRITE=true` deliberately outside demo. If `ROADMAP_DATABASE_URL` is configured, writes intentionally fail closed until database persistence exists. Check `ROADMAP_ACTIVITY_PATH`. For state/progress/approval events, configure and send `ROADMAP_OPERATOR_TOKEN` as a bearer token. |
 | Node state not changing | Generic activity does not alter state. Use validated `node_status`; check the latest validated event. |
 | `node_status` rejected | Use only `status`, `scaffold_pct`, `exit_status`, `evidence_text`, `evidence_url`, `note` in `details`. |
 | Sentinel reports schema errors | Fix `roadmap/nourishos-agentic-roadmap.yaml`; do not edit generated projections. |

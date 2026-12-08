@@ -302,6 +302,7 @@ export interface RoadmapPersistence {
   label: string;
   path: string;
   write_enabled: boolean;
+  operator_token_configured: boolean;
   database_configured: boolean;
   fail_closed_when_database_configured: boolean;
 }
