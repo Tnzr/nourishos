@@ -9,6 +9,10 @@
 - [Business plan PDF](business-plan/NourishOS-Business-Plan.pdf) — print-ready export.
 - [Development plan](development-plan/nourishos-development-plan.md) — implementation-ready roadmap referencing the white paper.
 - [Development plan PDF](development-plan/NourishOS-Development-Plan.pdf) — print-ready export.
+- [Smart agentic roadmap](development-plan/nourishos-smart-agentic-roadmap.md) — post-hackathon operating roadmap for technical, venture, social-initiative and agentic-marketing development.
+- [Canonical agentic roadmap](../roadmap/nourishos-agentic-roadmap.yaml) — machine-readable nodes, dependencies, evidence labels and readiness gates.
+- [Generated roadmap projection](../roadmap/nourishos-agentic-roadmap.generated.md) — Mermaid/table projection generated from the canonical YAML.
+- [Interactive smart roadmap operations guide](specs/smart-roadmap-operations.md) — live API/UI, activity overlay, Sentinel, persistence, safety gates and operator/agent instructions.
 
 ## Implementation handoff
 

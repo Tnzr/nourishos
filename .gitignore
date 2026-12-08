@@ -14,3 +14,7 @@ frontend/node_modules/
 frontend/dist/ 
 __pycache__/ 
 .venv/
+
+# Runtime development fallback stores; never commit operator activity
+data/runtime/
+frontend/tsconfig.tsbuildinfo

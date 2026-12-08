@@ -2,6 +2,20 @@
 
 Implementation decisions and cross-agent integration points. Newest first.
 
+## 2026-12-08 — Interactive smart agentic roadmap integration
+
+**Created/integrated:**
+
+- `app/services/roadmap.py` — canonical YAML loader, evidence-state computation, activity overlay, append-only JSONL development fallback, conservative readiness-gate evaluation and read-only Sentinel assembly.
+- `backend/main.py` — `GET /api/roadmap`, `/api/roadmap/readiness`, `/api/roadmap/activity`, `/api/roadmap/architecture`, `/api/roadmap/sentinel`, plus validated/rate-limited `POST /api/roadmap/activity`.
+- `frontend/src/components/RoadmapPage.tsx` — integrated top-level `/?view=roadmap` UI with horizon lanes, dependency edges, filters, clickable inspector, readiness gates, Sentinel, activity composer and live polling.
+- `docs/specs/smart-roadmap-operations.md` — operator/agent runbook for the roadmap system.
+- `tests/test_smart_roadmap_api.py` — projection, overlay, validation, malformed-activity and fail-closed persistence regressions.
+
+**Decision:** canonical YAML remains the structural source of truth; runtime operational activity is a separate append-only overlay. `node_status` is the only event type allowed to change effective status/scaffold/exit fields at read time. Generic activity is informational. This avoids silent divergence between planning structure and operational progress while still letting agents update the roadmap automatically.
+
+**Boundary:** JSONL is a development fallback only. `ROADMAP_DATABASE_URL` currently disables writes fail-closed because database-backed persistence is future work. Sentinel reports but never mutates state. External communications, petitions, publication and commitments remain human-review-gated.
+
 ## 2026-12-05 — Product pivot: React + FastAPI becomes the primary demo surface
 
 Scope per dispatch: React/TS frontend (`frontend/`), FastAPI backend (`backend/`),

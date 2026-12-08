@@ -51,6 +51,9 @@ The demo currently runs from a frozen real-data public extract unless live Snowf
 | [Business plan PDF](docs/business-plan/NourishOS-Business-Plan.pdf) | Print-ready export |
 | [Development plan](docs/development-plan/nourishos-development-plan.md) | Implementation roadmap referencing the white paper |
 | [Development plan PDF](docs/development-plan/NourishOS-Development-Plan.pdf) | Print-ready export |
+| [Smart agentic roadmap](docs/development-plan/nourishos-smart-agentic-roadmap.md) | Post-hackathon technical, venture, community and agentic-marketing operating roadmap |
+| [Canonical agentic roadmap](roadmap/nourishos-agentic-roadmap.yaml) | Machine-readable source of truth for nodes, dependencies, evidence and readiness gates |
+| [Interactive roadmap operations](docs/specs/smart-roadmap-operations.md) | Live `/?view=roadmap` app operations, activity overlay, Sentinel, persistence and safety gates |
 | [Implementation specs](docs/specs/README.md) | Product, architecture, Snowflake, Gemma, UX and validation requirements |
 | [OpenMel dispatch](docs/specs/openmel-dispatch.md) | Multi-agent workstream ownership and sequencing |
 | [Hackathon roadmap](roadmap/hackathon-plan.yaml) | Machine-readable execution plan |
@@ -107,8 +110,8 @@ nourishos/
 ├── presentation/          # pitch deck source and PowerPoint
 ├── prompts/               # AI system prompts and guardrails
 ├── prototype/             # setup instructions
-├── roadmap/               # machine-readable hackathon execution plan
-├── scripts/               # documentation/diagram generation utilities
+├── roadmap/               # machine-readable hackathon and post-hackathon agentic roadmaps
+├── scripts/               # documentation/diagram/roadmap generation utilities
 └── sql/                   # Snowflake schemas, tables and app views
 ```
 

@@ -91,22 +91,31 @@ export default function MapView({ tracts, activeLayer, selectedId, onSelect }: P
 
   useEffect(() => {
     if (map.current || !mapRef.current) return;
-    map.current = new maplibregl.Map({
+    const instance = new maplibregl.Map({
       container: mapRef.current,
       style: STYLE,
       center: [-80.42, 25.72],
       zoom: 9.6,
       attributionControl: false,
     });
-    (window as unknown as { __nourishosMap?: MLMap }).__nourishosMap = map.current;
-    map.current.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
-    map.current.addControl(
+    map.current = instance;
+    (window as unknown as { __nourishosMap?: MLMap }).__nourishosMap = instance;
+    instance.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
+    instance.addControl(
       new maplibregl.AttributionControl({ compact: true }),
       "bottom-left",
     );
-    map.current.on("load", () => {
+    instance.on("load", () => {
       dataReady.current = true;
     });
+    return () => {
+      dataReady.current = false;
+      handlersBound.current = false;
+      const globalWindow = window as unknown as { __nourishosMap?: MLMap };
+      if (globalWindow.__nourishosMap === instance) delete globalWindow.__nourishosMap;
+      instance.remove();
+      if (map.current === instance) map.current = null;
+    };
   }, []);
 
   useEffect(() => {

@@ -31,6 +31,16 @@ from app.services.ai_planner import LANGS, STAKEHOLDERS, get_planner  # noqa: E4
 from app.services.data_provider import get_provider  # noqa: E402
 from app.services.evidence_pack import build_evidence_pack  # noqa: E402
 from app.services.outreach import build_outreach_packet, flyer_svg  # noqa: E402
+from app.services.roadmap import (  # noqa: E402
+    append_activity,
+    build_roadmap,
+    operator_token_configured,
+    persistence_info,
+    rate_limit as roadmap_rate_limit,
+    read_activity,
+    valid_operator_token,
+    write_requires_operator_token,
+)  # noqa: E402
 
 app = FastAPI(title="NourishOS API", version="prototype.v0.1")
 app.add_middleware(
@@ -194,6 +204,14 @@ class PlanRequest(BaseModel):
     language: str = "en"
 
 
+class RoadmapActivityRequest(BaseModel):
+    type: str = Field(min_length=2, max_length=80)
+    node: str = Field(default="", max_length=120)
+    actor: str = Field(min_length=1, max_length=120)
+    text: str = Field(min_length=1, max_length=1000)
+    details: dict = Field(default_factory=dict)
+
+
 # Plan generation can call a paid inference endpoint when Gemma is configured.
 # Cache repeat requests and apply a conservative process-local rate limit so the
 # unauthenticated hackathon demo cannot be used to drain operator quota.
@@ -243,6 +261,102 @@ def plan(req: PlanRequest, request: Request):
     if len(PLAN_CACHE) < 1000 and "gemma_error" not in meta:
         PLAN_CACHE[cache_key] = result
     return result
+
+
+@app.get("/api/roadmap")
+def roadmap():
+    return build_roadmap(provider.mode)
+
+
+@app.get("/api/roadmap/readiness")
+def roadmap_readiness():
+    data = build_roadmap(provider.mode, activity_limit=20)
+    return {
+        "generated_at": data["generated_at"],
+        "readiness_gates": data["readiness_gates"],
+        "sentinel_counts": data["sentinel"]["counts"],
+    }
+
+
+@app.get("/api/roadmap/architecture")
+def roadmap_architecture():
+    data = build_roadmap(provider.mode, activity_limit=5)
+    return {
+        "schema_version": data["schema_version"],
+        "canonical_source": data["canonical_source"],
+        "node_kinds": sorted({node["kind"] for node in data["nodes"]}),
+        "edge_types": sorted({edge["type"] for edge in data["edges"]}),
+        "activity_model": data["activity_model"],
+        "persistence": data["activity"]["persistence"],
+        "endpoints": [
+            "GET /api/roadmap",
+            "GET /api/roadmap/readiness",
+            "GET /api/roadmap/activity",
+            "POST /api/roadmap/activity",
+            "GET /api/roadmap/architecture",
+            "GET /api/roadmap/sentinel",
+        ],
+        "review_boundary": "Agents may report progress and prepare artifacts; external communications, petitions, publication and commitments remain human-approved.",
+    }
+
+
+@app.get("/api/roadmap/sentinel")
+def roadmap_sentinel():
+    return build_roadmap(provider.mode, activity_limit=5)["sentinel"]
+
+
+@app.get("/api/roadmap/activity")
+def roadmap_activity(limit: int = 100, node: str = "", type: str = "", actor: str = "", q: str = ""):
+    events, errors = read_activity()
+    filtered = []
+    needle = q.lower().strip()
+    for event in reversed(events):
+        if node and event.get("node") != node:
+            continue
+        if type and event.get("type") != type:
+            continue
+        if actor and event.get("actor") != actor:
+            continue
+        if needle and needle not in (event.get("text", "") + " " + event.get("type", "")).lower():
+            continue
+        filtered.append(event)
+        if len(filtered) >= max(1, min(limit, 500)):
+            break
+    return {
+        "events": filtered,
+        "count": len(events),
+        "errors": errors,
+        "persistence": persistence_info(provider.mode),
+    }
+
+
+@app.post("/api/roadmap/activity", status_code=201)
+def post_roadmap_activity(req: RoadmapActivityRequest, request: Request):
+    info = persistence_info(provider.mode)
+    if not info["write_enabled"]:
+        detail = (
+            "Roadmap activity writes are disabled fail-closed because a database is configured but database persistence is not implemented"
+            if info.get("database_configured")
+            else "Roadmap activity writes are disabled outside demo/development mode"
+        )
+        raise HTTPException(403, detail)
+    client_host = request.client.host if request.client else "unknown"
+    if write_requires_operator_token(req.type):
+        if not roadmap_rate_limit(client_host, bucket="auth_attempt"):
+            raise HTTPException(429, "Roadmap authentication rate limit reached; retry in a minute")
+        if not operator_token_configured():
+            raise HTTPException(403, "Roadmap status, progress and approval events require ROADMAP_OPERATOR_TOKEN to be configured")
+        if not valid_operator_token(request.headers.get("authorization")):
+            raise HTTPException(401, "Valid bearer operator token required for status, progress and approval activity")
+    if not roadmap_rate_limit(client_host):
+        raise HTTPException(429, "Roadmap activity rate limit reached; retry in a minute")
+    try:
+        event = append_activity(req.type, req.node, req.actor, req.text, req.details)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    except OSError as exc:
+        raise HTTPException(503, f"Activity store unavailable: {exc.__class__.__name__}") from exc
+    return {"event": event, "persistence": info, "review_boundary": "operational activity only; not a security audit log"}
 
 
 # Static hosting of the built frontend (npm run build) — one process serves the

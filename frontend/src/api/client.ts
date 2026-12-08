@@ -9,6 +9,9 @@ import type {
   LeadsResponse,
   OutreachPacket,
   PlanResponse,
+  RoadmapActivityPostResponse,
+  RoadmapActivityResponse,
+  SmartRoadmap,
   Summary,
   TractCollection,
 } from "./types";
@@ -100,7 +103,59 @@ export const api = {
       }
       return raw as unknown as OutreachPacket;
     }),
+
+  roadmap: () =>
+    request<SmartRoadmap>("/api/roadmap", (raw) => {
+      if (!isRecord(raw) || raw.schema_version !== "nourishos.smart_roadmap.v1" || !Array.isArray(raw.nodes)) {
+        throw new Error("bad smart roadmap payload");
+      }
+      return raw as unknown as SmartRoadmap;
+    }),
+
+  roadmapActivity: (limit = 100) =>
+    request<RoadmapActivityResponse>(`/api/roadmap/activity?limit=${limit}`, (raw) => {
+      if (!isRecord(raw) || !Array.isArray(raw.events)) throw new Error("bad roadmap activity payload");
+      return raw as unknown as RoadmapActivityResponse;
+    }),
 };
+
+export interface RoadmapActivityInput {
+  type: string;
+  node?: string;
+  actor: string;
+  text: string;
+  details?: Record<string, unknown>;
+}
+
+export async function postRoadmapActivity(input: RoadmapActivityInput, operatorToken = ""): Promise<Result<RoadmapActivityPostResponse>> {
+  try {
+    const res = await fetch(`${BASE}/api/roadmap/activity`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(operatorToken ? { Authorization: `Bearer ${operatorToken}` } : {}),
+      },
+      body: JSON.stringify({ node: "", details: {}, ...input }),
+    });
+    if (!res.ok) {
+      let detail = res.statusText;
+      try {
+        const body = (await res.json()) as { detail?: string };
+        if (body?.detail) detail = body.detail;
+      } catch {
+        /* non-JSON error body */
+      }
+      return err({ tag: "http", status: res.status, detail });
+    }
+    const raw: unknown = await res.json();
+    if (!isRecord(raw) || !isRecord(raw.event)) {
+      return err({ tag: "decode", detail: "bad roadmap activity response" });
+    }
+    return ok(raw as unknown as RoadmapActivityPostResponse);
+  } catch (e) {
+    return err({ tag: "network", detail: e instanceof Error ? e.message : String(e) });
+  }
+}
 
 /** POST variant; the helper above is GET-only so plan keeps its own call. */
 export type { PlanResponse };

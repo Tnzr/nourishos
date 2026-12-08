@@ -2,6 +2,22 @@
 
 Hackathon validation evidence. Newest first. Every claim lists how it was checked.
 
+## 2026-12-08 — Interactive smart agentic roadmap
+
+**Added:** the canonical smart roadmap is now a live application surface rather than only static documentation. `GET /api/roadmap` projects `roadmap/nourishos-agentic-roadmap.yaml` with effective activity overlays; `POST /api/roadmap/activity` appends validated operational events; readiness gates, architecture metadata and a read-only Sentinel are exposed through `/api/roadmap/*`. The React top-level **Smart roadmap** view (`/?view=roadmap`) renders KPI cards, filters, horizon lanes, typed dependency edges, clickable node inspectors, measured-evidence state, gates, Sentinel findings, activity composer and recent activity with expandable metadata.
+
+**Verified (commands + outputs observed):**
+
+- `pytest tests -q` → **39 passed**, including roadmap schema, malformed-edge, activity-validation, overlay-progress, fail-closed database-configuration and Sentinel regression coverage.
+- `cd frontend && npm run build` → strict TypeScript + Vite production build green.
+- Live endpoint sweep on `127.0.0.1:8000`: `/api/roadmap`, `/api/roadmap/readiness`, `/api/roadmap/activity`, `/api/roadmap/architecture` and `/api/roadmap/sentinel` all returned HTTP 200 JSON; roadmap contained 25 nodes and 28 edges.
+- Browser verification through Playwright at `/?view=roadmap`: **25 node cards rendered**, **28 dependency edges rendered**, first node inspector opened with 4 measured evidence entries, and a UI-submitted activity note appeared in the feed without a full-page reload.
+- Rendered evidence capture: `assets/screenshots/roadmap_smart_view.png`.
+
+**Persistence boundary:** no database is configured, so roadmap activity uses `data/runtime/roadmap-activity.jsonl` as a clearly labeled development fallback and not a production system of record. If `ROADMAP_DATABASE_URL` is configured before database persistence exists, writes intentionally fail closed instead of silently diverging.
+
+**Review-hardening follow-up:** after Devin Review, the backend regression suite is **46/46 passing**. Additional verified behavior: activity overlay/readiness evaluation uses full JSONL history rather than truncating at 5,000 events; Unicode U+2028/U+2029 activity content round-trips; invalid canonical YAML returns a Sentinel diagnostic instead of a server error; `MapView` releases its MapLibre instance on view switches; empty `ROADMAP_ACTIVITY_WRITE` is treated as unset; campaign flyer evidence links to an existing artifact; and unauthenticated `node_status`/progress writes are rejected. In a no-token local demo, generic `note` writes remain available; once `ROADMAP_OPERATOR_TOKEN` is configured, all activity writes require bearer authentication, with case-insensitive bearer parsing and Unicode-safe token comparison. All token-checking authentication attempts are rate-limited before verification; accepted writes are additionally rate-limited.
+
 ## 2026-12-05 — Agentic outreach packet + QR flyer prototype
 
 **Added:** `/api/outreach/{geoid}` generates an evidence-bound outreach packet for any tract: investment thesis, transparent scenario benefit-cost screening, seeded institutions/NGOs/community networks, outreach email/call script, petition draft, deep link, QR code and personalized SVG flyer. `/api/outreach/{geoid}/flyer.svg` serves the print-ready flyer artifact.
