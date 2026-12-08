@@ -133,13 +133,15 @@ def validate_node_status_details(details):
             raise ValueError("scaffold_pct must be an integer from 0 to 100")
 
 
-def read_activity(limit=5000):
+def read_activity(limit=None):
     path = activity_path()
     events, errors = [], []
     if not path.exists():
         return events, errors
     try:
-        lines = path.read_text(encoding="utf-8").splitlines()[-limit:]
+        lines = path.read_text(encoding="utf-8").splitlines()
+        if limit is not None:
+            lines = lines[-limit:]
     except OSError as exc:
         return [], [f"activity store unreadable: {exc.__class__.__name__}"]
     for line_no, line in enumerate(lines, 1):

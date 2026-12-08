@@ -58,6 +58,25 @@ def test_append_activity_and_overlay_progress(tmp_path, monkeypatch):
     assert events[0]["ts"] >= events[1]["ts"]
 
 
+def test_overlay_uses_full_activity_history(tmp_path, monkeypatch):
+    path = tmp_path / "activity.jsonl"
+    first = {
+        "id": "first", "ts": "2026-01-01T00:00:00+00:00", "type": "node_status",
+        "node": "tech-roadmap-system", "actor": "pytest", "text": "initial progress",
+        "details": {"scaffold_pct": 66},
+    }
+    filler = {
+        "id": "filler", "ts": "2026-01-01T00:00:01+00:00", "type": "note",
+        "node": "", "actor": "pytest", "text": "unrelated note", "details": {},
+    }
+    lines = [json.dumps(first)] + [json.dumps({**filler, "id": f"filler-{i}"}) for i in range(5000)]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    monkeypatch.setenv("ROADMAP_ACTIVITY_PATH", str(path))
+    roadmap = client.get("/api/roadmap").json()
+    node = next(n for n in roadmap["nodes"] if n["id"] == "tech-roadmap-system")
+    assert node["effective_scaffold_pct"] == 66
+
+
 def test_activity_rejects_invalid_details_and_unknown_node(tmp_path, monkeypatch):
     monkeypatch.setenv("ROADMAP_ACTIVITY_PATH", str(tmp_path / "activity.jsonl"))
     from app.services.roadmap import validate_details
