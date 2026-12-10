@@ -9,6 +9,7 @@ from pptx.util import Inches, Pt
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "presentation" / "NourishOS-VC-Conference-Pitch-Deck.pptx"
+TECH_CREST = ROOT / "brand" / "Pioneer_Innovations_Tech_Crest.png"
 
 SLIDE_W = 13.333
 SLIDE_H = 7.5
@@ -20,8 +21,8 @@ C = {
     "ink": RGBColor(245, 243, 232),
     "muted": RGBColor(174, 193, 181),
     "dim": RGBColor(118, 143, 130),
-    "green": RGBColor(67, 184, 126),
-    "green_dark": RGBColor(32, 113, 79),
+    "green": RGBColor(20, 160, 138),
+    "green_dark": RGBColor(14, 124, 102),
     "lime": RGBColor(176, 218, 92),
     "orange": RGBColor(230, 154, 60),
     "blue": RGBColor(86, 169, 213),
@@ -144,9 +145,10 @@ def add_bullets(slide, x, y, w, h, bullets, size=17, gap=8, color=None, bullet_c
             r2.font.color.rgb = color or C["ink"]
         else:
             p.text = "• " + item
-            p.font.size = Pt(size)
-            p.font.name = FONT
-            p.font.color.rgb = color or C["ink"]
+            for run in p.runs:
+                run.font.size = Pt(size)
+                run.font.name = FONT
+                run.font.color.rgb = color or C["ink"]
     return box
 
 
@@ -226,9 +228,8 @@ def build():
     # 1 — Title
     s = new_slide(prs)
     add_rect(s, 0, 0, 13.333, 7.5, C["bg"])
-    add_rect(s, 0.52, 0.48, 0.58, 0.58, C["green"], None, True)
-    add_text(s, 0.68, 0.59, 0.28, 0.28, "N", 17, C["white"], True, PP_ALIGN.CENTER)
-    add_text(s, 1.25, 0.57, 4.3, 0.3, "PIONEER INNOVATIONS COLLECTIVE", 10, C["muted"], True)
+    s.shapes.add_picture(str(TECH_CREST), Inches(0.52), Inches(0.43), Inches(0.68), Inches(0.68))
+    add_text(s, 1.35, 0.57, 4.3, 0.3, "PIONEER INNOVATIONS COLLECTIVE", 10, C["muted"], True)
     add_text(s, 0.62, 1.35, 6.1, 0.8, "NourishOS", 46, C["ink"], True)
     add_text(s, 0.65, 2.14, 5.95, 0.74, "Food Sovereignty Intelligence Platform", 22, C["lime"], True)
     add_text(
@@ -609,8 +610,7 @@ def build():
     s = new_slide(prs)
     add_title(s, "A venture studio for community-impact infrastructure", "Pioneer Innovations Collective connects engineering execution with socioeconomic-impact ventures.", 12)
     add_rect(s, 0.68, 1.55, 4.05, 4.75, C["panel"], C["line"], True)
-    add_rect(s, 0.98, 1.9, 0.72, 0.72, C["green"], None, True)
-    add_text(s, 1.17, 2.08, 0.34, 0.28, "B", 17, C["white"], True, PP_ALIGN.CENTER)
+    s.shapes.add_picture(str(TECH_CREST), Inches(0.98), Inches(1.86), Inches(0.82), Inches(0.82))
     add_text(s, 1.9, 1.93, 2.4, 0.42, "Bryan Garcia Rodriguez", 13.5, C["ink"], True)
     add_text(s, 1.9, 2.36, 2.25, 0.34, "Founder · Pioneer Innovations Collective", 8.9, C["muted"])
     add_bullets(
