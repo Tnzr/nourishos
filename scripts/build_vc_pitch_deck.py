@@ -83,13 +83,14 @@ def add_text(
     tf.vertical_anchor = valign
     p = tf.paragraphs[0]
     p.text = text
-    p.alignment = align
-    r = p.runs[0]
-    r.font.size = Pt(size)
-    r.font.bold = bold
-    r.font.italic = italic
-    r.font.name = font
-    r.font.color.rgb = color or C["ink"]
+    for paragraph in tf.paragraphs:
+        paragraph.alignment = align
+        for run in paragraph.runs:
+            run.font.size = Pt(size)
+            run.font.bold = bold
+            run.font.italic = italic
+            run.font.name = font
+            run.font.color.rgb = color or C["ink"]
     return box
 
 
