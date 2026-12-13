@@ -193,6 +193,7 @@ export interface CampaignAnalytics {
   intake_events_total: number;
   intake_by_medium: Record<string, number>;
   scan_to_intake_conversion_rate_pct: number | null;
+  conversion_scope: string;
   small_cell_threshold: number;
   small_cell_suppressed: boolean;
   privacy_note: string;

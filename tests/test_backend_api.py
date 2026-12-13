@@ -247,6 +247,26 @@ def test_campaign_analytics_computes_conversion_after_threshold(monkeypatch, tmp
     assert body["intake_by_medium"] == {"qr": 5}
 
 
+def test_campaign_analytics_excludes_packet_and_google_form_responses(monkeypatch, tmp_path):
+    monkeypatch.setenv("CAMPAIGN_EVENTS_PATH", str(tmp_path / "events.jsonl"))
+    monkeypatch.setenv("INTAKE_ACTIVITY_PATH", str(tmp_path / "intake.jsonl"))
+    monkeypatch.delenv("CAMPAIGN_EVENTS_DATABASE_URL", raising=False)
+    monkeypatch.delenv("INTAKE_DATABASE_URL", raising=False)
+    from app.services.campaigns import append_campaign_event, append_intake
+
+    payload = _intake_payload()
+    payload["campaign"]["utm_medium"] = "outreach_packet"
+    for _ in range(5):
+        append_campaign_event("12086011408", "google_form")
+        append_intake(payload)
+
+    body = client.get("/api/campaigns/12086011408/analytics").json()
+    assert body["scan_events_total"] == 5
+    assert body["scan_events_by_target"] == {"google_form": 5}
+    assert body["intake_events_total"] == 5
+    assert body["scan_to_intake_conversion_rate_pct"] is None
+
+
 def test_campaign_google_form_template(monkeypatch):
     monkeypatch.setenv(
         "GOOGLE_FORMS_INTAKE_URL",

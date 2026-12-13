@@ -412,15 +412,21 @@ def campaign_analytics(geoid, data_mode="demo"):
         return counts
 
     scan_total = len(scans)
+    native_scan_total = scans_by_target.get("native_intake", 0)
     intake_total = len(intakes)
+    qr_intake_total = sum(
+        1
+        for record in intakes
+        if (record.get("campaign") or {}).get("utm_medium") == "qr"
+    )
     small_cell_suppressed = any(
         count < PUBLIC_SMALL_CELL_THRESHOLD
         for counts in (scans_by_target, intake_by_medium)
         for count in counts.values()
     ) or 0 < intake_total < PUBLIC_SMALL_CELL_THRESHOLD
     conversion_rate = None
-    if scan_total >= PUBLIC_SMALL_CELL_THRESHOLD and intake_total >= PUBLIC_SMALL_CELL_THRESHOLD:
-        conversion_rate = round((intake_total / scan_total) * 100, 1)
+    if native_scan_total >= PUBLIC_SMALL_CELL_THRESHOLD and qr_intake_total >= PUBLIC_SMALL_CELL_THRESHOLD:
+        conversion_rate = round((qr_intake_total / native_scan_total) * 100, 1)
 
     return {
         "schema_version": "nourishos.campaign_analytics.v1",
@@ -431,9 +437,10 @@ def campaign_analytics(geoid, data_mode="demo"):
         "intake_events_total": intake_total,
         "intake_by_medium": public_counts(intake_by_medium),
         "scan_to_intake_conversion_rate_pct": conversion_rate,
+        "conversion_scope": "native_intake_qr_scans_to_native_intake_qr_submissions",
         "small_cell_threshold": PUBLIC_SMALL_CELL_THRESHOLD,
         "small_cell_suppressed": small_cell_suppressed,
-        "privacy_note": "Scan events contain no IP, user agent, referrer or identity. Intake medium breakdowns and conversion rates are suppressed until enough reports exist.",
+        "privacy_note": "Scan events contain no IP, user agent, referrer or identity. Conversion compares native-intake QR scans with native submissions carrying utm_medium=qr; Google Forms responses and outreach-packet clicks are not counted as QR conversions. Intake medium breakdowns and conversion rates are suppressed until enough reports exist.",
         "persistence": campaign_persistence_info(data_mode),
         "errors": scan_errors + intake_errors,
     }
