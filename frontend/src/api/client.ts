@@ -38,8 +38,7 @@ async function request<T>(path: string, decode: (raw: unknown) => T): Promise<Re
     if (!res.ok) {
       let detail = res.statusText;
       try {
-        const body = (await res.json()) as { detail?: string };
-        if (body?.detail) detail = body.detail;
+        detail = apiErrorDetail(await res.json(), detail);
       } catch {
         /* non-JSON error body */
       }
@@ -58,6 +57,21 @@ async function request<T>(path: string, decode: (raw: unknown) => T): Promise<Re
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null;
+
+function apiErrorDetail(body: unknown, fallback: string): string {
+  if (!isRecord(body) || body.detail === undefined) return fallback;
+  const detail = body.detail;
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail)) {
+    const parts = detail.map((item) => {
+      if (!isRecord(item) || typeof item.msg !== "string") return "Invalid request";
+      const loc = Array.isArray(item.loc) ? item.loc.filter((part) => typeof part === "string" || typeof part === "number").join(".") : "";
+      return loc ? `${loc}: ${item.msg}` : item.msg;
+    });
+    return parts.join("; ") || fallback;
+  }
+  return fallback;
+}
 
 export const api = {
   health: () =>
@@ -158,8 +172,7 @@ export async function postRoadmapActivity(input: RoadmapActivityInput, operatorT
     if (!res.ok) {
       let detail = res.statusText;
       try {
-        const body = (await res.json()) as { detail?: string };
-        if (body?.detail) detail = body.detail;
+        detail = apiErrorDetail(await res.json(), detail);
       } catch {
         /* non-JSON error body */
       }
@@ -185,8 +198,7 @@ export async function submitCommunityIntake(input: CommunityIntakeInput): Promis
     if (!res.ok) {
       let detail = res.statusText;
       try {
-        const body = (await res.json()) as { detail?: string };
-        if (body?.detail) detail = body.detail;
+        detail = apiErrorDetail(await res.json(), detail);
       } catch {
         /* non-JSON error body */
       }
