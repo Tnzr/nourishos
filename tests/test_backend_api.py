@@ -208,6 +208,18 @@ def test_campaign_links_default_to_native_intake_with_utm():
     assert "utm_" not in body["human_readable_fallback_url"]
 
 
+def test_scan_tracking_uses_api_origin_when_frontend_is_static(monkeypatch):
+    monkeypatch.setenv("PUBLIC_APP_BASE_URL", "https://nourishos.example.com")
+    monkeypatch.delenv("PUBLIC_API_BASE_URL", raising=False)
+    body = client.get("/api/campaigns/12086011408").json()
+    assert body["native_intake_url"].startswith("https://nourishos.example.com/")
+    assert body["scan_tracking_url"].startswith("http://testserver/api/campaigns/12086011408/scan")
+
+    monkeypatch.setenv("PUBLIC_API_BASE_URL", "https://api.example.com")
+    body = client.get("/api/campaigns/12086011408").json()
+    assert body["scan_tracking_url"] == "https://api.example.com/api/campaigns/12086011408/scan"
+
+
 def test_campaign_scan_redirect_records_minimal_event(monkeypatch, tmp_path):
     monkeypatch.setenv("CAMPAIGN_EVENTS_PATH", str(tmp_path / "events.jsonl"))
     monkeypatch.delenv("CAMPAIGN_EVENTS_DATABASE_URL", raising=False)

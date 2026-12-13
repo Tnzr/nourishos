@@ -113,12 +113,20 @@ def _append_query(url, params):
     return urlunparse(parsed._replace(query=urlencode(query)))
 
 
-def _safe_base_url(base_url):
-    base = (os.getenv("PUBLIC_APP_BASE_URL") or base_url or "").strip().rstrip("/")
+def _validated_base_url(base):
+    base = (base or "").strip().rstrip("/")
     parsed = urlparse(base)
     if parsed.scheme not in {"http", "https"} or not parsed.netloc:
-        base = "http://localhost:8000"
+        return "http://localhost:8000"
     return base
+
+
+def _safe_base_url(base_url):
+    return _validated_base_url(os.getenv("PUBLIC_APP_BASE_URL") or base_url)
+
+
+def _safe_api_base_url(base_url):
+    return _validated_base_url(os.getenv("PUBLIC_API_BASE_URL") or base_url)
 
 
 def campaign_metadata(geoid):
@@ -167,7 +175,8 @@ def build_campaign_links(geoid, base_url):
             google_url = _append_query(template, {"geoid": geoid, **utm})
     use_google = bool(google_url) and qr_target_mode() == "google_form"
     target = google_url if use_google else native
-    scan_tracking_url = f"{base}/api/campaigns/{geoid}/scan"
+    api_base = _safe_api_base_url(base_url)
+    scan_tracking_url = f"{api_base}/api/campaigns/{geoid}/scan"
     return {
         "schema_version": "nourishos.campaign_links.v1",
         "campaign_id": utm["utm_campaign"],

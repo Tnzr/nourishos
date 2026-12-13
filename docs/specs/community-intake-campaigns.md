@@ -50,7 +50,7 @@ utm_campaign=food_sovereignty_{geoid}
 utm_content=personalized_flyer
 ```
 
-Set `PUBLIC_APP_BASE_URL` to the public deployment origin before printing artifacts; otherwise the backend request origin is used.
+Set `PUBLIC_APP_BASE_URL` to the public frontend origin before printing artifacts; otherwise the backend request origin is used. Set `PUBLIC_API_BASE_URL` when the frontend is static and does not proxy `/api/*` to the FastAPI backend. QR scan tracking always uses the API origin (or backend request origin when unset), never the static frontend origin.
 
 ## Google Forms pilot configuration
 
@@ -114,7 +114,8 @@ Scan events contain only timestamp, event type, GEOID, campaign id, target type 
 
 ## Operator checklist before print or distribution
 
-- [ ] `PUBLIC_APP_BASE_URL` matches the public deployment hostname.
+- [ ] `PUBLIC_APP_BASE_URL` matches the public frontend hostname.
+- [ ] `PUBLIC_API_BASE_URL` matches the public API hostname when frontend and API are deployed separately.
 - [ ] QR scan opens the intended native intake or Google Form.
 - [ ] Printed fallback URL is human-readable and resolves.
 - [ ] Form consent language is visible before submission.
