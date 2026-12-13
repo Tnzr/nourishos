@@ -434,7 +434,14 @@ def campaign_analytics(geoid, data_mode="demo"):
         for count in counts.values()
     ) or 0 < intake_total < PUBLIC_SMALL_CELL_THRESHOLD
     conversion_rate = None
-    if native_scan_total >= PUBLIC_SMALL_CELL_THRESHOLD and qr_intake_total >= PUBLIC_SMALL_CELL_THRESHOLD:
+    intake_mediums_small_cell_safe = all(
+        count >= PUBLIC_SMALL_CELL_THRESHOLD for count in intake_by_medium.values()
+    )
+    if (
+        native_scan_total >= PUBLIC_SMALL_CELL_THRESHOLD
+        and qr_intake_total >= PUBLIC_SMALL_CELL_THRESHOLD
+        and intake_mediums_small_cell_safe
+    ):
         conversion_rate = round((qr_intake_total / native_scan_total) * 100, 1)
 
     return {
@@ -449,7 +456,7 @@ def campaign_analytics(geoid, data_mode="demo"):
         "conversion_scope": "native_intake_qr_scans_to_native_intake_qr_submissions",
         "small_cell_threshold": PUBLIC_SMALL_CELL_THRESHOLD,
         "small_cell_suppressed": small_cell_suppressed,
-        "privacy_note": "Scan events contain no IP, user agent, referrer or identity. Conversion compares native-intake QR scans with native submissions carrying utm_medium=qr; Google Forms responses and outreach-packet clicks are not counted as QR conversions. Intake medium breakdowns and conversion rates are suppressed until enough reports exist.",
+        "privacy_note": "Scan events contain no IP, user agent, referrer or identity. Conversion compares native-intake QR scans with native submissions carrying utm_medium=qr; Google Forms responses and outreach-packet clicks are not counted as QR conversions. Intake medium breakdowns and conversion rates are suppressed until every visible intake cohort has enough reports.",
         "persistence": campaign_persistence_info(data_mode),
         "errors": scan_errors + intake_errors,
     }
