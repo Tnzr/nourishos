@@ -3,6 +3,10 @@
  * throwing, so failures are values the UI must handle, never surprises.
  */
 import type {
+  CampaignLinks,
+  CommunityIntakeInput,
+  CommunityIntakeSubmitResponse,
+  CommunityIntakeSummary,
   EvidencePack,
   GeographyListItem,
   Health,
@@ -104,6 +108,20 @@ export const api = {
       return raw as unknown as OutreachPacket;
     }),
 
+  campaignLinks: (geoid: string) =>
+    request<CampaignLinks>(`/api/campaigns/${encodeURIComponent(geoid)}`, (raw) => {
+      if (!isRecord(raw) || raw.schema_version !== "nourishos.campaign_links.v1") {
+        throw new Error("bad campaign links");
+      }
+      return raw as unknown as CampaignLinks;
+    }),
+
+  intakeSummary: (geoid: string) =>
+    request<CommunityIntakeSummary>(`/api/intake/summary?geoid=${encodeURIComponent(geoid)}`, (raw) => {
+      if (!isRecord(raw) || typeof raw.total !== "number") throw new Error("bad intake summary");
+      return raw as unknown as CommunityIntakeSummary;
+    }),
+
   roadmap: () =>
     request<SmartRoadmap>("/api/roadmap", (raw) => {
       if (!isRecord(raw) || raw.schema_version !== "nourishos.smart_roadmap.v1" || !Array.isArray(raw.nodes)) {
@@ -152,6 +170,33 @@ export async function postRoadmapActivity(input: RoadmapActivityInput, operatorT
       return err({ tag: "decode", detail: "bad roadmap activity response" });
     }
     return ok(raw as unknown as RoadmapActivityPostResponse);
+  } catch (e) {
+    return err({ tag: "network", detail: e instanceof Error ? e.message : String(e) });
+  }
+}
+
+export async function submitCommunityIntake(input: CommunityIntakeInput): Promise<Result<CommunityIntakeSubmitResponse>> {
+  try {
+    const res = await fetch(`${BASE}/api/intake`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+    if (!res.ok) {
+      let detail = res.statusText;
+      try {
+        const body = (await res.json()) as { detail?: string };
+        if (body?.detail) detail = body.detail;
+      } catch {
+        /* non-JSON error body */
+      }
+      return err({ tag: "http", status: res.status, detail });
+    }
+    const raw: unknown = await res.json();
+    if (!isRecord(raw) || !isRecord(raw.submission) || typeof raw.submission.id !== "string") {
+      return err({ tag: "decode", detail: "bad intake response" });
+    }
+    return ok(raw as unknown as CommunityIntakeSubmitResponse);
   } catch (e) {
     return err({ tag: "network", detail: e instanceof Error ? e.message : String(e) });
   }

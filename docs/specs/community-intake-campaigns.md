@@ -1,0 +1,124 @@
+# Community Intake and Campaign QR/UTM Operations
+
+Status: prototype implementation, development fallback only  
+Schema versions: `nourishos.campaign_links.v1`, `nourishos.community_intake.v1`, `nourishos.community_intake_summary.v1`
+
+## Purpose
+
+NourishOS campaign artifacts should convert awareness into structured, consented community participation without autonomous outreach or invasive tracking. The implementation connects:
+
+1. a personalized flyer/QR artifact;
+2. a testable scan target with UTM campaign metadata;
+3. a native community-intake form, or an operator-configured Google Forms pilot link;
+4. append-only intake persistence with explicit consent and data minimization;
+5. aggregate-only response counts that do not expose free text or contact details.
+
+## Runtime flow
+
+```mermaid
+flowchart LR
+    Flyer[Personalized flyer + QR] --> Scan[Scan or typed fallback URL]
+    Scan --> Target{Configured target}
+    Target -->|default| Native[Native React intake]
+    Target -->|pilot option| Google[Prefilled Google Form]
+    Native --> API[POST /api/intake]
+    API --> Validate[Validate GEOID, type, language, consent, contact permission]
+    Validate --> Store[(data/runtime/community-intake.jsonl<br/>development fallback)]
+    Store --> Summary[GET /api/intake/summary<br/>aggregate counts only]
+    Google --> Sheets[Google Forms/Sheets pilot sink<br/>manual or future sync]
+```
+
+## QR and UTM contract
+
+`GET /api/campaigns/{geoid}` returns deterministic links:
+
+- `native_intake_url`: native intake URL including `utm_source`, `utm_medium`, `utm_campaign`, `utm_content` and `intake=1`.
+- `human_readable_fallback_url`: shorter native URL without UTM parameters, suitable for print.
+- `google_form_url`: present only when `GOOGLE_FORMS_INTAKE_URL` is configured.
+- `qr_target_type`: `native_intake` by default, or `google_form` when explicitly configured.
+- `review_boundary`: operators must test links before print; NourishOS never auto-submits forms.
+
+Default UTM shape:
+
+```text
+utm_source=nourishos
+utm_medium=qr
+utm_campaign=food_sovereignty_{geoid}
+utm_content=personalized_flyer
+```
+
+Set `PUBLIC_APP_BASE_URL` to the public deployment origin before printing artifacts; otherwise the backend request origin is used.
+
+## Google Forms pilot configuration
+
+The native form is the default because it stores consent and campaign metadata directly. For a fast partner pilot, Google Forms can be used as the scan target:
+
+1. Create the Google Form with fields for geography/campaign, intake type, language, message, consent, optional contact permission and optional contact.
+2. Build a prefilled link in Google Forms.
+3. Replace dynamic prefill values with placeholders supported by NourishOS:
+   - `{geoid}`
+   - `{utm_source}`
+   - `{utm_medium}`
+   - `{utm_campaign}`
+   - `{utm_content}`
+4. Set the template in `.env`, for example:
+
+```bash
+GOOGLE_FORMS_INTAKE_URL='https://docs.google.com/forms/d/e/FORM_ID/viewform?usp=pp_url&entry.123={geoid}&entry.456={utm_campaign}'
+CAMPAIGN_QR_TARGET=google_form
+```
+
+5. Scan the generated flyer QR in a test environment and confirm the correct form opens with the expected prefill values before printing.
+
+NourishOS does not submit Google Forms on behalf of residents. Response synchronization from Sheets/Forms remains a future integration; the current Google path is a scan target/pilot sink only.
+
+## Native intake schema
+
+`POST /api/intake` accepts:
+
+| Field | Rule |
+| --- | --- |
+| `geography_id` | required 11-digit tract GEOID string |
+| `intake_type` | `resident_need`, `organizer_interest`, `business_interest`, `asset_report` or `problem_report` |
+| `language` | `en`, `es` or `ht` metadata |
+| `message` | required 10–1200 printable chars; no null bytes |
+| `community_role` | optional, max 120 chars |
+| `contact` | optional, max 160 chars; rejected unless `contact_permission=true` |
+| `contact_permission` | explicit permission for human follow-up |
+| `consent_to_use` | must be true |
+| `campaign` | optional UTM object using constrained campaign characters |
+
+The API response deliberately omits `message` and `contact`. It returns only submission id, timestamp, review state, geography, intake type and language.
+
+## Privacy and persistence boundary
+
+- Development persistence is `data/runtime/community-intake.jsonl`, ignored by git.
+- This is not a production system of record or security audit log.
+- Setting `INTAKE_DATABASE_URL` currently disables writes fail-closed because database-backed persistence is not implemented.
+- `GET /api/intake/summary?geoid=...` exposes aggregate counts only, never free text or contact fields.
+- Contact is optional, stored only with explicit permission, and should be minimized or avoided in pilot materials unless follow-up is genuinely required.
+- There is no public export endpoint for free text or contact data in this prototype.
+- Retention, deletion requests, operator export, access control and anti-spam review queues remain required production hardening.
+
+## Operator checklist before print or distribution
+
+- [ ] `PUBLIC_APP_BASE_URL` matches the public deployment hostname.
+- [ ] QR scan opens the intended native intake or Google Form.
+- [ ] Printed fallback URL is human-readable and resolves.
+- [ ] Form consent language is visible before submission.
+- [ ] The artifact has one primary call to action.
+- [ ] A human has reviewed the flyer copy, local evidence and target geography.
+- [ ] No autonomous outreach, petition delivery or publication is implied.
+
+## Implemented validation
+
+Backend tests cover:
+
+- default native QR target with UTM metadata;
+- Google Forms prefilled-template substitution;
+- human-readable fallback URL shape;
+- intake write round trip in an isolated JSONL file;
+- aggregate summary privacy boundary;
+- contact rejection without explicit permission;
+- fail-closed behavior when `INTAKE_DATABASE_URL` is configured;
+- flyer SVG inclusion of evidence/review messaging and typed fallback URL.

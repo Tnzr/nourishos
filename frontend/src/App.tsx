@@ -6,6 +6,7 @@ import MapView from "./components/MapView";
 import LayerPanel from "./components/LayerPanel";
 import DetailPanel from "./components/DetailPanel";
 import RoadmapPage from "./components/RoadmapPage";
+import CommunityIntakePage from "./components/CommunityIntakePage";
 
 export default function App() {
   const [health, setHealth] = useState<Health | null>(null);
@@ -17,15 +18,16 @@ export default function App() {
     const want = new URLSearchParams(window.location.search).get("layer");
     return LAYERS.find((l) => l.short.toLowerCase().replace(/\s+/g, "-") === want) ?? LAYERS[0];
   });
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(() => new URLSearchParams(window.location.search).get("geoid"));
   const [pack, setPack] = useState<EvidencePack | null>(null);
   const [packLoading, setPackLoading] = useState(false);
   const [leads, setLeads] = useState<LeadsResponse | null>(null);
   const [leadsLoading, setLeadsLoading] = useState(true);
   const [leadsError, setLeadsError] = useState<string | null>(null);
-  const [view, setView] = useState<"map" | "roadmap">(() =>
-    new URLSearchParams(window.location.search).get("view") === "roadmap" ? "roadmap" : "map",
-  );
+  const [view, setView] = useState<"map" | "roadmap" | "intake">(() => {
+    const requested = new URLSearchParams(window.location.search).get("view");
+    return requested === "roadmap" || requested === "intake" ? requested : "map";
+  });
 
   const selectView = (next: "map" | "roadmap") => {
     setView(next);
@@ -33,6 +35,16 @@ export default function App() {
     if (next === "roadmap") url.searchParams.set("view", "roadmap");
     else url.searchParams.delete("view");
     window.history.replaceState(null, "", url);
+  };
+
+  const openMap = (geoid: string) => {
+    if (geoid) setSelectedId(geoid);
+    const url = new URL(window.location.href);
+    url.searchParams.delete("view");
+    url.searchParams.delete("intake");
+    if (geoid) url.searchParams.set("geoid", geoid);
+    window.history.replaceState(null, "", url);
+    setView("map");
   };
 
   useEffect(() => {
@@ -119,6 +131,8 @@ export default function App() {
 
       {view === "roadmap" ? (
         <RoadmapPage />
+      ) : view === "intake" ? (
+        <CommunityIntakePage geoid={selectedId} onOpenMap={openMap} />
       ) : (
         <div className="columns">
           <LayerPanel

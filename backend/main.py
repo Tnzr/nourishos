@@ -28,6 +28,12 @@ from fastapi.staticfiles import StaticFiles  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
 from app.services.ai_planner import LANGS, STAKEHOLDERS, get_planner  # noqa: E402
+from app.services.campaigns import (  # noqa: E402
+    append_intake,
+    build_campaign_links,
+    intake_summary,
+    persistence_info as intake_persistence_info,
+)
 from app.services.data_provider import get_provider  # noqa: E402
 from app.services.evidence_pack import build_evidence_pack  # noqa: E402
 from app.services.outreach import build_outreach_packet, flyer_svg  # noqa: E402
@@ -212,6 +218,18 @@ class RoadmapActivityRequest(BaseModel):
     details: dict = Field(default_factory=dict)
 
 
+class CommunityIntakeRequest(BaseModel):
+    geography_id: str = Field(min_length=11, max_length=11)
+    intake_type: str = Field(min_length=2, max_length=80)
+    language: str = Field(default="en", min_length=2, max_length=8)
+    message: str = Field(min_length=10, max_length=1200)
+    community_role: str | None = Field(default=None, max_length=120)
+    contact: str | None = Field(default=None, max_length=160)
+    contact_permission: bool = False
+    consent_to_use: bool
+    campaign: dict = Field(default_factory=dict)
+
+
 # Plan generation can call a paid inference endpoint when Gemma is configured.
 # Cache repeat requests and apply a conservative process-local rate limit so the
 # unauthenticated hackathon demo cannot be used to drain operator quota.
@@ -261,6 +279,57 @@ def plan(req: PlanRequest, request: Request):
     if len(PLAN_CACHE) < 1000 and "gemma_error" not in meta:
         PLAN_CACHE[cache_key] = result
     return result
+
+
+@app.get("/api/campaigns/{geoid}")
+def campaign_links(geoid: str, request: Request):
+    row = provider.get_geography(str(geoid))
+    if row is None:
+        raise HTTPException(404, f"Unknown geography {geoid}")
+    return build_campaign_links(str(geoid), str(request.base_url))
+
+
+@app.post("/api/intake", status_code=201)
+def post_community_intake(req: CommunityIntakeRequest, request: Request):
+    info = intake_persistence_info(provider.mode)
+    if not info["write_enabled"]:
+        detail = (
+            "Community intake writes are disabled fail-closed because a database is configured but database persistence is not implemented"
+            if info.get("database_configured")
+            else "Community intake writes are disabled outside demo/development mode"
+        )
+        raise HTTPException(403, detail)
+    row = provider.get_geography(str(req.geography_id))
+    if row is None:
+        raise HTTPException(404, f"Unknown geography {req.geography_id}")
+    client_host = request.client.host if request.client else "unknown"
+    if not roadmap_rate_limit(client_host, limit=12, bucket="community_intake"):
+        raise HTTPException(429, "Community intake rate limit reached; retry in a minute")
+    try:
+        record = append_intake(req.model_dump())
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    except OSError as exc:
+        raise HTTPException(503, f"Intake store unavailable: {exc.__class__.__name__}") from exc
+    return {
+        "submission": {
+            "id": record["id"],
+            "received_at": record["received_at"],
+            "review_state": record["review_state"],
+            "geography_id": record["geography_id"],
+            "intake_type": record["intake_type"],
+            "language": record["language"],
+        },
+        "persistence": info,
+        "review_boundary": "Submission is unreviewed operational intake; it does not trigger automated contact, outreach or petition delivery.",
+    }
+
+
+@app.get("/api/intake/summary")
+def get_community_intake_summary(geoid: str | None = None):
+    if geoid is not None and provider.get_geography(str(geoid)) is None:
+        raise HTTPException(404, f"Unknown geography {geoid}")
+    return intake_summary(geoid)
 
 
 @app.get("/api/roadmap")

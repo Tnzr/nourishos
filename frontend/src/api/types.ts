@@ -163,12 +163,33 @@ export interface OutreachTarget {
   seeded_demo_record: boolean;
 }
 
+export interface CampaignLinks {
+  schema_version: string;
+  campaign_id: string;
+  geography_id: string;
+  native_intake_url: string;
+  google_form_url: string | null;
+  google_form_configured: boolean;
+  qr_target_type: "native_intake" | "google_form" | string;
+  qr_target_url: string;
+  human_readable_fallback_url: string;
+  utm: {
+    utm_source: string;
+    utm_medium: string;
+    utm_campaign: string;
+    utm_content: string;
+  };
+  configuration_note: string;
+  review_boundary: string;
+}
+
 export interface OutreachPacket {
   schema_version: string;
   generated_at: string;
   geography_id: string;
   region_label: string;
   deep_link: string;
+  campaign: CampaignLinks;
   human_review_required: boolean;
   autonomy_boundary: string;
   investment_thesis: {
@@ -339,4 +360,55 @@ export interface RoadmapActivityPostResponse {
   event: RoadmapActivityEvent;
   persistence: RoadmapPersistence;
   review_boundary: string;
+}
+
+export type CommunityIntakeType =
+  | "resident_need"
+  | "organizer_interest"
+  | "business_interest"
+  | "asset_report"
+  | "problem_report";
+
+export interface CommunityIntakeInput {
+  geography_id: string;
+  intake_type: CommunityIntakeType;
+  language: "en" | "es" | "ht";
+  message: string;
+  community_role?: string;
+  contact?: string;
+  contact_permission: boolean;
+  consent_to_use: boolean;
+  campaign?: Record<string, string>;
+}
+
+export interface CommunityIntakeSubmitResponse {
+  submission: {
+    id: string;
+    received_at: string;
+    review_state: string;
+    geography_id: string;
+    intake_type: string;
+    language: string;
+  };
+  persistence: {
+    backend: string;
+    write_enabled: boolean;
+    database_configured: boolean;
+    path?: string | null;
+    boundary: string;
+  };
+  review_boundary: string;
+}
+
+export interface CommunityIntakeSummary {
+  schema_version: string;
+  geography_id: string | null;
+  total: number;
+  by_type: Record<string, number>;
+  by_language: Record<string, number>;
+  by_review_state: Record<string, number>;
+  latest_received_at: string | null;
+  contains_free_text_or_contact: boolean;
+  privacy_note: string;
+  errors: string[];
 }

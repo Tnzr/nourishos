@@ -127,7 +127,14 @@ export default function OutreachPacketView({ geoid }: { geoid: string }) {
         <a className="ghost-btn artifact-link" href={packet.flyer.svg_url} download={`nourishos-flyer-${geoid}.svg`}>
           Download flyer SVG
         </a>
+        <a className="ghost-btn artifact-link" href={packet.campaign.native_intake_url}>
+          Open community intake
+        </a>
       </div>
+      <p className="hint">
+        QR target: {packet.campaign.qr_target_type === "google_form" ? "Google Forms pilot" : "native intake"} · fallback{" "}
+        <code>{packet.campaign.human_readable_fallback_url}</code>
+      </p>
       {copied && <p className="copy-note">{copied === "copy failed" ? "Copy failed" : `${copied} copied`}</p>}
 
       <details className="flyer-preview">

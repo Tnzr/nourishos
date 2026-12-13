@@ -1,5 +1,10 @@
 # NourishOS Implementation Specifications
 
+Operational addenda:
+
+- [Community intake and campaign QR/UTM operations](community-intake-campaigns.md)
+- [Smart roadmap operations](smart-roadmap-operations.md)
+
 ## 1. Product scope
 
 NourishOS is a map-first food sovereignty intelligence and development-planning platform. The MVP must demonstrate a complete evidence-to-action loop:
