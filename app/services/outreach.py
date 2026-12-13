@@ -225,9 +225,14 @@ def flyer_svg(packet) -> str:
     while len(headline_lines) < 2:
         headline_lines.append("")
     fallback_url = packet.get("campaign", {}).get("human_readable_fallback_url", qr_data)
-    fallback_lines = textwrap.wrap(fallback_url, width=54, max_lines=2, placeholder="…")
-    while len(fallback_lines) < 2:
-        fallback_lines.append("")
+    fallback_lines = textwrap.wrap(fallback_url, width=78, break_long_words=True, break_on_hyphens=False)
+    fallback_texts = "".join(
+        f'<text x="64" y="{832 + idx * 16}" font-family="Arial, sans-serif" font-size="13" fill="#b7e39a">{escape(line)}</text>\n  '
+        for idx, line in enumerate(fallback_lines)
+    )
+    review_y = max(876, 832 + len(fallback_lines) * 16 + 14)
+    prototype_y = review_y + 26
+    evidence_y = prototype_y + 30
     bullet_lines = []
     for idx, item in enumerate(flyer["bullets"][:4]):
         wrapped = textwrap.wrap("• " + item, width=48, max_lines=2, placeholder="…")
@@ -253,13 +258,12 @@ def flyer_svg(packet) -> str:
   <text x="64" y="724" font-family="Arial, sans-serif" font-size="18" fill="#f7f4df">Launch horizon: {escape(thesis["recommended_scenario"]["time_to_launch"])}</text>
   <text x="64" y="762" font-family="Arial, sans-serif" font-size="23" fill="#f7f4df" font-weight="700">Scan to review the evidence</text>
   <text x="64" y="798" font-family="Arial, sans-serif" font-size="23" fill="#f7f4df" font-weight="700">and report local need</text>
-  <text x="64" y="830" font-family="Arial, sans-serif" font-size="15" fill="#b7e39a">Or open: {escape(fallback_lines[0])}</text>
-  <text x="64" y="852" font-family="Arial, sans-serif" font-size="15" fill="#b7e39a">{escape(fallback_lines[1])}</text>
-  <rect x="598" y="426" width="142" height="142" rx="12" fill="#f7f4df"/>
+  <text x="64" y="814" font-family="Arial, sans-serif" font-size="13" fill="#b7e39a">Or open:</text>
+  {fallback_texts}<rect x="598" y="426" width="142" height="142" rx="12" fill="#f7f4df"/>
   <g fill="#10231d">{"".join(qr_rects)}</g>
-  <text x="64" y="876" font-family="Arial, sans-serif" font-size="17" fill="#f7f4df">Human review required before distribution or outreach.</text>
-  <text x="64" y="902" font-family="Arial, sans-serif" font-size="17" fill="#f7f4df">Prototype planning aid, not a funding commitment.</text>
-  <text x="64" y="932" font-family="Arial, sans-serif" font-size="16" fill="#b7e39a">Evidence: USDA, Census/ACS, CDC PLACES and FEMA NRI · normalized 0-100</text>
+  <text x="64" y="{review_y}" font-family="Arial, sans-serif" font-size="17" fill="#f7f4df">Human review required before distribution or outreach.</text>
+  <text x="64" y="{prototype_y}" font-family="Arial, sans-serif" font-size="17" fill="#f7f4df">Prototype planning aid, not a funding commitment.</text>
+  <text x="64" y="{evidence_y}" font-family="Arial, sans-serif" font-size="16" fill="#b7e39a">Evidence: USDA, Census/ACS, CDC PLACES and FEMA NRI · normalized 0-100</text>
 </svg>'''
 
 
