@@ -264,6 +264,22 @@ def test_community_intake_roundtrip_and_private_summary(monkeypatch, tmp_path):
     assert "message" not in str(data).lower() or "free-text" in str(data).lower()
 
 
+def test_intake_summary_hides_dimension_with_any_small_cell(monkeypatch, tmp_path):
+    monkeypatch.setenv("INTAKE_ACTIVITY_PATH", str(tmp_path / "intake.jsonl"))
+    monkeypatch.delenv("INTAKE_DATABASE_URL", raising=False)
+    from app.services.campaigns import append_intake
+
+    for _ in range(5):
+        append_intake(_intake_payload())
+    append_intake(_intake_payload(intake_type="organizer_interest"))
+
+    data = client.get("/api/intake/summary?geoid=12086011408").json()
+    assert data["total"] == 6
+    assert data["small_cell_suppressed"] is True
+    assert data["by_type"] == {}
+    assert data["by_language"] == {"en": 6}
+
+
 def test_community_intake_contact_requires_permission(monkeypatch, tmp_path):
     monkeypatch.setenv("INTAKE_ACTIVITY_PATH", str(tmp_path / "intake.jsonl"))
     monkeypatch.delenv("INTAKE_DATABASE_URL", raising=False)

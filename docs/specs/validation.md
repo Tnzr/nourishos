@@ -199,7 +199,7 @@ route sweeps 7/7 local + 6/6 production. (Medi-AI sibling project, kept for prov
 **Implemented:** campaign link service, native React intake route, consented intake API, aggregate-only intake summary, Google Forms prefilled-link configuration path, outreach-packet intake link, printed human-readable fallback URL, operations documentation and smart-roadmap evidence updates.
 
 **Validation:**
-- `pytest tests -q` → **52 passed**.
+- `pytest tests -q` → **53 passed**.
 - `python -m py_compile app/services/campaigns.py app/services/outreach.py backend/main.py` → clean.
 - `(cd frontend && npm run build)` → strict TypeScript + Vite production build green; existing bundle-size warning remains.
 - `python scripts/render_agentic_roadmap.py roadmap/nourishos-agentic-roadmap.yaml roadmap/nourishos-agentic-roadmap.generated.md` → validated **25 nodes, 28 edges** and regenerated the projection.
@@ -210,7 +210,7 @@ route sweeps 7/7 local + 6/6 production. (Medi-AI sibling project, kept for prov
 - `GOOGLE_FORMS_INTAKE_URL` templates substitute `{geoid}` and UTM placeholders; QR target remains native unless `CAMPAIGN_QR_TARGET=google_form`.
 - `human_readable_fallback_url` is the shorter native intake URL without UTM parameters.
 - `POST /api/intake` validates consent, intake type, language metadata, message length/printable characters, GEOID existence and contact-permission consistency.
-- `GET /api/intake/summary` returns aggregate counts only and omits free text/contact data; small-cell breakdowns and exact timestamps are privacy-suppressed.
+- `GET /api/intake/summary` returns aggregate counts only and omits free text/contact data; dimensions containing small cells, small-cell breakdowns and exact timestamps are privacy-suppressed rather than inferable by subtraction.
 - Intake JSONL files are created owner-read/write-only (`0600`).
 - FastAPI validation arrays are converted to safe strings before React renders them.
 - Long public fallback URLs are printed completely in flyer SVG output rather than ellipsized.

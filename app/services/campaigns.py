@@ -266,12 +266,18 @@ def intake_summary(geoid=None):
         if ts and (latest is None or ts > latest):
             latest = ts
     total = len(records)
-    small_cell_suppressed = 0 < total < PUBLIC_SMALL_CELL_THRESHOLD
+    total_small_cell = 0 < total < PUBLIC_SMALL_CELL_THRESHOLD
+    dimension_small_cell = any(
+        count < PUBLIC_SMALL_CELL_THRESHOLD
+        for counts in (by_type, by_language, by_state)
+        for count in counts.values()
+    )
+    small_cell_suppressed = total_small_cell or dimension_small_cell
 
     def public_counts(counts):
-        if small_cell_suppressed:
+        if total_small_cell or any(count < PUBLIC_SMALL_CELL_THRESHOLD for count in counts.values()):
             return {}
-        return {key: count for key, count in counts.items() if count >= PUBLIC_SMALL_CELL_THRESHOLD}
+        return counts
 
     return {
         "schema_version": "nourishos.community_intake_summary.v1",
