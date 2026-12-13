@@ -1,14 +1,14 @@
 # Community Intake and Campaign QR/UTM Operations
 
 Status: prototype implementation, development fallback only  
-Schema versions: `nourishos.campaign_links.v1`, `nourishos.community_intake.v1`, `nourishos.community_intake_summary.v1`
+Schema versions: `nourishos.campaign_links.v1`, `nourishos.campaign_event.v1`, `nourishos.campaign_analytics.v1`, `nourishos.community_intake.v1`, `nourishos.community_intake_summary.v1`
 
 ## Purpose
 
 NourishOS campaign artifacts should convert awareness into structured, consented community participation without autonomous outreach or invasive tracking. The implementation connects:
 
 1. a personalized flyer/QR artifact;
-2. a testable scan target with UTM campaign metadata;
+2. a testable scan redirect that forwards residents to a target carrying UTM campaign metadata;
 3. a native community-intake form, or an operator-configured Google Forms pilot link;
 4. append-only intake persistence with explicit consent and data minimization;
 5. aggregate-only response counts that do not expose free text or contact details.
@@ -17,7 +17,7 @@ NourishOS campaign artifacts should convert awareness into structured, consented
 
 ```mermaid
 flowchart LR
-    Flyer[Personalized flyer + QR] --> Scan[Scan or typed fallback URL]
+    Flyer[Personalized flyer + QR] --> Scan[GET /api/campaigns/{geoid}/scan<br/>minimal scan event]
     Scan --> Target{Configured target}
     Target -->|default| Native[Native React intake]
     Target -->|pilot option| Google[Prefilled Google Form]
@@ -25,6 +25,8 @@ flowchart LR
     API --> Validate[Validate GEOID, type, language, consent, contact permission]
     Validate --> Store[(data/runtime/community-intake.jsonl<br/>development fallback)]
     Store --> Summary[GET /api/intake/summary<br/>aggregate counts only]
+    Scan --> Events[(data/runtime/campaign-events.jsonl<br/>development fallback)]
+    Events --> Analytics[GET /api/campaigns/{geoid}/analytics<br/>scan + conversion aggregates]
     Google --> Sheets[Google Forms/Sheets pilot sink<br/>manual or future sync]
 ```
 
@@ -36,6 +38,7 @@ flowchart LR
 - `human_readable_fallback_url`: shorter native URL without UTM parameters, suitable for print.
 - `google_form_url`: present only when `GOOGLE_FORMS_INTAKE_URL` is configured.
 - `qr_target_type`: `native_intake` by default, or `google_form` when explicitly configured.
+- `scan_tracking_url`: server-generated scan redirect used in QR codes. It records only a minimal scan event before redirecting to the configured target.
 - `review_boundary`: operators must test links before print; NourishOS never auto-submits forms.
 
 Default UTM shape:
@@ -90,12 +93,21 @@ NourishOS does not submit Google Forms on behalf of residents. Response synchron
 
 The API response deliberately omits `message` and `contact`. It returns only submission id, timestamp, review state, geography, intake type and language.
 
+## Scan analytics contract
+
+`GET /api/campaigns/{geoid}/scan` is the QR-code target printed in generated flyers. It validates the tract, appends a minimal `qr_scan` event when development persistence is enabled, rate-limits event recording, and then issues a temporary redirect to the server-generated native or Google Forms target. Operators cannot supply an arbitrary redirect destination.
+
+Scan events contain only timestamp, event type, GEOID, campaign id, target type and deterministic UTM metadata. They intentionally do **not** contain IP address, user agent, referrer, cookies or identity. Counts are directional operational metrics, not precise attribution: rate limiting, privacy tools, prefetching, copied links and offline reproductions can affect them.
+
+`GET /api/campaigns/{geoid}/analytics` returns scan counts, intake counts, medium breakdowns and scan-to-intake conversion only when enough reports exist. Intake medium breakdowns and conversion rates are small-cell suppressed; scan event files use owner-read/write-only (`0600`) permissions.
+
 ## Privacy and persistence boundary
 
 - Development persistence is `data/runtime/community-intake.jsonl`, ignored by git. New intake files are written owner-read/write-only (`0600`) because optional contact details may be present.
 - This is not a production system of record or security audit log.
 - Setting `INTAKE_DATABASE_URL` currently disables writes fail-closed because database-backed persistence is not implemented.
 - `GET /api/intake/summary?geoid=...` exposes aggregate counts only, never free text or contact fields. Small-cell breakdowns and exact submission timestamps are suppressed to reduce re-identification risk; only date-level freshness appears when enough reports exist.
+- Development scan persistence is `data/runtime/campaign-events.jsonl`, ignored by git. Setting `CAMPAIGN_EVENTS_DATABASE_URL` currently disables scan-event writes fail-closed because database-backed persistence is not implemented; redirects still work so residents are not blocked by analytics failure.
 - Contact is optional, stored only with explicit permission, and should be minimized or avoided in pilot materials unless follow-up is genuinely required.
 - There is no public export endpoint for free text or contact data in this prototype.
 - Retention, deletion requests, operator export, access control and anti-spam review queues remain required production hardening.
@@ -121,4 +133,5 @@ Backend tests cover:
 - aggregate summary privacy boundary;
 - contact rejection without explicit permission;
 - fail-closed behavior when `INTAKE_DATABASE_URL` is configured;
-- flyer SVG inclusion of evidence/review messaging and typed fallback URL.
+- flyer SVG inclusion of evidence/review messaging and typed fallback URL;
+- scan redirect behavior, minimal event content, owner-only event file permissions and thresholded conversion analytics.

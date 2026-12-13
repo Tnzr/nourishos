@@ -165,8 +165,8 @@ def test_outreach_packet_is_evidence_bound_and_review_gated():
     assert body["investment_thesis"]["recommended_scenario"]["capital_cost_label"]
     assert body["targets"] and all(t["verification_required"] for t in body["targets"])
     assert body["petition"]["approval_required_before_submission"] is True
-    assert "view=intake" in body["flyer"]["qr_target_url"]
-    assert "utm_campaign=food_sovereignty_12086011408" in body["flyer"]["qr_target_url"]
+    assert body["flyer"]["qr_target_url"].endswith("/api/campaigns/12086011408/scan")
+    assert "utm_campaign=food_sovereignty_12086011408" in body["campaign"]["qr_target_url"]
     assert body["campaign"]["qr_target_type"] == "native_intake"
 
 
@@ -203,8 +203,48 @@ def test_campaign_links_default_to_native_intake_with_utm():
     assert "utm_source=nourishos" in body["qr_target_url"]
     assert "utm_medium=qr" in body["qr_target_url"]
     assert "utm_campaign=food_sovereignty_12086011408" in body["qr_target_url"]
+    assert body["scan_tracking_url"].endswith("/api/campaigns/12086011408/scan")
     assert body["human_readable_fallback_url"].endswith("/?view=intake&geoid=12086011408")
     assert "utm_" not in body["human_readable_fallback_url"]
+
+
+def test_campaign_scan_redirect_records_minimal_event(monkeypatch, tmp_path):
+    monkeypatch.setenv("CAMPAIGN_EVENTS_PATH", str(tmp_path / "events.jsonl"))
+    monkeypatch.delenv("CAMPAIGN_EVENTS_DATABASE_URL", raising=False)
+    r = client.get("/api/campaigns/12086011408/scan", follow_redirects=False)
+    assert r.status_code == 307
+    assert "view=intake" in r.headers["location"]
+    text = (tmp_path / "events.jsonl").read_text()
+    assert "qr_scan" in text
+    assert "food_sovereignty_12086011408" in text
+    assert "user_agent" not in text
+    assert "referrer" not in text
+    assert (tmp_path / "events.jsonl").stat().st_mode & 0o777 == 0o600
+
+    analytics = client.get("/api/campaigns/12086011408/analytics")
+    assert analytics.status_code == 200
+    body = analytics.json()
+    assert body["scan_events_total"] == 1
+    assert body["scan_events_by_target"]["native_intake"] == 1
+    assert body["scan_to_intake_conversion_rate_pct"] is None
+
+
+def test_campaign_analytics_computes_conversion_after_threshold(monkeypatch, tmp_path):
+    monkeypatch.setenv("CAMPAIGN_EVENTS_PATH", str(tmp_path / "events.jsonl"))
+    monkeypatch.setenv("INTAKE_ACTIVITY_PATH", str(tmp_path / "intake.jsonl"))
+    monkeypatch.delenv("CAMPAIGN_EVENTS_DATABASE_URL", raising=False)
+    monkeypatch.delenv("INTAKE_DATABASE_URL", raising=False)
+    from app.services.campaigns import append_campaign_event, append_intake
+
+    for _ in range(5):
+        append_campaign_event("12086011408", "native_intake")
+        append_intake(_intake_payload())
+
+    body = client.get("/api/campaigns/12086011408/analytics").json()
+    assert body["scan_events_total"] == 5
+    assert body["intake_events_total"] == 5
+    assert body["scan_to_intake_conversion_rate_pct"] == 100.0
+    assert body["intake_by_medium"] == {"qr": 5}
 
 
 def test_campaign_google_form_template(monkeypatch):

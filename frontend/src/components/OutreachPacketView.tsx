@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
-import type { OutreachPacket } from "../api/types";
+import type { CampaignAnalytics, OutreachPacket } from "../api/types";
 
 function downloadText(filename: string, text: string, type = "text/markdown;charset=utf-8") {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -39,17 +39,20 @@ function packetIntakeUrl(packet: OutreachPacket): string {
 
 export default function OutreachPacketView({ geoid }: { geoid: string }) {
   const [packet, setPacket] = useState<OutreachPacket | null>(null);
+  const [analytics, setAnalytics] = useState<CampaignAnalytics | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     setPacket(null);
+    setAnalytics(null);
     setError(null);
-    void api.outreachPacket(geoid).then((result) => {
+    void Promise.all([api.outreachPacket(geoid), api.campaignAnalytics(geoid)]).then(([packetResult, analyticsResult]) => {
       if (cancelled) return;
-      if (result.ok) setPacket(result.value);
-      else setError(result.error.detail);
+      if (packetResult.ok) setPacket(packetResult.value);
+      else setError(packetResult.error.detail);
+      if (analyticsResult.ok) setAnalytics(analyticsResult.value);
     });
     return () => {
       cancelled = true;
@@ -114,6 +117,18 @@ export default function OutreachPacketView({ geoid }: { geoid: string }) {
         <p className="hint">{thesis.benefit_note}</p>
       </details>
 
+      {analytics && (
+        <div className="scenario-card campaign-analytics">
+          <h4>Campaign response analytics</h4>
+          <div className="scenario-meta" aria-label="Campaign response totals">
+            <span>{analytics.scan_events_total} scan{analytics.scan_events_total === 1 ? "" : "s"}</span>
+            <span>{analytics.intake_events_total} intake response{analytics.intake_events_total === 1 ? "" : "s"}</span>
+            <span>{analytics.scan_to_intake_conversion_rate_pct === null ? "conversion privacy-suppressed" : `${analytics.scan_to_intake_conversion_rate_pct}% scan-to-intake`}</span>
+          </div>
+          <p>{analytics.privacy_note}</p>
+        </div>
+      )}
+
       <div className="targets">
         <h4>Seeded qualification targets</h4>
         {packet.targets.slice(0, 4).map((target) => (
@@ -154,7 +169,7 @@ export default function OutreachPacketView({ geoid }: { geoid: string }) {
       <details className="flyer-preview">
         <summary>Preview personalized flyer + QR code</summary>
         <img src={packet.flyer.svg_url} alt={`Personalized NourishOS flyer for ${packet.region_label}`} />
-        <p className="hint">QR opens this tract's evidence deep link. Goal: {packet.petition.goal_signatures} signatures.</p>
+        <p className="hint">QR records a privacy-minimal scan event, then opens this tract's configured intake target. Goal: {packet.petition.goal_signatures} signatures.</p>
       </details>
 
       <p className="autonomy-note">{packet.autonomy_boundary}</p>

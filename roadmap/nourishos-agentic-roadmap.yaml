@@ -200,7 +200,7 @@ nodes:
     track: agentic_marketing
     title: QR code and UTM campaign link infrastructure
     status: in_progress
-    scaffold_pct: 75
+    scaffold_pct: 85
     exit_status: in_progress
     owner: growth-engineering
     horizon: 0-30 days
@@ -215,6 +215,9 @@ nodes:
       - label: Measured
         text: Flyer SVGs now print a human-readable native intake fallback beside QR codes, and regression tests verify UTM target construction.
         url: tests/test_backend_api.py
+      - label: Measured
+        text: QR codes now resolve through a server-generated scan redirect that records minimal privacy-preserving scan events before sending residents to the configured target.
+        url: app/services/campaigns.py
     exit_criteria:
       - QR targets are configurable and testable before print.
       - Scan events can be attributed without collecting unnecessary identity data.
@@ -258,15 +261,21 @@ nodes:
     kind: submodule
     track: agentic_marketing
     title: Campaign response analytics and learning loop
-    status: planned
-    scaffold_pct: 0
-    exit_status: not_started
+    status: in_progress
+    scaffold_pct: 30
+    exit_status: in_progress
     owner: growth-engineering
     horizon: 31-90 days
     methodology: Measure QR scans, form starts/completions, petition signatures, partner replies, meetings and conversions by geography and artifact without invasive tracking.
     evidence:
       - label: Projected
         text: Needed to learn which messages and channels produce legitimate community engagement.
+      - label: Measured
+        text: Campaign analytics aggregate scan events, attributed intake submissions and scan-to-intake conversion with small-cell suppression and no IP, user-agent or referrer collection.
+        url: app/services/campaigns.py
+      - label: Measured
+        text: Outreach packets display scan, intake and conversion status beside review-gated artifacts.
+        url: frontend/src/components/OutreachPacketView.tsx
     exit_criteria:
       - Metrics distinguish scans, submissions, verified signatures and human replies.
       - Campaign reviews include adverse signals such as spam complaints or opt-outs.
@@ -474,7 +483,7 @@ nodes:
     track: agentic_marketing
     title: Awareness-to-intake conversion loop
     status: in_progress
-    scaffold_pct: 25
+    scaffold_pct: 35
     exit_status: in_progress
     owner: growth-community
     horizon: 31-90 days
@@ -488,6 +497,9 @@ nodes:
       - label: Measured
         text: Outreach packets link directly to the native community intake and expose QR target type plus fallback URL for operator verification.
         url: frontend/src/components/OutreachPacketView.tsx
+      - label: Measured
+        text: Flyer QR scans, attributed intake submissions and conversion rates now form a measurable awareness-to-intake loop while suppressing small-cell community metadata.
+        url: docs/specs/community-intake-campaigns.md
     exit_criteria:
       - Each artifact has exactly one primary call to action.
       - Intake completion routes to a human-reviewed follow-up queue.

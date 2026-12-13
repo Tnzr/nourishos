@@ -172,6 +172,7 @@ export interface CampaignLinks {
   google_form_configured: boolean;
   qr_target_type: "native_intake" | "google_form" | string;
   qr_target_url: string;
+  scan_tracking_url: string;
   human_readable_fallback_url: string;
   utm: {
     utm_source: string;
@@ -181,6 +182,28 @@ export interface CampaignLinks {
   };
   configuration_note: string;
   review_boundary: string;
+}
+
+export interface CampaignAnalytics {
+  schema_version: string;
+  geography_id: string;
+  campaign_id: string;
+  scan_events_total: number;
+  scan_events_by_target: Record<string, number>;
+  intake_events_total: number;
+  intake_by_medium: Record<string, number>;
+  scan_to_intake_conversion_rate_pct: number | null;
+  small_cell_threshold: number;
+  small_cell_suppressed: boolean;
+  privacy_note: string;
+  persistence: {
+    backend: string;
+    write_enabled: boolean;
+    database_configured: boolean;
+    path: string | null;
+    boundary: string;
+  };
+  errors: string[];
 }
 
 export interface OutreachPacket {
