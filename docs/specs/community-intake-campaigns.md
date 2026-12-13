@@ -92,10 +92,10 @@ The API response deliberately omits `message` and `contact`. It returns only sub
 
 ## Privacy and persistence boundary
 
-- Development persistence is `data/runtime/community-intake.jsonl`, ignored by git.
+- Development persistence is `data/runtime/community-intake.jsonl`, ignored by git. New intake files are written owner-read/write-only (`0600`) because optional contact details may be present.
 - This is not a production system of record or security audit log.
 - Setting `INTAKE_DATABASE_URL` currently disables writes fail-closed because database-backed persistence is not implemented.
-- `GET /api/intake/summary?geoid=...` exposes aggregate counts only, never free text or contact fields.
+- `GET /api/intake/summary?geoid=...` exposes aggregate counts only, never free text or contact fields. Small-cell breakdowns and exact submission timestamps are suppressed to reduce re-identification risk; only date-level freshness appears when enough reports exist.
 - Contact is optional, stored only with explicit permission, and should be minimized or avoided in pilot materials unless follow-up is genuinely required.
 - There is no public export endpoint for free text or contact data in this prototype.
 - Retention, deletion requests, operator export, access control and anti-spam review queues remain required production hardening.

@@ -407,7 +407,9 @@ export interface CommunityIntakeSummary {
   by_type: Record<string, number>;
   by_language: Record<string, number>;
   by_review_state: Record<string, number>;
-  latest_received_at: string | null;
+  latest_received_date: string | null;
+  small_cell_threshold: number;
+  small_cell_suppressed: boolean;
   contains_free_text_or_contact: boolean;
   privacy_note: string;
   errors: string[];

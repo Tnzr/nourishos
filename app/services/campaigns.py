@@ -28,6 +28,7 @@ INTAKE_TYPES = {
     "problem_report",
 }
 LANGUAGES = {"en", "es", "ht"}
+PUBLIC_SMALL_CELL_THRESHOLD = 5
 
 
 def utc_now():
@@ -219,7 +220,10 @@ def append_intake(payload):
     path = intake_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     with WRITE_LOCK:
-        with path.open("a", encoding="utf-8") as handle:
+        if path.exists():
+            os.chmod(path, 0o600)
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+        with os.fdopen(fd, "a", encoding="utf-8") as handle:
             handle.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
     return record
 
@@ -261,15 +265,25 @@ def intake_summary(geoid=None):
         ts = record.get("received_at")
         if ts and (latest is None or ts > latest):
             latest = ts
+    total = len(records)
+    small_cell_suppressed = 0 < total < PUBLIC_SMALL_CELL_THRESHOLD
+
+    def public_counts(counts):
+        if small_cell_suppressed:
+            return {}
+        return {key: count for key, count in counts.items() if count >= PUBLIC_SMALL_CELL_THRESHOLD}
+
     return {
         "schema_version": "nourishos.community_intake_summary.v1",
         "geography_id": str(geoid) if geoid else None,
-        "total": len(records),
-        "by_type": by_type,
-        "by_language": by_language,
-        "by_review_state": by_state,
-        "latest_received_at": latest,
+        "total": total,
+        "by_type": public_counts(by_type),
+        "by_language": public_counts(by_language),
+        "by_review_state": public_counts(by_state),
+        "latest_received_date": latest[:10] if latest and not small_cell_suppressed else None,
+        "small_cell_threshold": PUBLIC_SMALL_CELL_THRESHOLD,
+        "small_cell_suppressed": small_cell_suppressed,
         "contains_free_text_or_contact": False,
-        "privacy_note": "Aggregate counts only; free-text responses and contact fields are not exposed by this endpoint.",
+        "privacy_note": "Aggregate counts only; free-text responses, contact fields and small-cell metadata are not exposed by this endpoint.",
         "errors": errors,
     }

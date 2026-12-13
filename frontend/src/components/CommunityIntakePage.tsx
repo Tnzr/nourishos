@@ -215,12 +215,14 @@ export default function CommunityIntakePage({ geoid, onOpenMap }: { geoid: strin
           </dl>
 
           <h3>Aggregate responses</h3>
-          {summary && summary.total > 0 ? (
+          {summary && summary.total > 0 && Object.keys(summary.by_type).length > 0 ? (
             <ul className="intake-counts">
               {Object.entries(summary.by_type).map(([key, count]) => (
                 <li key={key}><span>{summaryLabel(key)}</span><strong>{count}</strong></li>
               ))}
             </ul>
+          ) : summary && summary.total > 0 ? (
+            <p className="hint">{summary.total} response{summary.total === 1 ? "" : "s"} recorded; detailed breakdowns are privacy-suppressed until enough reports exist.</p>
           ) : <p className="hint">No intake responses recorded for this tract yet.</p>}
           <p className="hint">{summary?.privacy_note ?? "Only aggregate counts are shown here."}</p>
 

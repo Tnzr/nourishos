@@ -1,4 +1,6 @@
 """Backend API smoke tests: demo-mode honesty, evidence schema, plan labels."""
+import html
+import re
 import sys
 from pathlib import Path
 
@@ -178,6 +180,18 @@ def test_outreach_flyer_svg_contains_qr_and_evidence_note():
     assert "view=intake" in r.text
 
 
+def test_outreach_flyer_prints_complete_long_fallback_url(monkeypatch):
+    base = "https://nourishos-community-pilot.example-with-a-long-hostname.org"
+    expected = f"{base}/?view=intake&geoid=12086011408"
+    monkeypatch.setenv("PUBLIC_APP_BASE_URL", base)
+    r = client.get("/api/outreach/12086011408/flyer.svg")
+    assert r.status_code == 200
+    plain = html.unescape(re.sub(r"<[^>]+>", "", r.text))
+    compact = re.sub(r"\s+", "", plain)
+    assert expected in compact
+    assert "…" not in compact[compact.index(expected):compact.index(expected) + len(expected)]
+
+
 def test_campaign_links_default_to_native_intake_with_utm():
     r = client.get("/api/campaigns/12086011408")
     assert r.status_code == 200
@@ -237,12 +251,15 @@ def test_community_intake_roundtrip_and_private_summary(monkeypatch, tmp_path):
     assert "message" not in body["submission"]
     assert "contact" not in body["submission"]
     assert body["persistence"]["backend"] == "jsonl_development_fallback"
+    assert (tmp_path / "intake.jsonl").stat().st_mode & 0o777 == 0o600
 
     summary = client.get("/api/intake/summary?geoid=12086011408")
     assert summary.status_code == 200
     data = summary.json()
     assert data["total"] == 1
-    assert data["by_type"]["resident_need"] == 1
+    assert data["by_type"] == {}
+    assert data["small_cell_suppressed"] is True
+    assert data["latest_received_date"] is None
     assert data["contains_free_text_or_contact"] is False
     assert "message" not in str(data).lower() or "free-text" in str(data).lower()
 
