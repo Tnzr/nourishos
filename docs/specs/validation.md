@@ -226,12 +226,13 @@ route sweeps 7/7 local + 6/6 production. (Medi-AI sibling project, kept for prov
 
 ## 2026-12-13 campaign scan analytics validation
 
-- Full backend regression suite passed: `pytest tests -q` -> **55 passed**.
+- Full backend regression suite passed: `pytest tests -q` -> **57 passed**.
 - Strict frontend production build passed. Existing Vite chunk-size warning remains a non-blocking bundle-size warning.
 - Smart roadmap renderer validates **25 nodes, 28 edges**; roadmap-focused tests **5 passed**.
 - `GET /api/campaigns/{geoid}/scan` returns a 307 redirect only to server-generated native or configured Google Forms targets; operators cannot supply arbitrary redirect URLs.
 - Scan-event JSONL development persistence is owner-read/write-only (`0600`) and validated to exclude IP address, user agent and referrer fields.
-- Campaign analytics validates thresholded scan-to-intake conversion: conversion percentages are absent below the small-cell threshold and computed once enough scans/intakes exist.
+- Campaign analytics validates thresholded scan-to-intake conversion: conversion percentages are absent below the small-cell threshold and computed once enough native QR scans/intakes exist. Regression coverage confirms outreach-packet submissions and Google Forms scans do not inflate QR conversion.
+- Scan tracking uses the backend request origin by default and `PUBLIC_API_BASE_URL` when configured, so static frontend deployments do not produce dead QR scan URLs.
 - `git diff --check` passed.
 
 Remaining boundaries: scan counts are directional rather than exact attribution because rate limiting, prefetching, copied links, privacy tools and offline reproduction can affect them. Production database persistence, placement-level creative variants, reviewer queues, deletion/retention workflows and Sheets synchronization remain unimplemented.

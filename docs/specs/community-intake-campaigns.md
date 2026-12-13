@@ -99,7 +99,7 @@ The API response deliberately omits `message` and `contact`. It returns only sub
 
 Scan events contain only timestamp, event type, GEOID, campaign id, target type and deterministic UTM metadata. They intentionally do **not** contain IP address, user agent, referrer, cookies or identity. Counts are directional operational metrics, not precise attribution: rate limiting, privacy tools, prefetching, copied links and offline reproductions can affect them.
 
-`GET /api/campaigns/{geoid}/analytics` returns scan counts, intake counts, medium breakdowns and scan-to-intake conversion only when enough reports exist. Intake medium breakdowns and conversion rates are small-cell suppressed; scan event files use owner-read/write-only (`0600`) permissions.
+`GET /api/campaigns/{geoid}/analytics` returns scan counts, intake counts, medium breakdowns and scan-to-intake conversion only when enough reports exist. Conversion compares native-intake QR scans with native submissions carrying `utm_medium=qr`; outreach-packet submissions are reported separately, and Google Forms responses cannot count toward conversion until response synchronization exists. Intake medium breakdowns and conversion rates are small-cell suppressed; scan event files use owner-read/write-only (`0600`) permissions.
 
 ## Privacy and persistence boundary
 
