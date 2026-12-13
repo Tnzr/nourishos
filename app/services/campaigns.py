@@ -1,0 +1,295 @@
+"""Campaign links and consented community-intake persistence.
+
+QR/UTM links are deterministic and configurable. Intake writes use a clearly
+labeled JSONL development fallback, matching the smart-roadmap boundary: when a
+production database is configured but not implemented here, writes fail closed
+rather than silently diverging.
+"""
+import json
+import os
+import re
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+from threading import Lock
+from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
+
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_INTAKE_PATH = ROOT / "data" / "runtime" / "community-intake.jsonl"
+CAMPAIGN_PARAM_RE = re.compile(r"^[A-Za-z0-9_.:-]{1,120}$")
+DISALLOWED_CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+WRITE_LOCK = Lock()
+
+INTAKE_TYPES = {
+    "resident_need",
+    "organizer_interest",
+    "business_interest",
+    "asset_report",
+    "problem_report",
+}
+LANGUAGES = {"en", "es", "ht"}
+PUBLIC_SMALL_CELL_THRESHOLD = 5
+
+
+def utc_now():
+    return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def intake_path():
+    return Path(os.getenv("INTAKE_ACTIVITY_PATH", str(DEFAULT_INTAKE_PATH)))
+
+
+def database_configured():
+    return bool(os.getenv("INTAKE_DATABASE_URL"))
+
+
+def write_enabled(data_mode="demo"):
+    if database_configured():
+        return False
+    override = (os.getenv("INTAKE_WRITE") or "").strip().lower()
+    if override:
+        return override in {"1", "true", "yes", "on"}
+    return data_mode == "demo"
+
+
+def persistence_info(data_mode="demo"):
+    configured = database_configured()
+    enabled = write_enabled(data_mode)
+    if configured:
+        backend = "database_configured_unimplemented"
+    elif enabled:
+        backend = "jsonl_development_fallback"
+    else:
+        backend = "disabled"
+    return {
+        "backend": backend,
+        "write_enabled": enabled,
+        "database_configured": configured,
+        "path": str(intake_path()) if backend == "jsonl_development_fallback" else None,
+        "boundary": "Development fallback only; not a production system of record or security audit log.",
+    }
+
+
+def _append_query(url, params):
+    parsed = urlparse(url)
+    query = dict(parse_qsl(parsed.query, keep_blank_values=True))
+    query.update({key: value for key, value in params.items() if value not in (None, "")})
+    return urlunparse(parsed._replace(query=urlencode(query)))
+
+
+def _safe_base_url(base_url):
+    base = (os.getenv("PUBLIC_APP_BASE_URL") or base_url or "").strip().rstrip("/")
+    parsed = urlparse(base)
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        base = "http://localhost:8000"
+    return base
+
+
+def campaign_metadata(geoid):
+    return {
+        "utm_source": "nourishos",
+        "utm_medium": "qr",
+        "utm_campaign": f"food_sovereignty_{geoid}",
+        "utm_content": "personalized_flyer",
+    }
+
+
+def google_form_template():
+    return (os.getenv("GOOGLE_FORMS_INTAKE_URL") or "").strip()
+
+
+def qr_target_mode():
+    return (os.getenv("CAMPAIGN_QR_TARGET") or "native_intake").strip().lower()
+
+
+def build_campaign_links(geoid, base_url):
+    """Build testable native and Google Forms pilot campaign targets.
+
+    GOOGLE_FORMS_INTAKE_URL may be a prefilled-link template containing
+    `{geoid}`, `{utm_source}`, `{utm_medium}`, `{utm_campaign}` or
+    `{utm_content}`. That lets operators map Google Forms entry IDs without
+    NourishOS hard-coding a form schema. If no template is configured, the
+    native intake route remains the default QR target.
+    """
+    geoid = str(geoid)
+    base = _safe_base_url(base_url)
+    utm = campaign_metadata(geoid)
+    native_plain = f"{base}/?view=intake&geoid={geoid}"
+    native = _append_query(
+        native_plain,
+        {**utm, "intake": "1"},
+    )
+    template = google_form_template()
+    google_url = None
+    if template:
+        values = {"geoid": geoid, **utm}
+        try:
+            google_url = template.format(**values)
+        except (KeyError, IndexError, ValueError):
+            google_url = template
+        if template == google_url:
+            google_url = _append_query(template, {"geoid": geoid, **utm})
+    use_google = bool(google_url) and qr_target_mode() == "google_form"
+    target = google_url if use_google else native
+    return {
+        "schema_version": "nourishos.campaign_links.v1",
+        "campaign_id": utm["utm_campaign"],
+        "geography_id": geoid,
+        "native_intake_url": native,
+        "google_form_url": google_url,
+        "google_form_configured": bool(google_url),
+        "qr_target_type": "google_form" if use_google else "native_intake",
+        "qr_target_url": target,
+        "human_readable_fallback_url": native_plain,
+        "utm": utm,
+        "configuration_note": (
+            "Set GOOGLE_FORMS_INTAKE_URL to a prefilled Google Forms link template and "
+            "CAMPAIGN_QR_TARGET=google_form for a Forms pilot; otherwise QR codes use the native intake."
+        ),
+        "review_boundary": "QR targets must be tested before print; NourishOS never auto-submits forms.",
+    }
+
+
+def validate_campaign_value(value):
+    if value in (None, ""):
+        return ""
+    value = str(value).strip()
+    if len(value) > 120 or not CAMPAIGN_PARAM_RE.match(value):
+        raise ValueError("campaign metadata values must be 1-120 chars using letters, numbers, _, ., : or -")
+    return value
+
+
+def validate_intake(payload):
+    if not isinstance(payload, dict):
+        raise ValueError("intake payload must be an object")
+    geography_id = str(payload.get("geography_id") or "").strip()
+    if not (len(geography_id) == 11 and geography_id.isdigit()):
+        raise ValueError("geography_id must be an 11-digit tract GEOID string")
+    intake_type = str(payload.get("intake_type") or "").strip()
+    if intake_type not in INTAKE_TYPES:
+        raise ValueError("unsupported intake_type")
+    language = str(payload.get("language") or "en").strip().lower()
+    if language not in LANGUAGES:
+        raise ValueError("unsupported language")
+    message = str(payload.get("message") or "").strip()
+    if not 10 <= len(message) <= 1200 or DISALLOWED_CONTROL_RE.search(message):
+        raise ValueError("message must be 10-1200 printable characters")
+    consent = payload.get("consent_to_use") is True
+    if not consent:
+        raise ValueError("consent_to_use must be true")
+    contact_permission = payload.get("contact_permission") is True
+    contact = str(payload.get("contact") or "").strip()
+    if len(contact) > 160 or DISALLOWED_CONTROL_RE.search(contact) or "\n" in contact or "\r" in contact or "\t" in contact:
+        raise ValueError("contact must be at most 160 printable characters")
+    if contact and not contact_permission:
+        raise ValueError("contact may only be stored when contact_permission is true")
+    if contact_permission and not contact:
+        raise ValueError("contact is required when contact_permission is true")
+    community_role = str(payload.get("community_role") or "").strip()
+    if len(community_role) > 120 or DISALLOWED_CONTROL_RE.search(community_role) or "\n" in community_role or "\r" in community_role or "\t" in community_role:
+        raise ValueError("community_role must be at most 120 printable characters")
+
+    raw_campaign = payload.get("campaign") or {}
+    if not isinstance(raw_campaign, dict):
+        raise ValueError("campaign must be an object")
+    campaign = {}
+    for key in ("utm_source", "utm_medium", "utm_campaign", "utm_content"):
+        cleaned = validate_campaign_value(raw_campaign.get(key, ""))
+        if cleaned:
+            campaign[key] = cleaned
+
+    return {
+        "schema_version": "nourishos.community_intake.v1",
+        "id": str(uuid.uuid4()),
+        "received_at": utc_now(),
+        "review_state": "unreviewed",
+        "geography_id": geography_id,
+        "intake_type": intake_type,
+        "language": language,
+        "message": message,
+        "community_role": community_role or None,
+        "contact": contact or None,
+        "contact_permission": contact_permission,
+        "consent_to_use": True,
+        "campaign": campaign,
+    }
+
+
+def append_intake(payload):
+    record = validate_intake(payload)
+    path = intake_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with WRITE_LOCK:
+        if path.exists():
+            os.chmod(path, 0o600)
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+        with os.fdopen(fd, "a", encoding="utf-8") as handle:
+            handle.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
+    return record
+
+
+def read_intake():
+    path = intake_path()
+    records, errors = [], []
+    if not path.exists():
+        return records, errors
+    try:
+        lines = path.read_text(encoding="utf-8").split("\n")
+    except OSError as exc:
+        return [], [f"intake store unreadable: {exc.__class__.__name__}"]
+    for line_no, line in enumerate(lines, 1):
+        if not line.strip():
+            continue
+        try:
+            record = json.loads(line)
+            if not isinstance(record, dict) or not record.get("id") or not record.get("received_at"):
+                raise ValueError("missing intake identity")
+            records.append(record)
+        except (json.JSONDecodeError, ValueError) as exc:
+            errors.append(f"intake line {line_no}: {exc}")
+    return records, errors
+
+
+def intake_summary(geoid=None):
+    records, errors = read_intake()
+    if geoid:
+        records = [record for record in records if record.get("geography_id") == str(geoid)]
+    by_type = {}
+    by_language = {}
+    by_state = {}
+    latest = None
+    for record in records:
+        by_type[record.get("intake_type", "unknown")] = by_type.get(record.get("intake_type", "unknown"), 0) + 1
+        by_language[record.get("language", "unknown")] = by_language.get(record.get("language", "unknown"), 0) + 1
+        by_state[record.get("review_state", "unknown")] = by_state.get(record.get("review_state", "unknown"), 0) + 1
+        ts = record.get("received_at")
+        if ts and (latest is None or ts > latest):
+            latest = ts
+    total = len(records)
+    total_small_cell = 0 < total < PUBLIC_SMALL_CELL_THRESHOLD
+    dimension_small_cell = any(
+        count < PUBLIC_SMALL_CELL_THRESHOLD
+        for counts in (by_type, by_language, by_state)
+        for count in counts.values()
+    )
+    small_cell_suppressed = total_small_cell or dimension_small_cell
+
+    def public_counts(counts):
+        if total_small_cell or any(count < PUBLIC_SMALL_CELL_THRESHOLD for count in counts.values()):
+            return {}
+        return counts
+
+    return {
+        "schema_version": "nourishos.community_intake_summary.v1",
+        "geography_id": str(geoid) if geoid else None,
+        "total": total,
+        "by_type": public_counts(by_type),
+        "by_language": public_counts(by_language),
+        "by_review_state": public_counts(by_state),
+        "latest_received_date": latest[:10] if latest and not small_cell_suppressed else None,
+        "small_cell_threshold": PUBLIC_SMALL_CELL_THRESHOLD,
+        "small_cell_suppressed": small_cell_suppressed,
+        "contains_free_text_or_contact": False,
+        "privacy_note": "Aggregate counts only; free-text responses, contact fields and small-cell metadata are not exposed by this endpoint.",
+        "errors": errors,
+    }

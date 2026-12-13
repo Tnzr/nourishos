@@ -110,6 +110,8 @@ The architecture keeps evidence, review, action, and measurement distinct. The a
 
 **QR + UTM.** Generate QR codes per placement and campaign, with consistent UTM parameters. Track scans, form starts, completions, and petition steps by placement. Do not use QR codes to obscure data collection; pair them with plain-language consent.
 
+**Current implementation milestone.** The prototype now implements deterministic per-tract campaign links, native or Google Forms QR targets, UTM propagation into the React intake submission, printed human-readable fallback URLs, consented native intake persistence and aggregate-only response counts. Scan/open analytics, Sheets synchronization, localized form copy, deletion/retention workflows and reviewer queues remain open hardening work; details are in [Community intake and campaign QR/UTM operations](../specs/community-intake-campaigns.md).
+
 **Consent checkboxes.** Every form should have explicit consent language covering purpose, data use, retention, sharing, and withdrawal. Consent must be optional and unbundled from participation where possible. Minors and sensitive data require additional review.
 
 **No auto-submitting.** Agents may draft messages, create review packets, and prepare form links, but must not submit forms, send outreach, publish petitions, or make commitments. Human approval is required for external action.

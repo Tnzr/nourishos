@@ -32,7 +32,7 @@ NourishOS connects three outcomes:
 
 ## Hackathon status
 
-Current repository state: **interactive Miami-Dade MVP implemented and merged for hackathon submission.** The React + TypeScript frontend and FastAPI backend visualize 706 real census tracts, derived indicators, evidence panels, stakeholder plans, ranked economic-development leads and review-gated outreach packets with QR flyer artifacts.
+Current repository state: **interactive Miami-Dade MVP implemented and merged for hackathon submission, with post-hackathon community-intake development underway.** The React + TypeScript frontend and FastAPI backend visualize 706 real census tracts, derived indicators, evidence panels, stakeholder plans, ranked economic-development leads, review-gated outreach packets, QR/UTM campaign artifacts and consented native intake forms.
 
 The demo currently runs from a frozen real-data public extract unless live Snowflake credentials are configured. Snowflake medallion DDL and a demo loader are included; the supplied hackathon PAT was blocked by Snowflake network policy, so the UI truthfully labels bundled-extract demo mode. Gemma/Hugging Face inference is optional and falls back to a deterministic evidence-bound template when unavailable.
 
@@ -54,6 +54,7 @@ The demo currently runs from a frozen real-data public extract unless live Snowf
 | [Smart agentic roadmap](docs/development-plan/nourishos-smart-agentic-roadmap.md) | Post-hackathon technical, venture, community and agentic-marketing operating roadmap |
 | [Canonical agentic roadmap](roadmap/nourishos-agentic-roadmap.yaml) | Machine-readable source of truth for nodes, dependencies, evidence and readiness gates |
 | [Interactive roadmap operations](docs/specs/smart-roadmap-operations.md) | Live `/?view=roadmap` app operations, activity overlay, Sentinel, persistence and safety gates |
+| [Community intake operations](docs/specs/community-intake-campaigns.md) | QR/UTM targets, Google Forms pilot configuration, consented native intake, privacy and print checklist |
 | [Implementation specs](docs/specs/README.md) | Product, architecture, Snowflake, Gemma, UX and validation requirements |
 | [OpenMel dispatch](docs/specs/openmel-dispatch.md) | Multi-agent workstream ownership and sequencing |
 | [Hackathon roadmap](roadmap/hackathon-plan.yaml) | Machine-readable execution plan |
@@ -91,6 +92,8 @@ Snowflake RAW → STAGED → FEATURES → APP views
 Evidence-pack builder
         ↓
 Map dashboard + Gemma stakeholder plans
+        ↓
+Review-gated outreach, QR/UTM campaigns and consented community intake
         ↓
 Community, city/county and state development actions
 ```

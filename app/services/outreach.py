@@ -12,6 +12,8 @@ from urllib.parse import quote
 
 import qrcode
 
+from app.services.campaigns import build_campaign_links
+
 SCHEMA_VERSION = "nourishos.outreach.v1"
 
 SCENARIOS = [
@@ -222,6 +224,15 @@ def flyer_svg(packet) -> str:
     headline_lines = textwrap.wrap(flyer["headline"], width=34, max_lines=2, placeholder="…")
     while len(headline_lines) < 2:
         headline_lines.append("")
+    fallback_url = packet.get("campaign", {}).get("human_readable_fallback_url", qr_data)
+    fallback_lines = textwrap.wrap(fallback_url, width=78, break_long_words=True, break_on_hyphens=False)
+    fallback_texts = "".join(
+        f'<text x="64" y="{832 + idx * 16}" font-family="Arial, sans-serif" font-size="13" fill="#b7e39a">{escape(line)}</text>\n  '
+        for idx, line in enumerate(fallback_lines)
+    )
+    review_y = max(876, 832 + len(fallback_lines) * 16 + 14)
+    prototype_y = review_y + 26
+    evidence_y = prototype_y + 30
     bullet_lines = []
     for idx, item in enumerate(flyer["bullets"][:4]):
         wrapped = textwrap.wrap("• " + item, width=48, max_lines=2, placeholder="…")
@@ -246,12 +257,13 @@ def flyer_svg(packet) -> str:
   <text x="64" y="696" font-family="Arial, sans-serif" font-size="18" fill="#f7f4df">Planning cost range: {escape(thesis["recommended_scenario"]["capital_cost_label"])}</text>
   <text x="64" y="724" font-family="Arial, sans-serif" font-size="18" fill="#f7f4df">Launch horizon: {escape(thesis["recommended_scenario"]["time_to_launch"])}</text>
   <text x="64" y="762" font-family="Arial, sans-serif" font-size="23" fill="#f7f4df" font-weight="700">Scan to review the evidence</text>
-  <text x="64" y="798" font-family="Arial, sans-serif" font-size="23" fill="#f7f4df" font-weight="700">and sign the petition draft</text>
-  <rect x="598" y="426" width="142" height="142" rx="12" fill="#f7f4df"/>
+  <text x="64" y="798" font-family="Arial, sans-serif" font-size="23" fill="#f7f4df" font-weight="700">and report local need</text>
+  <text x="64" y="814" font-family="Arial, sans-serif" font-size="13" fill="#b7e39a">Or open:</text>
+  {fallback_texts}<rect x="598" y="426" width="142" height="142" rx="12" fill="#f7f4df"/>
   <g fill="#10231d">{"".join(qr_rects)}</g>
-  <text x="64" y="876" font-family="Arial, sans-serif" font-size="17" fill="#f7f4df">Human review required before distribution or outreach.</text>
-  <text x="64" y="902" font-family="Arial, sans-serif" font-size="17" fill="#f7f4df">Prototype planning aid, not a funding commitment.</text>
-  <text x="64" y="932" font-family="Arial, sans-serif" font-size="16" fill="#b7e39a">Evidence: USDA, Census/ACS, CDC PLACES and FEMA NRI · normalized 0-100</text>
+  <text x="64" y="{review_y}" font-family="Arial, sans-serif" font-size="17" fill="#f7f4df">Human review required before distribution or outreach.</text>
+  <text x="64" y="{prototype_y}" font-family="Arial, sans-serif" font-size="17" fill="#f7f4df">Prototype planning aid, not a funding commitment.</text>
+  <text x="64" y="{evidence_y}" font-family="Arial, sans-serif" font-size="16" fill="#b7e39a">Evidence: USDA, Census/ACS, CDC PLACES and FEMA NRI · normalized 0-100</text>
 </svg>'''
 
 
@@ -272,6 +284,8 @@ def build_outreach_packet(row, base_url: str):
     selected = _select_scenario(scenarios, access_gap, affordability, opportunity, population)
     label = tract_label(geoid)
     deep_link = f"{base_url.rstrip('/')}/?geoid={quote(geoid)}&tab=leads"
+    campaign = build_campaign_links(geoid, base_url)
+    qr_target = campaign["qr_target_url"]
     petition_goal = int(max(100, min(750, (population or 3000) * 0.04)))
     poverty_label = f"{int(poverty_count):,} residents below poverty" if poverty_count is not None else "poverty count unavailable"
     income_label = f"median income ${int(median_income):,}" if median_income is not None else "median income unavailable"
@@ -322,6 +336,7 @@ This petition asks for verification, a public listening session and a feasibilit
         "geography_id": geoid,
         "region_label": label,
         "deep_link": deep_link,
+        "campaign": campaign,
         "human_review_required": True,
         "autonomy_boundary": (
             "NourishOS generates reviewable drafts and campaign artifacts only. It does not send outreach, "
@@ -368,9 +383,9 @@ This petition asks for verification, a public listening session and a feasibilit
             "subheadline": label,
             "bullets": bullets,
             "stats": stats,
-            "call_to_action": "Scan to review the evidence and petition draft",
-            "qr_target_url": deep_link,
-            "qr_svg": qr_svg(deep_link),
+            "call_to_action": "Scan to review the evidence and report local need",
+            "qr_target_url": qr_target,
+            "qr_svg": qr_svg(qr_target),
             "svg_url": f"/api/outreach/{quote(geoid)}/flyer.svg",
             "theme": "community-green",
         },

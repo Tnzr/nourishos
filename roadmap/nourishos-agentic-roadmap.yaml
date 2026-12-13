@@ -131,15 +131,24 @@ nodes:
     kind: submodule
     track: social_initiative
     title: Community intake and needs-reporting forms
-    status: planned
-    scaffold_pct: 5
-    exit_status: not_started
+    status: in_progress
+    scaffold_pct: 45
+    exit_status: in_progress
     owner: community-product
     horizon: 0-30 days
     methodology: Capture resident needs, local assets, organizer interest, business interest and problem reports through multilingual forms with clear consent and data-use notices.
     evidence:
       - label: Projected
         text: Community intake is required to validate map-derived need with lived experience.
+      - label: Measured
+        text: Native intake API validates intake type, GEOID, language metadata, consent, contact permission and campaign provenance before append-only development persistence.
+        url: app/services/campaigns.py
+      - label: Measured
+        text: React intake page collects resident, organizer, business, asset and problem reports with explicit consent and aggregate-only response counts.
+        url: frontend/src/components/CommunityIntakePage.tsx
+      - label: Measured
+        text: Backend regression tests cover intake validation, isolated JSONL persistence, contact-permission enforcement, private aggregate summaries and fail-closed database behavior.
+        url: tests/test_backend_api.py
     exit_criteria:
       - Form schema supports intake type, geography, consent, contact permission and language.
       - Responses are stored with provenance and review state.
@@ -148,15 +157,21 @@ nodes:
     kind: workstream
     track: technical
     title: Google Forms and Sheets pilot integration
-    status: planned
-    scaffold_pct: 0
-    exit_status: not_started
+    status: in_progress
+    scaffold_pct: 20
+    exit_status: in_progress
     owner: product-engineering
     horizon: 0-30 days
     methodology: Use Google Forms for fast pilots with a Google Sheets response sink or Forms API where appropriate; migrate high-volume or branded flows to native React forms later.
     evidence:
       - label: Estimated
         text: Google Forms is the fastest pilot path because form creation, sharing and response collection are already familiar to community partners.
+      - label: Measured
+        text: Campaign links support operator-configured prefilled Google Forms URL templates with dynamic GEOID and UTM placeholders while defaulting to the native intake until tested.
+        url: app/services/campaigns.py
+      - label: Measured
+        text: Operations guide documents Google Forms setup, consent ownership, prefill placeholders and the no-auto-submit boundary; Sheets/Forms response synchronization remains future work.
+        url: docs/specs/community-intake-campaigns.md
     exit_criteria:
       - QR codes open the correct form with UTM campaign metadata.
       - Responses can be imported or synchronized without manual copy/paste.
@@ -185,7 +200,7 @@ nodes:
     track: agentic_marketing
     title: QR code and UTM campaign link infrastructure
     status: in_progress
-    scaffold_pct: 45
+    scaffold_pct: 75
     exit_status: in_progress
     owner: growth-engineering
     horizon: 0-30 days
@@ -194,6 +209,12 @@ nodes:
       - label: Measured
         text: MVP flyer generation includes QR code imagery for outreach artifacts.
         url: assets/screenshots/outreach_flyer_example.svg
+      - label: Measured
+        text: Campaign API returns deterministic native and Google Forms targets with UTM metadata, public-base-url configuration, target-type labeling and human-readable fallback URLs.
+        url: app/services/campaigns.py
+      - label: Measured
+        text: Flyer SVGs now print a human-readable native intake fallback beside QR codes, and regression tests verify UTM target construction.
+        url: tests/test_backend_api.py
     exit_criteria:
       - QR targets are configurable and testable before print.
       - Scan events can be attributed without collecting unnecessary identity data.
@@ -452,15 +473,21 @@ nodes:
     kind: workstream
     track: agentic_marketing
     title: Awareness-to-intake conversion loop
-    status: planned
-    scaffold_pct: 5
-    exit_status: not_started
+    status: in_progress
+    scaffold_pct: 25
+    exit_status: in_progress
     owner: growth-community
     horizon: 31-90 days
     methodology: Connect flyers, QR codes, landing pages, Google Forms/native forms, petitions and organizer signup into one measurable journey.
     evidence:
       - label: Projected
         text: This loop converts awareness into structured participation rather than vanity impressions.
+      - label: Measured
+        text: Flyer QR codes now resolve to a configurable intake target carrying campaign metadata, while printed artifacts expose a human-readable fallback URL.
+        url: app/services/outreach.py
+      - label: Measured
+        text: Outreach packets link directly to the native community intake and expose QR target type plus fallback URL for operator verification.
+        url: frontend/src/components/OutreachPacketView.tsx
     exit_criteria:
       - Each artifact has exactly one primary call to action.
       - Intake completion routes to a human-reviewed follow-up queue.

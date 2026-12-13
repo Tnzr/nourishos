@@ -24,6 +24,19 @@ function fmt(value: number | null | undefined, suffix = ""): string {
   return value === null || value === undefined ? "N/A" : `${Math.round(value).toLocaleString()}${suffix}`;
 }
 
+function packetIntakeUrl(packet: OutreachPacket): string {
+  try {
+    const url = new URL(packet.campaign.human_readable_fallback_url, window.location.origin);
+    url.searchParams.set("utm_source", "nourishos_app");
+    url.searchParams.set("utm_medium", "outreach_packet");
+    url.searchParams.set("utm_campaign", packet.campaign.campaign_id);
+    url.searchParams.set("utm_content", "packet_link");
+    return url.toString();
+  } catch {
+    return packet.campaign.human_readable_fallback_url;
+  }
+}
+
 export default function OutreachPacketView({ geoid }: { geoid: string }) {
   const [packet, setPacket] = useState<OutreachPacket | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -48,6 +61,7 @@ export default function OutreachPacketView({ geoid }: { geoid: string }) {
 
   const thesis = packet.investment_thesis;
   const scenario = thesis.recommended_scenario;
+  const intakeUrl = packetIntakeUrl(packet);
   const copy = async (label: string, text: string) => {
     setCopied((await copyText(text)) ? label : "copy failed");
     window.setTimeout(() => setCopied(null), 1800);
@@ -127,7 +141,14 @@ export default function OutreachPacketView({ geoid }: { geoid: string }) {
         <a className="ghost-btn artifact-link" href={packet.flyer.svg_url} download={`nourishos-flyer-${geoid}.svg`}>
           Download flyer SVG
         </a>
+        <a className="ghost-btn artifact-link" href={intakeUrl}>
+          Open community intake
+        </a>
       </div>
+      <p className="hint">
+        QR target: {packet.campaign.qr_target_type === "google_form" ? "Google Forms pilot" : "native intake"} · fallback{" "}
+        <code>{packet.campaign.human_readable_fallback_url}</code>
+      </p>
       {copied && <p className="copy-note">{copied === "copy failed" ? "Copy failed" : `${copied} copied`}</p>}
 
       <details className="flyer-preview">

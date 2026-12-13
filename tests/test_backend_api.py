@@ -1,4 +1,6 @@
 """Backend API smoke tests: demo-mode honesty, evidence schema, plan labels."""
+import html
+import re
 import sys
 from pathlib import Path
 
@@ -163,7 +165,9 @@ def test_outreach_packet_is_evidence_bound_and_review_gated():
     assert body["investment_thesis"]["recommended_scenario"]["capital_cost_label"]
     assert body["targets"] and all(t["verification_required"] for t in body["targets"])
     assert body["petition"]["approval_required_before_submission"] is True
-    assert body["flyer"]["qr_target_url"].endswith("?geoid=12086011408&tab=leads")
+    assert "view=intake" in body["flyer"]["qr_target_url"]
+    assert "utm_campaign=food_sovereignty_12086011408" in body["flyer"]["qr_target_url"]
+    assert body["campaign"]["qr_target_type"] == "native_intake"
 
 
 def test_outreach_flyer_svg_contains_qr_and_evidence_note():
@@ -172,3 +176,123 @@ def test_outreach_flyer_svg_contains_qr_and_evidence_note():
     assert r.headers["content-type"].startswith("image/svg+xml")
     assert "NOURISHOS COMMUNITY ACTION" in r.text
     assert "Human review required" in r.text
+    assert "Or open:" in r.text
+    assert "view=intake" in r.text
+
+
+def test_outreach_flyer_prints_complete_long_fallback_url(monkeypatch):
+    base = "https://nourishos-community-pilot.example-with-a-long-hostname.org"
+    expected = f"{base}/?view=intake&geoid=12086011408"
+    monkeypatch.setenv("PUBLIC_APP_BASE_URL", base)
+    r = client.get("/api/outreach/12086011408/flyer.svg")
+    assert r.status_code == 200
+    plain = html.unescape(re.sub(r"<[^>]+>", "", r.text))
+    compact = re.sub(r"\s+", "", plain)
+    assert expected in compact
+    assert "…" not in compact[compact.index(expected):compact.index(expected) + len(expected)]
+
+
+def test_campaign_links_default_to_native_intake_with_utm():
+    r = client.get("/api/campaigns/12086011408")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["schema_version"] == "nourishos.campaign_links.v1"
+    assert body["qr_target_type"] == "native_intake"
+    assert "view=intake" in body["qr_target_url"]
+    assert "geoid=12086011408" in body["qr_target_url"]
+    assert "utm_source=nourishos" in body["qr_target_url"]
+    assert "utm_medium=qr" in body["qr_target_url"]
+    assert "utm_campaign=food_sovereignty_12086011408" in body["qr_target_url"]
+    assert body["human_readable_fallback_url"].endswith("/?view=intake&geoid=12086011408")
+    assert "utm_" not in body["human_readable_fallback_url"]
+
+
+def test_campaign_google_form_template(monkeypatch):
+    monkeypatch.setenv(
+        "GOOGLE_FORMS_INTAKE_URL",
+        "https://docs.google.com/forms/d/e/test/viewform?usp=pp_url&entry.1={geoid}&entry.2={utm_campaign}",
+    )
+    monkeypatch.setenv("CAMPAIGN_QR_TARGET", "google_form")
+    r = client.get("/api/campaigns/12086011408")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["qr_target_type"] == "google_form"
+    assert "entry.1=12086011408" in body["qr_target_url"]
+    assert "entry.2=food_sovereignty_12086011408" in body["qr_target_url"]
+    assert body["native_intake_url"] != body["qr_target_url"]
+
+
+def _intake_payload(**overrides):
+    payload = {
+        "geography_id": "12086011408",
+        "intake_type": "resident_need",
+        "language": "en",
+        "message": "Residents need a closer affordable produce option.",
+        "community_role": "resident",
+        "consent_to_use": True,
+        "contact_permission": False,
+        "campaign": {
+            "utm_source": "nourishos",
+            "utm_medium": "qr",
+            "utm_campaign": "food_sovereignty_12086011408",
+        },
+    }
+    payload.update(overrides)
+    return payload
+
+
+def test_community_intake_roundtrip_and_private_summary(monkeypatch, tmp_path):
+    monkeypatch.setenv("INTAKE_ACTIVITY_PATH", str(tmp_path / "intake.jsonl"))
+    monkeypatch.delenv("INTAKE_DATABASE_URL", raising=False)
+    r = client.post("/api/intake", json=_intake_payload())
+    assert r.status_code == 201
+    body = r.json()
+    assert body["submission"]["review_state"] == "unreviewed"
+    assert "message" not in body["submission"]
+    assert "contact" not in body["submission"]
+    assert body["persistence"]["backend"] == "jsonl_development_fallback"
+    assert (tmp_path / "intake.jsonl").stat().st_mode & 0o777 == 0o600
+
+    summary = client.get("/api/intake/summary?geoid=12086011408")
+    assert summary.status_code == 200
+    data = summary.json()
+    assert data["total"] == 1
+    assert data["by_type"] == {}
+    assert data["small_cell_suppressed"] is True
+    assert data["latest_received_date"] is None
+    assert data["contains_free_text_or_contact"] is False
+    assert "message" not in str(data).lower() or "free-text" in str(data).lower()
+
+
+def test_intake_summary_hides_dimension_with_any_small_cell(monkeypatch, tmp_path):
+    monkeypatch.setenv("INTAKE_ACTIVITY_PATH", str(tmp_path / "intake.jsonl"))
+    monkeypatch.delenv("INTAKE_DATABASE_URL", raising=False)
+    from app.services.campaigns import append_intake
+
+    for _ in range(5):
+        append_intake(_intake_payload())
+    append_intake(_intake_payload(intake_type="organizer_interest"))
+
+    data = client.get("/api/intake/summary?geoid=12086011408").json()
+    assert data["total"] == 6
+    assert data["small_cell_suppressed"] is True
+    assert data["by_type"] == {}
+    assert data["by_language"] == {"en": 6}
+
+
+def test_community_intake_contact_requires_permission(monkeypatch, tmp_path):
+    monkeypatch.setenv("INTAKE_ACTIVITY_PATH", str(tmp_path / "intake.jsonl"))
+    monkeypatch.delenv("INTAKE_DATABASE_URL", raising=False)
+    payload = _intake_payload(contact="resident@example.org", contact_permission=False)
+    assert client.post("/api/intake", json=payload).status_code == 422
+
+    payload = _intake_payload(contact="resident@example.org", contact_permission=True)
+    assert client.post("/api/intake", json=payload).status_code == 201
+
+
+def test_community_intake_fails_closed_when_database_configured(monkeypatch, tmp_path):
+    monkeypatch.setenv("INTAKE_ACTIVITY_PATH", str(tmp_path / "intake.jsonl"))
+    monkeypatch.setenv("INTAKE_DATABASE_URL", "postgresql://example.invalid/db")
+    r = client.post("/api/intake", json=_intake_payload())
+    assert r.status_code == 403
+    assert "fail-closed" in r.json()["detail"]
