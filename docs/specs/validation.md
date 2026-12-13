@@ -199,7 +199,7 @@ route sweeps 7/7 local + 6/6 production. (Medi-AI sibling project, kept for prov
 **Implemented:** campaign link service, native React intake route, consented intake API, aggregate-only intake summary, Google Forms prefilled-link configuration path, outreach-packet intake link, printed human-readable fallback URL, operations documentation and smart-roadmap evidence updates.
 
 **Validation:**
-- `pytest tests -q` → **51 passed**.
+- `pytest tests -q` → **52 passed**.
 - `python -m py_compile app/services/campaigns.py app/services/outreach.py backend/main.py` → clean.
 - `(cd frontend && npm run build)` → strict TypeScript + Vite production build green; existing bundle-size warning remains.
 - `python scripts/render_agentic_roadmap.py roadmap/nourishos-agentic-roadmap.yaml roadmap/nourishos-agentic-roadmap.generated.md` → validated **25 nodes, 28 edges** and regenerated the projection.
@@ -210,13 +210,16 @@ route sweeps 7/7 local + 6/6 production. (Medi-AI sibling project, kept for prov
 - `GOOGLE_FORMS_INTAKE_URL` templates substitute `{geoid}` and UTM placeholders; QR target remains native unless `CAMPAIGN_QR_TARGET=google_form`.
 - `human_readable_fallback_url` is the shorter native intake URL without UTM parameters.
 - `POST /api/intake` validates consent, intake type, language metadata, message length/printable characters, GEOID existence and contact-permission consistency.
-- `GET /api/intake/summary` returns aggregate counts only and omits free text/contact data.
+- `GET /api/intake/summary` returns aggregate counts only and omits free text/contact data; small-cell breakdowns and exact timestamps are privacy-suppressed.
+- Intake JSONL files are created owner-read/write-only (`0600`).
+- FastAPI validation arrays are converted to safe strings before React renders them.
+- Long public fallback URLs are printed completely in flyer SVG output rather than ellipsized.
 - Intake writes fail closed when `INTAKE_DATABASE_URL` is configured because database persistence is not implemented.
 - Flyer SVG output includes human-review messaging and a typed native fallback URL.
 
 **Known boundaries:**
 - JSONL persistence is a development fallback, not a production system of record.
 - The language field records preferred language metadata; the intake UI copy is not yet localized into Spanish/Haitian Creole.
-- UTM campaign metadata is captured when present in the native intake URL, but scan/open events are not independently instrumented.
+- UTM campaign metadata is captured when present in the native intake URL, but scan/open events are not independently instrumented. Outreach-packet clicks use distinct `utm_medium=outreach_packet` attribution rather than flyer QR attribution.
 - Google Forms support is currently a prefilled scan-target/pilot sink only; no Sheets/Forms response synchronization is implemented.
 - No automated outreach, petition delivery or public form submission is performed.
