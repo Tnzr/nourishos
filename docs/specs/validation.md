@@ -243,7 +243,7 @@ Remaining boundaries: scan counts are directional rather than exact attribution 
 - Strict frontend production build passed. Existing Vite chunk-size warning remains a non-blocking bundle-size warning.
 - Smart roadmap renderer validates **25 nodes, 28 edges**; roadmap-focused tests **5 passed**.
 - English, Spanish and Haitian Creole localization tables have matching typed keys and each preserves the `{geoid}`, `{count}` and `{id}` template placeholders exactly once.
-- The intake page initializes Spanish/Haitian Creole copy from the browser language when available, places language selection before report details, and updates `document.documentElement.lang` when the selector changes.
+- The intake page initializes Spanish/Haitian Creole copy from the browser language when available, places language selection before report details, and scopes the correct `lang` attribute to the intake region without mislabeling surrounding English navigation.
 - `git diff --check` passed.
 
 Remaining boundary: Spanish/Haitian Creole copy is a machine-assisted draft reviewed for consistency, not yet native-speaker/community reviewed. Backend validation errors, raw campaign identifiers and source-data geography names may remain in English. DeepSeek translation drafting cost for this slice: **$0.004529**.

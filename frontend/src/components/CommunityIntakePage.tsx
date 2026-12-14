@@ -52,14 +52,6 @@ export default function CommunityIntakePage({ geoid, onOpenMap }: { geoid: strin
   const campaignParams = useMemo(() => utmFromLocation(), []);
 
   useEffect(() => {
-    const previousLang = document.documentElement.lang;
-    document.documentElement.lang = language;
-    return () => {
-      document.documentElement.lang = previousLang || "en";
-    };
-  }, [language]);
-
-  useEffect(() => {
     if (!geoid) return;
     let cancelled = false;
     setLoadError(null);
@@ -116,7 +108,7 @@ export default function CommunityIntakePage({ geoid, onOpenMap }: { geoid: strin
 
   if (!geoid) {
     return (
-      <main className="intake-page">
+      <main className="intake-page" lang={language}>
         <section className="intake-card">
           <h2>{copy.noGeoidTitle}</h2>
           <p className="api-error inline">{copy.noGeoidError}</p>
@@ -130,7 +122,7 @@ export default function CommunityIntakePage({ geoid, onOpenMap }: { geoid: strin
   const opportunityScore = pack?.derived_scores.score_production_opportunity_score?.value;
 
   return (
-    <main className="intake-page">
+    <main className="intake-page" lang={language}>
       <section className="intake-hero">
         <div>
           <p className="eyebrow">{copy.eyebrow}</p>

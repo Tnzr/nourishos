@@ -95,7 +95,7 @@ The API response deliberately omits `message` and `contact`. It returns only sub
 
 ## Localization boundary
 
-The native React intake initializes English, Spanish or Haitian Creole copy from the browser language when available, keeps the language selector before report details, updates the document language attribute for assistive technology, localizes form labels/placeholders/consent/success/privacy copy, and still submits the existing `en`, `es` or `ht` language metadata. Backend validation errors, raw campaign identifiers and source-data geography names may remain in English in this prototype.
+The native React intake initializes English, Spanish or Haitian Creole copy from the browser language when available, keeps the language selector before report details, scopes a language attribute to the intake region for assistive technology without mislabeling the surrounding English navigation, localizes form labels/placeholders/consent/success/privacy copy, and still submits the existing `en`, `es` or `ht` language metadata. Backend validation errors, raw campaign identifiers and source-data geography names may remain in English in this prototype.
 
 The Spanish and Haitian Creole strings are machine-assisted drafts reviewed only for consistency and placeholder integrity. They are **not** pilot-ready community translation: a native-speaker/localization reviewer must review consent, privacy, cultural framing and plain-language clarity before public launch.
 
