@@ -247,3 +247,16 @@ Remaining boundaries: scan counts are directional rather than exact attribution 
 - `git diff --check` passed.
 
 Remaining boundary: Spanish/Haitian Creole copy is a machine-assisted draft reviewed for consistency, not yet native-speaker/community reviewed. Backend validation errors, raw campaign identifiers and source-data geography names may remain in English. DeepSeek translation drafting cost for this slice: **$0.004529**.
+
+## 2026-12-14 localized campaign flyer validation
+
+- Full backend regression suite passed: `pytest tests -q` -> **62 passed**.
+- Strict frontend production build passed. Existing Vite chunk-size warning remains a non-blocking bundle-size warning.
+- Smart roadmap renderer validates **25 nodes, 28 edges** after adding localized-flyer evidence.
+- English, Spanish and Haitian Creole flyer SVG variants return `xml:lang` metadata, localized headline/evidence/review copy, localized launch-horizon units and language-specific fallback URLs.
+- Flyer scan redirects propagate supported `lang` values into native-intake targets and ignore unsupported values; Google Forms targets do not receive an unknown language parameter.
+- Native intake initialization honors an explicit `lang` query parameter before browser-language detection.
+- Rendered CairoSVG review of the sample English, Spanish and Haitian Creole flyers found no QR/text overlap, no heading collision and no ellipsis truncation in the evidence bullets after text fitting adjustments.
+- `git diff --check` passed.
+
+Remaining boundary: Spanish/Haitian Creole flyer copy is a machine-assisted draft reviewed with DeepSeek for major plain-language/meaning issues, not yet native-speaker/community reviewed. Operator UI, institutional outreach drafts, raw campaign identifiers and source-data geography names may remain in English. DeepSeek translation-review cost for this slice: **$0.001399**.

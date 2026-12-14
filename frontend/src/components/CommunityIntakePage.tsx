@@ -18,6 +18,8 @@ const INTAKE_TYPE_IDS: CommunityIntakeType[] = [
 ];
 
 function initialLanguage(): IntakeLanguage {
+  const urlLanguage = new URLSearchParams(window.location.search).get("lang")?.toLowerCase();
+  if (urlLanguage === "es" || urlLanguage === "ht" || urlLanguage === "en") return urlLanguage;
   const browserLanguage = navigator.language.toLowerCase();
   if (browserLanguage.startsWith("es")) return "es";
   if (browserLanguage.startsWith("ht")) return "ht";

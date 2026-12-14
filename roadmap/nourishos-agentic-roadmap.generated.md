@@ -12,11 +12,11 @@ flowchart LR
   n_tech_lead_qualification["Lead qualification and opportunity scoring engine\nin_progress · scaffold 60% · exit in_progress"]
   n_tech_investment_thesis["Evidence-bound local investment thesis generator\nin_progress · scaffold 55% · exit in_progress"]
   n_tech_party_matching["Party matching and connection workflow\nplanned · scaffold 10% · exit not_started"]
-  n_tech_community_intake["Community intake and needs-reporting forms\nin_progress · scaffold 55% · exit in_progress"]
+  n_tech_community_intake["Community intake and needs-reporting forms\nin_progress · scaffold 60% · exit in_progress"]
   n_tech_google_forms["Google Forms and Sheets pilot integration\nin_progress · scaffold 20% · exit in_progress"]
   n_tech_petition_workflow["Petition drafting, signature intake and review workflow\nin_progress · scaffold 35% · exit in_progress"]
   n_tech_qr_utm["QR code and UTM campaign link infrastructure\nin_progress · scaffold 85% · exit in_progress"]
-  n_tech_generated_art["Region-personalized generated art and flyer pipeline\nin_progress · scaffold 30% · exit in_progress"]
+  n_tech_generated_art["Region-personalized generated art and flyer pipeline\nin_progress · scaffold 35% · exit in_progress"]
   n_tech_outreach_console["Outreach approval console\nplanned · scaffold 10% · exit not_started"]
   n_tech_campaign_analytics["Campaign response analytics and learning loop\nin_progress · scaffold 30% · exit in_progress"]
   n_tech_crm_sync["CRM and Snowflake synchronization\nplanned · scaffold 0% · exit not_started"]
@@ -30,7 +30,7 @@ flowchart LR
   n_social_impact_measurement["Community outcome and impact measurement\nplanned · scaffold 5% · exit not_started"]
   n_social_public_transparency["Public transparency and community representation\nin_progress · scaffold 35% · exit in_progress"]
   n_marketing_campaign_ops["Review-gated awareness campaign operations\nplanned · scaffold 15% · exit not_started"]
-  n_marketing_awareness_intake_loop["Awareness-to-intake conversion loop\nin_progress · scaffold 35% · exit in_progress"]
+  n_marketing_awareness_intake_loop["Awareness-to-intake conversion loop\nin_progress · scaffold 40% · exit in_progress"]
   n_tech_roadmap_system -- canonical state --> n_tech_sentinel
   n_tech_live_data_foundation -- current indicators --> n_tech_lead_qualification
   n_tech_lead_qualification -- qualified evidence --> n_tech_investment_thesis
@@ -68,10 +68,10 @@ flowchart LR
 | Node | Kind | Status | Scaffold | Exit status | Horizon | Owner | Methodology |
 |---|---|---:|---:|---:|---|---|---|
 | QR code and UTM campaign link infrastructure (`tech-qr-utm`) | submodule | in_progress | 85% | in_progress | 0-30 days | growth-engineering | Generate per-geography QR codes that resolve to campaign landing pages or forms with UTM source, medium, campaign, geography and artifact identifiers. |
-| Region-personalized generated art and flyer pipeline (`tech-generated-art`) | submodule | in_progress | 30% | in_progress | 31-90 days | growth-engineering | Generate culturally appropriate flyer/art variants from approved templates, local evidence and licensed image/model providers; store prompts, licenses and reviewer decisions. |
+| Region-personalized generated art and flyer pipeline (`tech-generated-art`) | submodule | in_progress | 35% | in_progress | 31-90 days | growth-engineering | Generate culturally appropriate flyer/art variants from approved templates, local evidence and licensed image/model providers; store prompts, licenses and reviewer decisions. |
 | Campaign response analytics and learning loop (`tech-campaign-analytics`) | submodule | in_progress | 30% | in_progress | 31-90 days | growth-engineering | Measure QR scans, form starts/completions, petition signatures, partner replies, meetings and conversions by geography and artifact without invasive tracking. |
 | Review-gated awareness campaign operations (`marketing-campaign-ops`) | phase | planned | 15% | not_started | 31-90 days | growth-community | Use agents to segment audiences, draft art/copy, generate QR/UTM assets and recommend channels; humans approve every artifact, audience and publication. |
-| Awareness-to-intake conversion loop (`marketing-awareness-intake-loop`) | workstream | in_progress | 35% | in_progress | 31-90 days | growth-community | Connect flyers, QR codes, landing pages, Google Forms/native forms, petitions and organizer signup into one measurable journey. |
+| Awareness-to-intake conversion loop (`marketing-awareness-intake-loop`) | workstream | in_progress | 40% | in_progress | 31-90 days | growth-community | Connect flyers, QR codes, landing pages, Google Forms/native forms, petitions and organizer signup into one measurable journey. |
 
 ### Data
 
@@ -92,7 +92,7 @@ flowchart LR
 
 | Node | Kind | Status | Scaffold | Exit status | Horizon | Owner | Methodology |
 |---|---|---:|---:|---:|---|---|---|
-| Community intake and needs-reporting forms (`tech-community-intake`) | submodule | in_progress | 55% | in_progress | 0-30 days | community-product | Capture resident needs, local assets, organizer interest, business interest and problem reports through multilingual forms with clear consent and data-use notices. |
+| Community intake and needs-reporting forms (`tech-community-intake`) | submodule | in_progress | 60% | in_progress | 0-30 days | community-product | Capture resident needs, local assets, organizer interest, business interest and problem reports through multilingual forms with clear consent and data-use notices. |
 | Petition drafting, signature intake and review workflow (`tech-petition-workflow`) | submodule | in_progress | 35% | in_progress | 31-90 days | community-product | Draft evidence-bound petitions, collect signatures through consented forms, verify completeness and require human review before delivery to any public body. |
 | Community outcome and impact measurement (`social-impact-measurement`) | workstream | planned | 5% | not_started | 91-180 days | impact-measurement | Track process, output and outcome indicators separately: engagement, partner formation, projects launched, investment secured, food-access changes and community-reported outcomes. |
 
@@ -170,7 +170,7 @@ flowchart LR
 - **Measured:** Native intake API validates intake type, GEOID, language metadata, consent, contact permission and campaign provenance before append-only development persistence. ([evidence](../app/services/campaigns.py))
 - **Measured:** React intake page collects resident, organizer, business, asset and problem reports with explicit consent and aggregate-only response counts. ([evidence](../frontend/src/components/CommunityIntakePage.tsx))
 - **Measured:** Backend regression tests cover intake validation, isolated JSONL persistence, contact-permission enforcement, private aggregate summaries and fail-closed database behavior. ([evidence](../tests/test_backend_api.py))
-- **Measured:** React intake copy now switches English, Spanish and Haitian Creole form labels, consent, privacy and success text from typed localization tables with document-language updates; native-speaker review remains a pilot gate. ([evidence](../frontend/src/components/intakeCopy.ts))
+- **Measured:** React intake copy now switches English, Spanish and Haitian Creole form labels, consent, privacy and success text from typed localization tables with correctly scoped language metadata; native-speaker review remains a pilot gate. ([evidence](../frontend/src/components/intakeCopy.ts))
 - Exit: Form schema supports intake type, geography, consent, contact permission and language.
 - Exit: Responses are stored with provenance and review state.
 - Exit: No sensitive personal data is collected unless strictly necessary.
@@ -205,6 +205,7 @@ flowchart LR
 ### Region-personalized generated art and flyer pipeline
 
 - **Measured:** MVP generates personalized SVG flyers with region statistics and QR codes, but not model-generated artwork. ([evidence](../app/services/outreach.py))
+- **Measured:** Flyer templates now render draft English, Spanish and Haitian Creole variants with localized evidence bullets, scenario labels, launch units, language-scoped SVG metadata and language-carrying QR/fallback links; native-speaker review remains required before print. ([evidence](../app/services/outreach.py))
 - Exit: Art generation uses licensed providers and records provenance.
 - Exit: Every public artifact passes human review.
 - Exit: Text contrast, print size and accessibility checks pass.
@@ -309,6 +310,7 @@ flowchart LR
 - **Measured:** Flyer QR codes now resolve to a configurable intake target carrying campaign metadata, while printed artifacts expose a human-readable fallback URL. ([evidence](../app/services/outreach.py))
 - **Measured:** Outreach packets link directly to the native community intake and expose QR target type plus fallback URL for operator verification. ([evidence](../frontend/src/components/OutreachPacketView.tsx))
 - **Measured:** Flyer QR scans, attributed intake submissions and conversion rates now form a measurable awareness-to-intake loop while suppressing small-cell community metadata. ([evidence](../docs/specs/community-intake-campaigns.md))
+- **Measured:** Localized flyer QR and fallback links propagate English, Spanish or Haitian Creole into the native intake so scan language and form language stay aligned. ([evidence](../backend/main.py))
 - Exit: Each artifact has exactly one primary call to action.
 - Exit: Intake completion routes to a human-reviewed follow-up queue.
 - Exit: Community members can opt out or request deletion.

@@ -12,7 +12,7 @@ from urllib.parse import quote
 
 import qrcode
 
-from app.services.campaigns import build_campaign_links
+from app.services.campaigns import append_query_params, build_campaign_links
 
 SCHEMA_VERSION = "nourishos.outreach.v1"
 
@@ -202,12 +202,155 @@ def qr_svg(data: str, size: int = 180, dark: str = "#10231d", light: str = "#f7f
     )
 
 
-def flyer_svg(packet) -> str:
-    tract = escape(packet["region_label"])
-    flyer = packet["flyer"]
+FLYER_COPY = {
+    "en": {
+        "eyebrow": "NOURISHOS COMMUNITY ACTION",
+        "headline": "Turn local food need into local opportunity",
+        "need": "need",
+        "opportunity": "opportunity",
+        "poverty_rate_label": "poverty rate",
+        "poverty_rate_unavailable": "poverty rate unavailable",
+        "bullet_access": "Unmet food-access need and local production leverage coincide in this tract.",
+        "evidence_snapshot": "Evidence snapshot",
+        "median_income": "median income",
+        "median_income_unavailable": "median income unavailable",
+        "residents_below_poverty": "residents below poverty",
+        "poverty_count_unavailable": "poverty count unavailable",
+        "scenario_bullet_prefix": "Prototype benefit-cost screening favors",
+        "bullet_coordination": "Residents, organizers, NGOs and officials can coordinate one bounded pilot.",
+        "recommended_pilot": "Recommended pilot",
+        "planning_cost_range": "Planning cost range",
+        "launch_horizon": "Launch horizon",
+        "scan_line_1": "Scan to review the evidence",
+        "scan_line_2": "and report local need",
+        "or_open": "Or open:",
+        "review": "Human review required before distribution or outreach.",
+        "prototype": "Prototype planning aid, not a funding commitment.",
+        "evidence": "Evidence: USDA, Census/ACS, CDC PLACES and FEMA NRI · normalized 0-100",
+    },
+    "es": {
+        "eyebrow": "ACCIÓN COMUNITARIA NOURISHOS",
+        "headline": "Convierta la necesidad alimentaria local en oportunidad local",
+        "need": "necesidad",
+        "opportunity": "oportunidad",
+        "poverty_rate_label": "tasa de pobreza",
+        "poverty_rate_unavailable": "tasa de pobreza no disponible",
+        "bullet_access": "El acceso insuficiente a alimentos y la producción local coinciden en esta zona.",
+        "evidence_snapshot": "Resumen de evidencia",
+        "median_income": "ingreso mediano",
+        "median_income_unavailable": "ingreso mediano no disponible",
+        "residents_below_poverty": "residentes en situación de pobreza",
+        "poverty_count_unavailable": "dato de pobreza no disponible",
+        "scenario_bullet_prefix": "La evaluación beneficio-costo del prototipo favorece",
+        "bullet_coordination": "Residentes, organizadores, ONG y funcionarios pueden coordinar un piloto acotado.",
+        "recommended_pilot": "Piloto recomendado",
+        "planning_cost_range": "Rango de costo de planificación",
+        "launch_horizon": "Horizonte de lanzamiento",
+        "scan_line_1": "Escanee para revisar la evidencia",
+        "scan_line_2": "y reportar necesidades locales",
+        "or_open": "O abra:",
+        "review": "Se requiere revisión humana antes de distribuir o difundir.",
+        "prototype": "Herramienta prototipo de planificación, no un compromiso de financiamiento.",
+        "evidence": "Evidencia: USDA, Census/ACS, CDC PLACES y FEMA NRI · normalizada 0-100",
+    },
+    "ht": {
+        "eyebrow": "AKSYON KOMINOTÈ NOURISHOS",
+        "headline": "Transfòme bezwen manje lokal la an opòtinite lokal",
+        "need": "bezwen",
+        "opportunity": "opòtinite",
+        "poverty_rate_label": "pousantaj povrete",
+        "poverty_rate_unavailable": "pousantaj povrete pa disponib",
+        "bullet_access": "Nan zòn sa a, gen bezwen aksè manje ki poko satisfè ak kapasite pwodiksyon lokal.",
+        "evidence_snapshot": "Rezime prèv",
+        "median_income": "revni medyan",
+        "median_income_unavailable": "revni medyan pa disponib",
+        "residents_below_poverty": "rezidan ki anba liy povrete",
+        "poverty_count_unavailable": "done sou povrete pa disponib",
+        "scenario_bullet_prefix": "Evalyasyon benefis-depans preliminè pwototip la favorize",
+        "bullet_coordination": "Rezidan, òganizatè, ONG ak otorite ka kowòdone yon pilòt ki gen limit klè.",
+        "recommended_pilot": "Pilòt yo rekòmande",
+        "planning_cost_range": "Entèval depans planifikasyon",
+        "launch_horizon": "Delè lansman",
+        "scan_line_1": "Eskane pou w revize prèv yo",
+        "scan_line_2": "epi rapòte bezwen lokal yo",
+        "or_open": "Oswa ouvri:",
+        "review": "Yon moun dwe revize li anvan distribisyon oswa kontak.",
+        "prototype": "Zouti planifikasyon pwototip, pa yon angajman finansman.",
+        "evidence": "Prèv: USDA, Census/ACS, CDC PLACES ak FEMA NRI · nòmalize 0-100",
+    },
+}
+
+SCENARIO_LABELS = {
+    "en": {scenario["id"]: scenario["label"] for scenario in SCENARIOS},
+    "es": {
+        "community_garden_activation": "Activación de jardín comunitario y distribución",
+        "mobile_market_connector": "Mercado móvil y comercio saludable",
+        "controlled_environment_workforce_pilot": "Piloto de invernadero e hidroponía",
+    },
+    "ht": {
+        "community_garden_activation": "Aktivasyon jaden kominotè ak distribisyon",
+        "mobile_market_connector": "Mache mobil ak konektè komès manje an sante",
+        "controlled_environment_workforce_pilot": "Pilòt ser/idwoponik pou travayè",
+    },
+}
+
+TIME_TO_LAUNCH_LABELS = {
+    "en": {},
+    "es": {"3-6 months": "3-6 meses", "4-8 months": "4-8 meses", "9-18 months": "9-18 meses"},
+    "ht": {"3-6 months": "3-6 mwa", "4-8 months": "4-8 mwa", "9-18 months": "9-18 mwa"},
+}
+
+FLYER_LANGUAGE_OPTIONS = [
+    {"id": "en", "label": "English"},
+    {"id": "es", "label": "Español"},
+    {"id": "ht", "label": "Kreyòl ayisyen"},
+]
+
+
+def localized_flyer_content(packet, language="en"):
+    language = (language or "en").lower()
+    if language not in FLYER_COPY:
+        language = "en"
+    copy = FLYER_COPY[language]
     thesis = packet["investment_thesis"]
-    stats = flyer["stats"]
-    qr_data = flyer["qr_target_url"]
+    scenario = thesis["recommended_scenario"]
+    scenario_label = SCENARIO_LABELS[language].get(scenario["id"], scenario["label"])
+    need = thesis.get("need_index")
+    opportunity = thesis.get("production_opportunity")
+    poverty_rate = thesis.get("poverty_rate")
+    poverty_count = thesis.get("estimated_high_need_residents")
+    median_income = thesis.get("median_income")
+    poverty_label = (
+        f"{int(poverty_count):,} {copy['residents_below_poverty']}"
+        if poverty_count is not None else copy["poverty_count_unavailable"]
+    )
+    income_label = (
+        f"{copy['median_income']} ${int(median_income):,}"
+        if median_income is not None else copy["median_income_unavailable"]
+    )
+    poverty_rate_label = (
+        f"{poverty_rate:.1f}% {copy['poverty_rate_label']}"
+        if poverty_rate is not None else copy["poverty_rate_unavailable"]
+    )
+    stats = [
+        f"{copy['need']} {need if need is not None else 'N/A'}/100",
+        f"{copy['opportunity']} {opportunity if opportunity is not None else 'N/A'}/100",
+        poverty_rate_label,
+    ]
+    bullets = [
+        copy["bullet_access"],
+        f"{copy['evidence_snapshot']}: {income_label}; {poverty_label}.",
+        f"{copy['scenario_bullet_prefix']} {scenario_label.lower()}.",
+        copy["bullet_coordination"],
+    ]
+    scan_url = append_query_params(packet["flyer"]["qr_target_url"], {"lang": language})
+    fallback_url = append_query_params(packet.get("campaign", {}).get("human_readable_fallback_url", scan_url), {"lang": language})
+    return language, copy, scenario_label, stats, bullets, scan_url, fallback_url
+
+
+def flyer_svg(packet, language: str = "en") -> str:
+    tract = escape(packet["region_label"])
+    language, copy, scenario_label, stats, bullets_content, qr_data, fallback_url = localized_flyer_content(packet, language)
     matrix = _qr_matrix(qr_data)
     qr_size = 118
     scale = qr_size / len(matrix)
@@ -218,13 +361,12 @@ def flyer_svg(packet) -> str:
                 qr_rects.append(
                     f'<rect x="{610 + x * scale:.2f}" y="{438 + y * scale:.2f}" width="{scale:.2f}" height="{scale:.2f}"/>'
                 )
-    stat_lines = textwrap.wrap(" · ".join(str(s) for s in stats[:3]), width=52, max_lines=2, placeholder="…")
+    stat_lines = textwrap.wrap(" · ".join(str(s) for s in stats[:3]), width=65, max_lines=2, placeholder="…")
     while len(stat_lines) < 2:
         stat_lines.append("")
-    headline_lines = textwrap.wrap(flyer["headline"], width=34, max_lines=2, placeholder="…")
+    headline_lines = textwrap.wrap(copy["headline"], width=34, max_lines=2, placeholder="…")
     while len(headline_lines) < 2:
         headline_lines.append("")
-    fallback_url = packet.get("campaign", {}).get("human_readable_fallback_url", qr_data)
     fallback_lines = textwrap.wrap(fallback_url, width=78, break_long_words=True, break_on_hyphens=False)
     fallback_texts = "".join(
         f'<text x="64" y="{832 + idx * 16}" font-family="Arial, sans-serif" font-size="13" fill="#b7e39a">{escape(line)}</text>\n  '
@@ -234,17 +376,22 @@ def flyer_svg(packet) -> str:
     prototype_y = review_y + 26
     evidence_y = prototype_y + 30
     bullet_lines = []
-    for idx, item in enumerate(flyer["bullets"][:4]):
-        wrapped = textwrap.wrap("• " + item, width=48, max_lines=2, placeholder="…")
+    for item in bullets_content[:4]:
+        wrapped = textwrap.wrap("• " + item, width=56, max_lines=2, placeholder="…")
         bullet_lines.extend(wrapped[:2])
-    bullets = "".join(
-        f'<text x="64" y="{382 + idx * 30}" font-size="20" fill="#f7f4df">{escape(line)}</text>'
-        for idx, line in enumerate(bullet_lines[:7])
+    scenario_font_size = 29 if len(scenario_label) <= 40 else 25
+    launch_label = TIME_TO_LAUNCH_LABELS.get(language, {}).get(
+        packet["investment_thesis"]["recommended_scenario"]["time_to_launch"],
+        packet["investment_thesis"]["recommended_scenario"]["time_to_launch"],
     )
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="760" height="980" viewBox="0 0 760 980">
+    bullets = "".join(
+        f'<text x="64" y="{382 + idx * 27}" font-size="18" fill="#f7f4df">{escape(line)}</text>'
+        for idx, line in enumerate(bullet_lines[:8])
+    )
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="760" height="980" viewBox="0 0 760 980" xml:lang="{language}">
   <rect width="760" height="980" fill="#10231d"/>
   <rect x="28" y="28" width="704" height="924" rx="28" fill="#173c2d" stroke="#b7e39a" stroke-width="4"/>
-  <text x="64" y="105" font-family="Arial, sans-serif" font-size="28" fill="#b7e39a" font-weight="700">NOURISHOS COMMUNITY ACTION</text>
+  <text x="64" y="105" font-family="Arial, sans-serif" font-size="28" fill="#b7e39a" font-weight="700">{escape(copy["eyebrow"])}</text>
   <text x="64" y="155" font-family="Arial, sans-serif" font-size="34" fill="#f7f4df" font-weight="800">{escape(headline_lines[0])}</text>
   <text x="64" y="197" font-family="Arial, sans-serif" font-size="34" fill="#f7f4df" font-weight="800">{escape(headline_lines[1])}</text>
   <text x="64" y="238" font-family="Arial, sans-serif" font-size="23" fill="#f7f4df">{escape(tract)}</text>
@@ -252,18 +399,18 @@ def flyer_svg(packet) -> str:
   <text x="86" y="286" font-family="Arial, sans-serif" font-size="17" fill="#173c2d" font-weight="700">{escape(stat_lines[0])}</text>
   <text x="86" y="311" font-family="Arial, sans-serif" font-size="17" fill="#173c2d" font-weight="700">{escape(stat_lines[1])}</text>
   {bullets}
-  <text x="64" y="610" font-family="Arial, sans-serif" font-size="25" fill="#b7e39a" font-weight="700">Recommended pilot</text>
-  <text x="64" y="654" font-family="Arial, sans-serif" font-size="29" fill="#f7f4df" font-weight="800">{escape(thesis["recommended_scenario"]["label"])}</text>
-  <text x="64" y="696" font-family="Arial, sans-serif" font-size="18" fill="#f7f4df">Planning cost range: {escape(thesis["recommended_scenario"]["capital_cost_label"])}</text>
-  <text x="64" y="724" font-family="Arial, sans-serif" font-size="18" fill="#f7f4df">Launch horizon: {escape(thesis["recommended_scenario"]["time_to_launch"])}</text>
-  <text x="64" y="762" font-family="Arial, sans-serif" font-size="23" fill="#f7f4df" font-weight="700">Scan to review the evidence</text>
-  <text x="64" y="798" font-family="Arial, sans-serif" font-size="23" fill="#f7f4df" font-weight="700">and report local need</text>
-  <text x="64" y="814" font-family="Arial, sans-serif" font-size="13" fill="#b7e39a">Or open:</text>
+  <text x="64" y="610" font-family="Arial, sans-serif" font-size="25" fill="#b7e39a" font-weight="700">{escape(copy["recommended_pilot"])}</text>
+  <text x="64" y="654" font-family="Arial, sans-serif" font-size="{scenario_font_size}" fill="#f7f4df" font-weight="800">{escape(scenario_label)}</text>
+  <text x="64" y="696" font-family="Arial, sans-serif" font-size="18" fill="#f7f4df">{escape(copy["planning_cost_range"])}: {escape(packet["investment_thesis"]["recommended_scenario"]["capital_cost_label"])}</text>
+  <text x="64" y="724" font-family="Arial, sans-serif" font-size="18" fill="#f7f4df">{escape(copy["launch_horizon"])}: {escape(launch_label)}</text>
+  <text x="64" y="762" font-family="Arial, sans-serif" font-size="23" fill="#f7f4df" font-weight="700">{escape(copy["scan_line_1"])}</text>
+  <text x="64" y="798" font-family="Arial, sans-serif" font-size="23" fill="#f7f4df" font-weight="700">{escape(copy["scan_line_2"])}</text>
+  <text x="64" y="814" font-family="Arial, sans-serif" font-size="13" fill="#b7e39a">{escape(copy["or_open"])}</text>
   {fallback_texts}<rect x="598" y="426" width="142" height="142" rx="12" fill="#f7f4df"/>
   <g fill="#10231d">{"".join(qr_rects)}</g>
-  <text x="64" y="{review_y}" font-family="Arial, sans-serif" font-size="17" fill="#f7f4df">Human review required before distribution or outreach.</text>
-  <text x="64" y="{prototype_y}" font-family="Arial, sans-serif" font-size="17" fill="#f7f4df">Prototype planning aid, not a funding commitment.</text>
-  <text x="64" y="{evidence_y}" font-family="Arial, sans-serif" font-size="16" fill="#b7e39a">Evidence: USDA, Census/ACS, CDC PLACES and FEMA NRI · normalized 0-100</text>
+  <text x="64" y="{review_y}" font-family="Arial, sans-serif" font-size="17" fill="#f7f4df">{escape(copy["review"])}</text>
+  <text x="64" y="{prototype_y}" font-family="Arial, sans-serif" font-size="17" fill="#f7f4df">{escape(copy["prototype"])}</text>
+  <text x="64" y="{evidence_y}" font-family="Arial, sans-serif" font-size="16" fill="#b7e39a">{escape(copy["evidence"])}</text>
 </svg>'''
 
 
@@ -349,6 +496,8 @@ This petition asks for verification, a public listening session and a feasibilit
             "intervention_priority": priority,
             "population": population,
             "estimated_high_need_residents": poverty_count,
+            "poverty_rate": poverty_rate,
+            "median_income": median_income,
             "benefit_index": benefit_index,
             "recommended_scenario": selected,
             "scenario_comparison": scenarios,
@@ -387,6 +536,12 @@ This petition asks for verification, a public listening session and a feasibilit
             "qr_target_url": qr_target,
             "qr_svg": qr_svg(qr_target),
             "svg_url": f"/api/outreach/{quote(geoid)}/flyer.svg",
+            "localized_svg_urls": {
+                option["id"]: f"/api/outreach/{quote(geoid)}/flyer.svg?lang={option['id']}"
+                for option in FLYER_LANGUAGE_OPTIONS
+            },
+            "language_options": FLYER_LANGUAGE_OPTIONS,
+            "translation_boundary": "Spanish and Haitian Creole flyer copy is a machine-assisted draft requiring native-speaker/community review before print distribution.",
             "theme": "community-green",
         },
     }

@@ -32,6 +32,7 @@ from app.services.ai_planner import LANGS, STAKEHOLDERS, get_planner  # noqa: E4
 from app.services.campaigns import (  # noqa: E402
     append_campaign_event,
     append_intake,
+    append_query_params,
     build_campaign_links,
     campaign_analytics,
     campaign_persistence_info,
@@ -177,12 +178,12 @@ def outreach(geoid: str, request: Request):
 
 
 @app.get("/api/outreach/{geoid}/flyer.svg")
-def outreach_flyer(geoid: str, request: Request):
+def outreach_flyer(geoid: str, request: Request, lang: str = "en"):
     row = provider.get_geography(str(geoid))
     if row is None:
         raise HTTPException(404, f"Unknown geography {geoid}")
     packet = build_outreach_packet(row, str(request.base_url))
-    return Response(content=flyer_svg(packet), media_type="image/svg+xml")
+    return Response(content=flyer_svg(packet, language=lang), media_type="image/svg+xml")
 
 
 @app.get("/api/geojson")
@@ -294,7 +295,7 @@ def campaign_links(geoid: str, request: Request):
 
 
 @app.get("/api/campaigns/{geoid}/scan")
-def campaign_scan_redirect(geoid: str, request: Request):
+def campaign_scan_redirect(geoid: str, request: Request, lang: str | None = None):
     row = provider.get_geography(str(geoid))
     if row is None:
         raise HTTPException(404, f"Unknown geography {geoid}")
@@ -305,7 +306,10 @@ def campaign_scan_redirect(geoid: str, request: Request):
             append_campaign_event(str(geoid), links["qr_target_type"])
         except (ValueError, OSError):
             pass
-    return RedirectResponse(links["qr_target_url"], status_code=307)
+    target_url = links["qr_target_url"]
+    if lang in {"en", "es", "ht"} and links["qr_target_type"] == "native_intake":
+        target_url = append_query_params(target_url, {"lang": lang})
+    return RedirectResponse(target_url, status_code=307)
 
 
 @app.get("/api/campaigns/{geoid}/analytics")

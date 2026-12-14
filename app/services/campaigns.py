@@ -113,6 +113,11 @@ def _append_query(url, params):
     return urlunparse(parsed._replace(query=urlencode(query)))
 
 
+def append_query_params(url, params):
+    """Return url with safe query parameters merged for redirects and artifact links."""
+    return _append_query(url, params)
+
+
 def _validated_base_url(base):
     base = (base or "").strip().rstrip("/")
     parsed = urlparse(base)

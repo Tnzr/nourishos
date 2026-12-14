@@ -42,12 +42,14 @@ export default function OutreachPacketView({ geoid }: { geoid: string }) {
   const [analytics, setAnalytics] = useState<CampaignAnalytics | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
+  const [flyerLanguage, setFlyerLanguage] = useState("en");
 
   useEffect(() => {
     let cancelled = false;
     setPacket(null);
     setAnalytics(null);
     setError(null);
+    setFlyerLanguage("en");
     void Promise.all([api.outreachPacket(geoid), api.campaignAnalytics(geoid)]).then(([packetResult, analyticsResult]) => {
       if (cancelled) return;
       if (packetResult.ok) setPacket(packetResult.value);
@@ -65,6 +67,9 @@ export default function OutreachPacketView({ geoid }: { geoid: string }) {
   const thesis = packet.investment_thesis;
   const scenario = thesis.recommended_scenario;
   const intakeUrl = packetIntakeUrl(packet);
+  const flyerUrls = packet.flyer.localized_svg_urls ?? { en: packet.flyer.svg_url };
+  const flyerUrl = flyerUrls[flyerLanguage] ?? packet.flyer.svg_url;
+  const flyerLanguages = packet.flyer.language_options ?? [{ id: "en", label: "English" }];
   const copy = async (label: string, text: string) => {
     setCopied((await copyText(text)) ? label : "copy failed");
     window.setTimeout(() => setCopied(null), 1800);
@@ -153,13 +158,24 @@ export default function OutreachPacketView({ geoid }: { geoid: string }) {
         >
           Download petition
         </button>
-        <a className="ghost-btn artifact-link" href={packet.flyer.svg_url} download={`nourishos-flyer-${geoid}.svg`}>
+        <a className="ghost-btn artifact-link" href={flyerUrl} download={`nourishos-flyer-${geoid}-${flyerLanguage}.svg`}>
           Download flyer SVG
         </a>
         <a className="ghost-btn artifact-link" href={intakeUrl}>
           Open community intake
         </a>
       </div>
+      <label className="flyer-language-picker">
+        Flyer language
+        <select value={flyerLanguage} onChange={(event) => setFlyerLanguage(event.target.value)}>
+          {flyerLanguages.map((language) => (
+            <option key={language.id} value={language.id}>{language.label}</option>
+          ))}
+        </select>
+      </label>
+      {flyerLanguage !== "en" && packet.flyer.translation_boundary && (
+        <p className="hint">{packet.flyer.translation_boundary}</p>
+      )}
       <p className="hint">
         QR target: {packet.campaign.qr_target_type === "google_form" ? "Google Forms pilot" : "native intake"} · fallback{" "}
         <code>{packet.campaign.human_readable_fallback_url}</code>
@@ -168,8 +184,8 @@ export default function OutreachPacketView({ geoid }: { geoid: string }) {
 
       <details className="flyer-preview">
         <summary>Preview personalized flyer + QR code</summary>
-        <img src={packet.flyer.svg_url} alt={`Personalized NourishOS flyer for ${packet.region_label}`} />
-        <p className="hint">QR records a privacy-minimal scan event, then opens this tract's configured intake target. Goal: {packet.petition.goal_signatures} signatures.</p>
+        <img src={flyerUrl} alt={`Personalized NourishOS flyer for ${packet.region_label}`} />
+        <p className="hint">QR records a privacy-minimal scan event, then opens this tract's configured intake target in the selected flyer language. Goal: {packet.petition.goal_signatures} signatures.</p>
       </details>
 
       <p className="autonomy-note">{packet.autonomy_boundary}</p>
