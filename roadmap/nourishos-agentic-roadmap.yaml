@@ -132,7 +132,7 @@ nodes:
     track: social_initiative
     title: Community intake and needs-reporting forms
     status: in_progress
-    scaffold_pct: 45
+    scaffold_pct: 55
     exit_status: in_progress
     owner: community-product
     horizon: 0-30 days
@@ -149,6 +149,9 @@ nodes:
       - label: Measured
         text: Backend regression tests cover intake validation, isolated JSONL persistence, contact-permission enforcement, private aggregate summaries and fail-closed database behavior.
         url: tests/test_backend_api.py
+      - label: Measured
+        text: React intake copy now switches English, Spanish and Haitian Creole form labels, consent, privacy and success text from typed localization tables with document-language updates; native-speaker review remains a pilot gate.
+        url: frontend/src/components/intakeCopy.ts
     exit_criteria:
       - Form schema supports intake type, geography, consent, contact permission and language.
       - Responses are stored with provenance and review state.

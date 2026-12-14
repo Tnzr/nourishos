@@ -219,7 +219,7 @@ route sweeps 7/7 local + 6/6 production. (Medi-AI sibling project, kept for prov
 
 **Known boundaries:**
 - JSONL persistence is a development fallback, not a production system of record.
-- The language field records preferred language metadata; the intake UI copy is not yet localized into Spanish/Haitian Creole.
+- The intake UI now includes draft Spanish/Haitian Creole copy tied to the preferred-language selector. These translations are machine-assisted drafts and still require native-speaker/community review before pilot launch.
 - UTM campaign metadata is captured when present in the native intake URL. Outreach-packet clicks use distinct `utm_medium=outreach_packet` attribution rather than flyer QR attribution. QR scan instrumentation was added after this section and is validated in the 2026-12-13 scan-analytics entry below.
 - Google Forms support is currently a prefilled scan-target/pilot sink only; no Sheets/Forms response synchronization is implemented.
 - No automated outreach, petition delivery or public form submission is performed.
@@ -236,3 +236,14 @@ route sweeps 7/7 local + 6/6 production. (Medi-AI sibling project, kept for prov
 - `git diff --check` passed.
 
 Remaining boundaries: scan counts are directional rather than exact attribution because rate limiting, prefetching, copied links, privacy tools and offline reproduction can affect them. Production database persistence, placement-level creative variants, reviewer queues, deletion/retention workflows and Sheets synchronization remain unimplemented.
+
+## 2026-12-14 localized intake validation
+
+- Full backend regression suite passed: `pytest tests -q` -> **58 passed**.
+- Strict frontend production build passed. Existing Vite chunk-size warning remains a non-blocking bundle-size warning.
+- Smart roadmap renderer validates **25 nodes, 28 edges**; roadmap-focused tests **5 passed**.
+- English, Spanish and Haitian Creole localization tables have matching typed keys and each preserves the `{geoid}`, `{count}` and `{id}` template placeholders exactly once.
+- The intake page initializes Spanish/Haitian Creole copy from the browser language when available, places language selection before report details, and scopes the correct `lang` attribute to the intake region without mislabeling surrounding English navigation.
+- `git diff --check` passed.
+
+Remaining boundary: Spanish/Haitian Creole copy is a machine-assisted draft reviewed for consistency, not yet native-speaker/community reviewed. Backend validation errors, raw campaign identifiers and source-data geography names may remain in English. DeepSeek translation drafting cost for this slice: **$0.004529**.
