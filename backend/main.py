@@ -41,6 +41,7 @@ from app.services.campaigns import (  # noqa: E402
 )
 from app.services.data_provider import get_provider  # noqa: E402
 from app.services.evidence_pack import build_evidence_pack  # noqa: E402
+from app.services.operational_store import OperationalStoreError  # noqa: E402
 from app.services.outreach import build_outreach_packet, flyer_svg  # noqa: E402
 from app.services.roadmap import (  # noqa: E402
     append_activity,
@@ -304,7 +305,7 @@ def campaign_scan_redirect(geoid: str, request: Request, lang: str | None = None
     if campaign_persistence_info(provider.mode)["write_enabled"] and roadmap_rate_limit(client_host, limit=30, bucket="campaign_scan"):
         try:
             append_campaign_event(str(geoid), links["qr_target_type"])
-        except (ValueError, OSError):
+        except (ValueError, OSError, OperationalStoreError):
             pass
     target_url = links["qr_target_url"]
     if lang in {"en", "es", "ht"} and links["qr_target_type"] == "native_intake":
@@ -325,7 +326,7 @@ def post_community_intake(req: CommunityIntakeRequest, request: Request):
     info = intake_persistence_info(provider.mode)
     if not info["write_enabled"]:
         detail = (
-            "Community intake writes are disabled fail-closed because a database is configured but database persistence is not implemented"
+            "Community intake writes are disabled by explicit configuration"
             if info.get("database_configured")
             else "Community intake writes are disabled outside demo/development mode"
         )
@@ -340,7 +341,7 @@ def post_community_intake(req: CommunityIntakeRequest, request: Request):
         record = append_intake(req.model_dump())
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
-    except OSError as exc:
+    except (OSError, OperationalStoreError) as exc:
         raise HTTPException(503, f"Intake store unavailable: {exc.__class__.__name__}") from exc
     return {
         "submission": {
@@ -435,7 +436,7 @@ def post_roadmap_activity(req: RoadmapActivityRequest, request: Request):
     info = persistence_info(provider.mode)
     if not info["write_enabled"]:
         detail = (
-            "Roadmap activity writes are disabled fail-closed because a database is configured but database persistence is not implemented"
+            "Roadmap activity writes are disabled by explicit configuration"
             if info.get("database_configured")
             else "Roadmap activity writes are disabled outside demo/development mode"
         )
@@ -454,7 +455,7 @@ def post_roadmap_activity(req: RoadmapActivityRequest, request: Request):
         event = append_activity(req.type, req.node, req.actor, req.text, req.details)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
-    except OSError as exc:
+    except (OSError, OperationalStoreError) as exc:
         raise HTTPException(503, f"Activity store unavailable: {exc.__class__.__name__}") from exc
     return {"event": event, "persistence": info, "review_boundary": "operational activity only; not a security audit log"}
 

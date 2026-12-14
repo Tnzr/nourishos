@@ -220,15 +220,57 @@ def test_empty_write_override_uses_demo_default(monkeypatch):
     assert write_enabled("live") is False
 
 
-def test_database_configuration_fails_closed(tmp_path, monkeypatch):
+def test_roadmap_activity_sqlite_database_roundtrip(tmp_path, monkeypatch):
+    db_path = tmp_path / "activity.db"
     monkeypatch.setenv("ROADMAP_ACTIVITY_PATH", str(tmp_path / "activity.jsonl"))
-    monkeypatch.setenv("ROADMAP_DATABASE_URL", "postgresql://example.invalid/db")
+    monkeypatch.setenv("ROADMAP_DATABASE_URL", "sqlite:///" + str(db_path))
+    response = client.post("/api/roadmap/activity", json={
+        "type": "note",
+        "node": "tech-roadmap-system",
+        "actor": "pytest",
+        "text": "sqlite roadmap activity roundtrip",
+        "details": {"artifact": "tests/test_smart_roadmap_api.py"},
+    })
+    assert response.status_code == 201, response.text
+    assert response.json()["persistence"]["mode"] == "sql_operational_store"
+    assert response.json()["persistence"]["path"] is None
+    assert not (tmp_path / "activity.jsonl").exists()
+
+    import sqlite3
+    rows = sqlite3.connect(db_path).execute(
+        "SELECT record_type, geography_id, payload FROM nourishos_roadmap_activity"
+    ).fetchall()
+    assert len(rows) == 1
+    assert rows[0][0] == "note"
+    assert rows[0][1] == ""
+    assert "sqlite roadmap activity roundtrip" in rows[0][2]
+
+    events = client.get("/api/roadmap/activity?node=tech-roadmap-system").json()
+    assert events["count"] == 1
+    assert events["errors"] == []
+    assert events["events"][0]["text"] == "sqlite roadmap activity roundtrip"
+
+
+def test_roadmap_activity_database_failure_fails_closed_without_jsonl(tmp_path, monkeypatch):
+    monkeypatch.setenv("ROADMAP_ACTIVITY_PATH", str(tmp_path / "activity.jsonl"))
+    monkeypatch.setenv("ROADMAP_DATABASE_URL", "oracle://example.invalid/db")
     response = client.post("/api/roadmap/activity", json={
         "type": "note",
         "actor": "pytest",
-        "text": "must fail closed when a database is configured",
+        "text": "must fail closed when the configured database is unsupported",
         "details": {},
     })
-    assert response.status_code == 403
-    body = client.get("/api/roadmap/sentinel").json()
-    assert any(f["code"] == "database_configured_unavailable" for f in body["findings"])
+    assert response.status_code == 503
+    assert "Activity store unavailable" in response.json()["detail"]
+    assert not (tmp_path / "activity.jsonl").exists()
+
+def test_sql_backend_remains_visible_when_writes_are_explicitly_disabled(tmp_path, monkeypatch):
+    monkeypatch.setenv("ROADMAP_DATABASE_URL", "sqlite:///" + str(tmp_path / "activity.db"))
+    monkeypatch.setenv("ROADMAP_ACTIVITY_WRITE", "false")
+    from app.services.roadmap import persistence_info
+
+    info = persistence_info("demo")
+
+    assert info["mode"] == "sql_operational_store"
+    assert info["write_enabled"] is False
+    assert info["path"] is None

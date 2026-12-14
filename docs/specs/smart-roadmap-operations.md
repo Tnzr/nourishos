@@ -7,14 +7,14 @@ This guide explains how to operate NourishOS's implemented interactive smart age
 Operating principles:
 
 - **YAML is canonical.** The structural source is `roadmap/nourishos-agentic-roadmap.yaml`. Markdown/Mermaid projections are generated, not edited.
-- **Activity is an overlay.** Live operational state is an append-only activity stream overlaid at read time. Current implementation uses `data/runtime/roadmap-activity.jsonl` as a clearly labeled development fallback because no database is configured. It is not a production system of record.
+- **Activity is an overlay.** Live operational state is an append-only activity stream overlaid at read time. Current implementation uses the SQL operational store when `ROADMAP_DATABASE_URL` is configured, otherwise `data/runtime/roadmap-activity.jsonl` as a clearly labeled development fallback. JSONL is not a production system of record.
 - **State changes are validated.** Node structural state comes from YAML. Effective status/scaffold/exit status can be overlaid by the latest validated `node_status` activity events. Generic activity does not alter node state.
 - **Implementation evidence and real-world validation stay separate.** Scaffold percent means implementation evidence exists. Exit status means real-world validation. They must remain visually separate.
 - **Evidence must be labeled.** Use only: Measured, Estimated, Projected, Modeled.
 - **Activity and audit are separate.** Operational activity may be operator-visible. Security-sensitive audit events are restricted and are not part of this feed.
 - **External actions remain human-review-gated.** External communications, petition delivery, publication, funding commitments, and partner commitments are not automated.
 - **Sentinel is read-only.** It reports issues; it never mutates state.
-- **Writes fail closed when persistence is uncertain.** If `ROADMAP_DATABASE_URL` is configured before database-backed persistence exists, writes are disabled rather than silently falling back to JSONL.
+- **Writes fail closed when persistence is uncertain.** SQL write/read errors or unsupported database URL schemes surface as store errors; they never silently fall back to JSONL.
 - **State/progress/approval writes require operator authentication.** Configure `ROADMAP_OPERATOR_TOKEN` and send it as a bearer token. When no token is configured, only generic `note` writes are available in the local demo; once configured, all writes require it.
 
 ## 2. Architecture overview
@@ -24,12 +24,12 @@ The React UI is integrated at the top-level Smart roadmap view (`?view=roadmap`)
 ```mermaid
 flowchart LR
   YAML["roadmap/nourishos-agentic-roadmap.yaml<br/>canonical structure"] --> SVC["app/services/roadmap.py<br/>FastAPI roadmap service"]
-  ACT["data/runtime/roadmap-activity.jsonl<br/>append-only development fallback<br/>not production system of record"] --> SVC
+  ACT["SQL operational store when configured<br/>otherwise roadmap-activity.jsonl<br/>append-only development fallback"] --> SVC
   SVC --> API["backend/main.py<br/>GET/POST /api/roadmap*"]
   API --> UI["React UI<br/>?view=roadmap<br/>top-level Smart roadmap view"]
   SVC --> SEN["Sentinel<br/>read-only inspection"]
   SEN -. reports only .-> UI
-  DB[("future database-backed persistence")] -. future work; fail-closed writes .-> SVC
+  DB[("PostgreSQL or SQLite operational store<br/>small append-only schema")] -. configured through ROADMAP_DATABASE_URL .-> SVC
 ```
 
 Sentinel reports schema errors, malformed activity lines, unsafe live-mode JSONL fallback, missing measured local evidence, completed work without measured evidence, and blocked readiness gates. It never mutates state.
@@ -126,7 +126,7 @@ curl -sS -X POST "$NOURISHOS_BASE_URL/api/roadmap/activity" \
   }'
 ```
 
-Writes are enabled by default only in demo/development mode. Outside demo, set `ROADMAP_ACTIVITY_WRITE=true` deliberately. Configure `ROADMAP_OPERATOR_TOKEN` for state/progress/approval writes and for all writes in shared deployments. If `ROADMAP_DATABASE_URL` is configured, writes currently remain disabled because database persistence is future work. `ROADMAP_ACTIVITY_PATH` can relocate the JSONL file.
+Writes are enabled by default only in demo/development mode, or automatically when `ROADMAP_DATABASE_URL` is configured. Outside demo without a database, set `ROADMAP_ACTIVITY_WRITE=true` deliberately. Configure `ROADMAP_OPERATOR_TOKEN` for state/progress/approval writes and for all writes in shared deployments. `ROADMAP_DATABASE_URL` supports `sqlite:///relative-or-absolute.db` for isolated development/tests and PostgreSQL URLs for deployment; unsupported schemes or write errors fail closed instead of silently falling back. `ROADMAP_ACTIVITY_PATH` can relocate the JSONL development fallback.
 
 ## 8. How to add or revise roadmap nodes/edges safely
 
@@ -148,16 +148,16 @@ Writes are enabled by default only in demo/development mode. Outside demo, set `
 - Activity writes are process-rate-limited (30 per minute per client by default). Generic local-demo `note` writes may be unauthenticated only when no operator token is configured; state/progress/approval writes always require `ROADMAP_OPERATOR_TOKEN`.
 - Readiness gates use explicit activity conventions; absence of evidence is not a pass.
 - Sentinel is read-only and reports issues without mutating state.
-- Future database-backed persistence must fail closed on write errors or misconfiguration; it must not silently fall back to JSONL.
+- SQL persistence fails closed on write errors, unsupported URL schemes or driver/configuration problems; it does not silently fall back to JSONL.
 
 ## 10. Deployment and persistence notes
 
-- Current persistence is a development fallback: `data/runtime/roadmap-activity.jsonl`. It is an append-only operational stream overlaid at read time and is **not** a production system of record.
-- No database is configured in the current implementation. Future database-backed persistence is future work.
+- When `ROADMAP_DATABASE_URL` is unset, persistence is a development fallback: `data/runtime/roadmap-activity.jsonl`. It is an append-only operational stream overlaid at read time and is **not** a production system of record.
+- When configured, the operational store is a small auto-created append-only SQL schema (`nourishos_roadmap_activity`) storing indexed metadata plus the canonical JSON payload. SQLite is intended for isolated development/tests; PostgreSQL is intended for deployment. Auto-created prototype schema is not a replacement for reviewed production migrations, backups, retention or access-control hardening.
 - Writes are enabled by default only in demo/development mode. Outside demo, require `ROADMAP_ACTIVITY_WRITE=true`.
 - Configure `ROADMAP_OPERATOR_TOKEN` as an environment secret, never in the repository or activity payloads. State/progress/approval writes require it; once configured, every activity write requires the bearer token.
 - `ROADMAP_ACTIVITY_PATH` can relocate the JSONL file.
-- If `ROADMAP_DATABASE_URL` is configured before database persistence exists, writes fail closed rather than silently falling back.
+- If the configured database is unavailable or unsupported, writes fail closed rather than silently falling back.
 - UI polling is every 15 seconds; activity composer submissions append without a full-page reload.
 - Backend service: `app/services/roadmap.py`. API routes: `backend/main.py`.
 
@@ -167,12 +167,12 @@ Writes are enabled by default only in demo/development mode. Outside demo, set `
 |---|---|
 | UI not showing latest activity | Wait for 15-second poll or refresh; verify `GET /api/roadmap/activity`; check UI view is `?view=roadmap`. |
 | POST activity rejected | Validate body fields are exactly `type`, `node`, `actor`, `text`, `details`; use known node id; remove non-string keys, NaN/Infinity, null bytes, deep/oversized objects. |
-| POST activity forbidden/disabled | Confirm demo/development mode, or set `ROADMAP_ACTIVITY_WRITE=true` deliberately outside demo. If `ROADMAP_DATABASE_URL` is configured, writes intentionally fail closed until database persistence exists. Check `ROADMAP_ACTIVITY_PATH`. For state/progress/approval events, configure and send `ROADMAP_OPERATOR_TOKEN` as a bearer token. |
+| POST activity forbidden/disabled | Confirm demo/development mode, or set `ROADMAP_ACTIVITY_WRITE=true` deliberately outside demo. If `ROADMAP_DATABASE_URL` is configured, check database connectivity, URL scheme and write permissions; write failures intentionally fail closed. Without a database, check `ROADMAP_ACTIVITY_PATH`. For state/progress/approval events, configure and send `ROADMAP_OPERATOR_TOKEN` as a bearer token. |
 | Node state not changing | Generic activity does not alter state. Use validated `node_status`; check the latest validated event. |
 | `node_status` rejected | Use only `status`, `scaffold_pct`, `exit_status`, `evidence_text`, `evidence_url`, `note` in `details`. |
 | Sentinel reports schema errors | Fix `roadmap/nourishos-agentic-roadmap.yaml`; do not edit generated projections. |
-| Sentinel reports malformed activity lines | Inspect `data/runtime/roadmap-activity.jsonl`; do not treat the fallback as production record. |
-| Sentinel reports unsafe live-mode JSONL fallback | Configure proper persistence or disable writes; future DB writes must fail closed. |
+| Sentinel reports malformed activity records | Inspect the configured SQL store or `data/runtime/roadmap-activity.jsonl` fallback; do not treat the fallback as production record. |
+| Sentinel reports unsafe live-mode JSONL fallback | Configure `ROADMAP_DATABASE_URL` or disable writes; SQL write failures must fail closed. |
 | Readiness gate blocked | Add explicit reviewed gate activity using the documented conventions; absence of evidence is not a pass. |
 | Security audit event absent from feed | Expected: audit is separate and restricted; activity feed is not audit. |
 
@@ -189,7 +189,7 @@ Writes are enabled by default only in demo/development mode. Outside demo, set `
 - [ ] Activity and audit remain separate; no restricted audit events in the activity feed.
 - [ ] External actions remain human-review-gated; no automated outreach claims.
 - [ ] Writes are correctly gated; `ROADMAP_ACTIVITY_WRITE` and `ROADMAP_ACTIVITY_PATH` are understood.
-- [ ] Current JSONL fallback is labeled development-only; future database persistence is labeled future work and fail-closed.
+- [ ] JSONL is labeled development-only; configured SQL persistence is labeled prototype operational storage and fails closed on errors.
 - [ ] `tests/test_smart_roadmap_api.py` and `tests/test_agentic_roadmap.py` pass.
 - [ ] No secrets or unnecessary personal data are present in activity payloads.
 
@@ -197,7 +197,7 @@ Writes are enabled by default only in demo/development mode. Outside demo, set `
 
 | Node id | Near-term backlog |
 |---|---|
-| `tech-roadmap-system` | Design future database-backed activity persistence with fail-closed writes; strengthen canonical validation and generated-projection regression checks. |
+| `tech-roadmap-system` | Harden SQL activity persistence with reviewed migrations, backups, retention and access controls; strengthen canonical validation and generated-projection regression checks. |
 | `tech-live-data-foundation` | Implement scheduled Snowflake/raw-source refresh with live/demo lineage evidence. |
 | `tech-civic-directory` | Add verified contact-directory evidence conventions and validation coverage. |
 | `tech-lead-qualification` | Define measurable lead-qualification evidence and activity conventions. |

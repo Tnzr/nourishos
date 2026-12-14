@@ -289,6 +289,28 @@ def test_campaign_scan_redirect_records_minimal_event(monkeypatch, tmp_path):
     assert body["scan_to_intake_conversion_rate_pct"] is None
 
 
+def test_campaign_scan_sqlite_database_roundtrip(monkeypatch, tmp_path):
+    db_path = tmp_path / "campaign-events.db"
+    monkeypatch.setenv("CAMPAIGN_EVENTS_DATABASE_URL", "sqlite:///" + str(db_path))
+    monkeypatch.setenv("CAMPAIGN_EVENTS_PATH", str(tmp_path / "events.jsonl"))
+    r = client.get("/api/campaigns/12086011408/scan", follow_redirects=False)
+    assert r.status_code == 307
+    assert not (tmp_path / "events.jsonl").exists()
+
+    import sqlite3
+    rows = sqlite3.connect(db_path).execute("SELECT payload FROM nourishos_campaign_events").fetchall()
+    assert len(rows) == 1
+    payload = rows[0][0]
+    assert "qr_scan" in payload
+    assert "food_sovereignty_12086011408" in payload
+    assert "user_agent" not in payload
+    assert "referrer" not in payload
+
+    analytics = client.get("/api/campaigns/12086011408/analytics").json()
+    assert analytics["scan_events_total"] == 1
+    assert analytics["persistence"]["backend"] == "sql_operational_store"
+
+
 def test_campaign_analytics_computes_conversion_after_threshold(monkeypatch, tmp_path):
     monkeypatch.setenv("CAMPAIGN_EVENTS_PATH", str(tmp_path / "events.jsonl"))
     monkeypatch.setenv("INTAKE_ACTIVITY_PATH", str(tmp_path / "intake.jsonl"))
@@ -344,6 +366,22 @@ def test_campaign_analytics_suppresses_conversion_when_nonqr_cohort_small(monkey
     body = client.get("/api/campaigns/12086011408/analytics").json()
     assert body["intake_events_total"] == 6
     assert body["scan_to_intake_conversion_rate_pct"] is None
+
+
+def test_campaign_analytics_reads_sqlite_intake_and_event_stores(monkeypatch, tmp_path):
+    monkeypatch.setenv("CAMPAIGN_EVENTS_DATABASE_URL", "sqlite:///" + str(tmp_path / "campaign-events.db"))
+    monkeypatch.setenv("INTAKE_DATABASE_URL", "sqlite:///" + str(tmp_path / "community-intake.db"))
+    from app.services.campaigns import append_campaign_event, append_intake
+
+    for _ in range(5):
+        append_campaign_event("12086011408", "native_intake")
+        append_intake(_intake_payload())
+
+    body = client.get("/api/campaigns/12086011408/analytics").json()
+    assert body["scan_events_total"] == 5
+    assert body["intake_events_total"] == 5
+    assert body["scan_to_intake_conversion_rate_pct"] == 100.0
+    assert body["persistence"]["backend"] == "sql_operational_store"
 
 
 def test_campaign_google_form_template(monkeypatch):
@@ -429,9 +467,37 @@ def test_community_intake_contact_requires_permission(monkeypatch, tmp_path):
     assert client.post("/api/intake", json=payload).status_code == 201
 
 
-def test_community_intake_fails_closed_when_database_configured(monkeypatch, tmp_path):
+def test_community_intake_sqlite_database_roundtrip(monkeypatch, tmp_path):
+    db_path = tmp_path / "community-intake.db"
     monkeypatch.setenv("INTAKE_ACTIVITY_PATH", str(tmp_path / "intake.jsonl"))
-    monkeypatch.setenv("INTAKE_DATABASE_URL", "postgresql://example.invalid/db")
+    monkeypatch.setenv("INTAKE_DATABASE_URL", "sqlite:///" + str(db_path))
+    pre = client.get("/api/intake/summary?geoid=12086011408").json()
+    assert pre["total"] == 0
     r = client.post("/api/intake", json=_intake_payload())
-    assert r.status_code == 403
-    assert "fail-closed" in r.json()["detail"]
+    assert r.status_code == 201
+    body = r.json()
+    assert body["persistence"]["backend"] == "sql_operational_store"
+    assert body["persistence"]["path"] is None
+    assert not (tmp_path / "intake.jsonl").exists()
+
+    import sqlite3
+    rows = sqlite3.connect(db_path).execute(
+        "SELECT record_type, geography_id, payload FROM nourishos_community_intake"
+    ).fetchall()
+    assert len(rows) == 1
+    assert rows[0][0] == "resident_need"
+    assert rows[0][1] == "12086011408"
+    assert "Residents need a closer affordable produce option" in rows[0][2]
+
+    summary = client.get("/api/intake/summary?geoid=12086011408").json()
+    assert summary["total"] == 1
+    assert summary["errors"] == []
+
+
+def test_community_intake_database_failure_fails_closed_without_jsonl(monkeypatch, tmp_path):
+    monkeypatch.setenv("INTAKE_ACTIVITY_PATH", str(tmp_path / "intake.jsonl"))
+    monkeypatch.setenv("INTAKE_DATABASE_URL", "oracle://example.invalid/db")
+    r = client.post("/api/intake", json=_intake_payload())
+    assert r.status_code == 503
+    assert "Intake store unavailable" in r.json()["detail"]
+    assert not (tmp_path / "intake.jsonl").exists()

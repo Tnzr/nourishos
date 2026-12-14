@@ -2,6 +2,25 @@
 
 Hackathon validation evidence. Newest first. Every claim lists how it was checked.
 
+## 2026-12-14 — SQL operational persistence validation
+
+**Added:** `app/services/operational_store.py` provides a small append-only SQL persistence adapter for canonical JSON payloads with indexed `id`, timestamp, record type and geography metadata. Community intake uses `INTAKE_DATABASE_URL`; campaign scan events use `CAMPAIGN_EVENTS_DATABASE_URL`; smart-roadmap activity uses `ROADMAP_DATABASE_URL`. When no database URL is configured, the existing JSONL development fallback remains explicit and unchanged. SQLite URLs are intended for isolated development/tests; PostgreSQL URLs are supported through `psycopg[binary]` for deployment.
+
+**Verified (commands + outputs observed):**
+
+- Full backend regression suite passed: `pytest tests -q` -> **71 passed**.
+- Strict frontend production build passed: `cd frontend && npm run build` -> TypeScript and Vite build green.
+- Smart roadmap renderer passed: `python3 scripts/render_agentic_roadmap.py` -> **25 nodes, 28 edges validated**.
+- `psycopg[binary]>=3.1,<4` installed locally for driver validation; `import psycopg` succeeded with version **3.3.10**.
+- SQLite round trips verified through API-level tests for community intake, campaign scan events, conversion analytics and roadmap activity.
+- Read-before-write behavior is covered: reading an empty SQLite store returns empty results without creating the schema/file, then a later write creates the schema and read/write round trip succeeds.
+- Unsupported database URL schemes return controlled **503** write failures and do **not** create or silently fall back to the JSONL development files.
+- Scan redirect remains non-blocking for residents: analytics persistence failures are swallowed in the redirect path after rate limiting/validation, matching the documented privacy-aware analytics boundary.
+- SQL persistence responses expose `sql_operational_store` and no local path; SQL tests assert no JSONL fallback file is created.
+- Direct operational-store tests verify insertion order is preserved when record timestamps tie, because tables include a database-generated `seq` insertion sequence rather than ordering append-only history by timestamp/UUID. SQLite database files are also asserted owner-read/write-only (`0600`).
+
+**Boundary:** SQLite behavior is directly validated. PostgreSQL connectivity/sql behavior is implemented through psycopg but was not live-validated against a PostgreSQL server in this pass; Docker Hub/ECR image pulls were rate/data limited. Auto-created tables are prototype operational storage, not a substitute for reviewed migrations, backups, retention/deletion workflows, operator access controls or a security audit log. SQLite `:memory:` URLs are rejected because short-lived per-operation connections cannot share one memory database.
+
 ## 2026-12-08 — Interactive smart agentic roadmap
 
 **Added:** the canonical smart roadmap is now a live application surface rather than only static documentation. `GET /api/roadmap` projects `roadmap/nourishos-agentic-roadmap.yaml` with effective activity overlays; `POST /api/roadmap/activity` appends validated operational events; readiness gates, architecture metadata and a read-only Sentinel are exposed through `/api/roadmap/*`. The React top-level **Smart roadmap** view (`/?view=roadmap`) renders KPI cards, filters, horizon lanes, typed dependency edges, clickable node inspectors, measured-evidence state, gates, Sentinel findings, activity composer and recent activity with expandable metadata.

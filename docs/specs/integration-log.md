@@ -2,6 +2,20 @@
 
 Implementation decisions and cross-agent integration points. Newest first.
 
+## 2026-12-14 — SQL operational persistence for intake, campaign events and roadmap activity
+
+**Created/integrated:**
+
+- `app/services/operational_store.py` — small append-only SQL adapter storing canonical JSON payloads beside indexed `id`, timestamp, record type and geography metadata. SQLite is supported for isolated development/tests; PostgreSQL is supported through psycopg for deployment. Database URLs and driver details are not exposed to API callers.
+- `app/services/campaigns.py` — community intake and campaign scan events now use `INTAKE_DATABASE_URL` / `CAMPAIGN_EVENTS_DATABASE_URL` when configured, while preserving the explicit JSONL development fallback when no database is configured.
+- `app/services/roadmap.py` — roadmap activity now uses `ROADMAP_DATABASE_URL` when configured with the same operational-store behavior.
+- `backend/main.py` — operational-store failures become controlled 503 responses for writes, while scan redirects still continue even if analytics persistence fails.
+- Regression coverage for SQLite round trips, owner-only SQLite database-file permissions, insertion-order preservation when timestamps tie, read-before-write behavior without schema side effects, analytics over SQL-backed records and unsupported-scheme fail-closed behavior without silent JSONL fallback.
+
+**Decision:** the first operational schema is intentionally small and append-only. It creates the prototype tables automatically so pilots can persist structured records without a separate migration service, but production hardening still requires reviewed migrations, backups, retention/deletion workflows, operator export/access control and audit separation.
+
+**Boundary:** configuring a database no longer disables writes merely because persistence is unimplemented. However, unsupported schemes, connectivity errors or write failures still fail closed rather than silently diverging to JSONL. Scan analytics remain privacy-minimal and directional.
+
 ## 2026-12-08 — Interactive smart agentic roadmap integration
 
 **Created/integrated:**
