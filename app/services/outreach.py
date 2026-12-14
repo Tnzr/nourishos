@@ -285,7 +285,7 @@ def build_outreach_packet(row, base_url: str):
     label = tract_label(geoid)
     deep_link = f"{base_url.rstrip('/')}/?geoid={quote(geoid)}&tab=leads"
     campaign = build_campaign_links(geoid, base_url)
-    qr_target = campaign["qr_target_url"]
+    qr_target = campaign.get("scan_tracking_url") or campaign["qr_target_url"]
     petition_goal = int(max(100, min(750, (population or 3000) * 0.04)))
     poverty_label = f"{int(poverty_count):,} residents below poverty" if poverty_count is not None else "poverty count unavailable"
     income_label = f"median income ${int(median_income):,}" if median_income is not None else "median income unavailable"

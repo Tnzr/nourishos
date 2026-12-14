@@ -220,6 +220,19 @@ route sweeps 7/7 local + 6/6 production. (Medi-AI sibling project, kept for prov
 **Known boundaries:**
 - JSONL persistence is a development fallback, not a production system of record.
 - The language field records preferred language metadata; the intake UI copy is not yet localized into Spanish/Haitian Creole.
-- UTM campaign metadata is captured when present in the native intake URL, but scan/open events are not independently instrumented. Outreach-packet clicks use distinct `utm_medium=outreach_packet` attribution rather than flyer QR attribution.
+- UTM campaign metadata is captured when present in the native intake URL. Outreach-packet clicks use distinct `utm_medium=outreach_packet` attribution rather than flyer QR attribution. QR scan instrumentation was added after this section and is validated in the 2026-12-13 scan-analytics entry below.
 - Google Forms support is currently a prefilled scan-target/pilot sink only; no Sheets/Forms response synchronization is implemented.
 - No automated outreach, petition delivery or public form submission is performed.
+
+## 2026-12-13 campaign scan analytics validation
+
+- Full backend regression suite passed: `pytest tests -q` -> **58 passed**.
+- Strict frontend production build passed. Existing Vite chunk-size warning remains a non-blocking bundle-size warning.
+- Smart roadmap renderer validates **25 nodes, 28 edges**; roadmap-focused tests **5 passed**.
+- `GET /api/campaigns/{geoid}/scan` returns a 307 redirect only to server-generated native or configured Google Forms targets; operators cannot supply arbitrary redirect URLs.
+- Scan-event JSONL development persistence is owner-read/write-only (`0600`) and validated to exclude IP address, user agent and referrer fields.
+- Campaign analytics validates thresholded scan-to-intake conversion: conversion percentages are absent below the small-cell threshold and computed once enough native QR scans/intakes exist. Regression coverage confirms outreach-packet submissions and Google Forms scans do not inflate QR conversion, and conversion is suppressed when a hidden non-QR cohort could be inferred by subtraction.
+- Scan tracking uses the backend request origin by default and `PUBLIC_API_BASE_URL` when configured, so static frontend deployments do not produce dead QR scan URLs.
+- `git diff --check` passed.
+
+Remaining boundaries: scan counts are directional rather than exact attribution because rate limiting, prefetching, copied links, privacy tools and offline reproduction can affect them. Production database persistence, placement-level creative variants, reviewer queues, deletion/retention workflows and Sheets synchronization remain unimplemented.

@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from fastapi import FastAPI, HTTPException, Request, Response  # noqa: E402
+from fastapi.responses import RedirectResponse  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from fastapi.middleware.gzip import GZipMiddleware  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
@@ -29,8 +30,11 @@ from pydantic import BaseModel, Field  # noqa: E402
 
 from app.services.ai_planner import LANGS, STAKEHOLDERS, get_planner  # noqa: E402
 from app.services.campaigns import (  # noqa: E402
+    append_campaign_event,
     append_intake,
     build_campaign_links,
+    campaign_analytics,
+    campaign_persistence_info,
     intake_summary,
     persistence_info as intake_persistence_info,
 )
@@ -287,6 +291,29 @@ def campaign_links(geoid: str, request: Request):
     if row is None:
         raise HTTPException(404, f"Unknown geography {geoid}")
     return build_campaign_links(str(geoid), str(request.base_url))
+
+
+@app.get("/api/campaigns/{geoid}/scan")
+def campaign_scan_redirect(geoid: str, request: Request):
+    row = provider.get_geography(str(geoid))
+    if row is None:
+        raise HTTPException(404, f"Unknown geography {geoid}")
+    links = build_campaign_links(str(geoid), str(request.base_url))
+    client_host = request.client.host if request.client else "unknown"
+    if campaign_persistence_info(provider.mode)["write_enabled"] and roadmap_rate_limit(client_host, limit=30, bucket="campaign_scan"):
+        try:
+            append_campaign_event(str(geoid), links["qr_target_type"])
+        except (ValueError, OSError):
+            pass
+    return RedirectResponse(links["qr_target_url"], status_code=307)
+
+
+@app.get("/api/campaigns/{geoid}/analytics")
+def get_campaign_analytics(geoid: str):
+    row = provider.get_geography(str(geoid))
+    if row is None:
+        raise HTTPException(404, f"Unknown geography {geoid}")
+    return campaign_analytics(str(geoid), provider.mode)
 
 
 @app.post("/api/intake", status_code=201)

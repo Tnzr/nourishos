@@ -15,10 +15,10 @@ flowchart LR
   n_tech_community_intake["Community intake and needs-reporting forms\nin_progress · scaffold 45% · exit in_progress"]
   n_tech_google_forms["Google Forms and Sheets pilot integration\nin_progress · scaffold 20% · exit in_progress"]
   n_tech_petition_workflow["Petition drafting, signature intake and review workflow\nin_progress · scaffold 35% · exit in_progress"]
-  n_tech_qr_utm["QR code and UTM campaign link infrastructure\nin_progress · scaffold 75% · exit in_progress"]
+  n_tech_qr_utm["QR code and UTM campaign link infrastructure\nin_progress · scaffold 85% · exit in_progress"]
   n_tech_generated_art["Region-personalized generated art and flyer pipeline\nin_progress · scaffold 30% · exit in_progress"]
   n_tech_outreach_console["Outreach approval console\nplanned · scaffold 10% · exit not_started"]
-  n_tech_campaign_analytics["Campaign response analytics and learning loop\nplanned · scaffold 0% · exit not_started"]
+  n_tech_campaign_analytics["Campaign response analytics and learning loop\nin_progress · scaffold 30% · exit in_progress"]
   n_tech_crm_sync["CRM and Snowflake synchronization\nplanned · scaffold 0% · exit not_started"]
   n_tech_security_privacy["Security, privacy, consent and deliverability controls\nplanned · scaffold 10% · exit not_started"]
   n_tech_sentinel["Sentinel consistency and safety inspector\nin_progress · scaffold 45% · exit in_progress"]
@@ -30,7 +30,7 @@ flowchart LR
   n_social_impact_measurement["Community outcome and impact measurement\nplanned · scaffold 5% · exit not_started"]
   n_social_public_transparency["Public transparency and community representation\nin_progress · scaffold 35% · exit in_progress"]
   n_marketing_campaign_ops["Review-gated awareness campaign operations\nplanned · scaffold 15% · exit not_started"]
-  n_marketing_awareness_intake_loop["Awareness-to-intake conversion loop\nin_progress · scaffold 25% · exit in_progress"]
+  n_marketing_awareness_intake_loop["Awareness-to-intake conversion loop\nin_progress · scaffold 35% · exit in_progress"]
   n_tech_roadmap_system -- canonical state --> n_tech_sentinel
   n_tech_live_data_foundation -- current indicators --> n_tech_lead_qualification
   n_tech_lead_qualification -- qualified evidence --> n_tech_investment_thesis
@@ -67,11 +67,11 @@ flowchart LR
 
 | Node | Kind | Status | Scaffold | Exit status | Horizon | Owner | Methodology |
 |---|---|---:|---:|---:|---|---|---|
-| QR code and UTM campaign link infrastructure (`tech-qr-utm`) | submodule | in_progress | 75% | in_progress | 0-30 days | growth-engineering | Generate per-geography QR codes that resolve to campaign landing pages or forms with UTM source, medium, campaign, geography and artifact identifiers. |
+| QR code and UTM campaign link infrastructure (`tech-qr-utm`) | submodule | in_progress | 85% | in_progress | 0-30 days | growth-engineering | Generate per-geography QR codes that resolve to campaign landing pages or forms with UTM source, medium, campaign, geography and artifact identifiers. |
 | Region-personalized generated art and flyer pipeline (`tech-generated-art`) | submodule | in_progress | 30% | in_progress | 31-90 days | growth-engineering | Generate culturally appropriate flyer/art variants from approved templates, local evidence and licensed image/model providers; store prompts, licenses and reviewer decisions. |
-| Campaign response analytics and learning loop (`tech-campaign-analytics`) | submodule | planned | 0% | not_started | 31-90 days | growth-engineering | Measure QR scans, form starts/completions, petition signatures, partner replies, meetings and conversions by geography and artifact without invasive tracking. |
+| Campaign response analytics and learning loop (`tech-campaign-analytics`) | submodule | in_progress | 30% | in_progress | 31-90 days | growth-engineering | Measure QR scans, form starts/completions, petition signatures, partner replies, meetings and conversions by geography and artifact without invasive tracking. |
 | Review-gated awareness campaign operations (`marketing-campaign-ops`) | phase | planned | 15% | not_started | 31-90 days | growth-community | Use agents to segment audiences, draft art/copy, generate QR/UTM assets and recommend channels; humans approve every artifact, audience and publication. |
-| Awareness-to-intake conversion loop (`marketing-awareness-intake-loop`) | workstream | in_progress | 25% | in_progress | 31-90 days | growth-community | Connect flyers, QR codes, landing pages, Google Forms/native forms, petitions and organizer signup into one measurable journey. |
+| Awareness-to-intake conversion loop (`marketing-awareness-intake-loop`) | workstream | in_progress | 35% | in_progress | 31-90 days | growth-community | Connect flyers, QR codes, landing pages, Google Forms/native forms, petitions and organizer signup into one measurable journey. |
 
 ### Data
 
@@ -196,6 +196,7 @@ flowchart LR
 - **Measured:** MVP flyer generation includes QR code imagery for outreach artifacts. ([evidence](../assets/screenshots/outreach_flyer_example.svg))
 - **Measured:** Campaign API returns deterministic native and Google Forms targets with UTM metadata, public-base-url configuration, target-type labeling and human-readable fallback URLs. ([evidence](../app/services/campaigns.py))
 - **Measured:** Flyer SVGs now print a human-readable native intake fallback beside QR codes, and regression tests verify UTM target construction. ([evidence](../tests/test_backend_api.py))
+- **Measured:** QR codes now resolve through a server-generated scan redirect that records minimal privacy-preserving scan events before sending residents to the configured target. ([evidence](../app/services/campaigns.py))
 - Exit: QR targets are configurable and testable before print.
 - Exit: Scan events can be attributed without collecting unnecessary identity data.
 - Exit: Printed artifacts include human-readable fallback URLs.
@@ -217,6 +218,8 @@ flowchart LR
 ### Campaign response analytics and learning loop
 
 - **Projected:** Needed to learn which messages and channels produce legitimate community engagement.
+- **Measured:** Campaign analytics aggregate scan events, attributed intake submissions and scan-to-intake conversion with small-cell suppression and no IP, user-agent or referrer collection. ([evidence](../app/services/campaigns.py))
+- **Measured:** Outreach packets display scan, intake and conversion status beside review-gated artifacts. ([evidence](../frontend/src/components/OutreachPacketView.tsx))
 - Exit: Metrics distinguish scans, submissions, verified signatures and human replies.
 - Exit: Campaign reviews include adverse signals such as spam complaints or opt-outs.
 - Exit: Learnings update lead and message prioritization.
@@ -304,6 +307,7 @@ flowchart LR
 - **Projected:** This loop converts awareness into structured participation rather than vanity impressions.
 - **Measured:** Flyer QR codes now resolve to a configurable intake target carrying campaign metadata, while printed artifacts expose a human-readable fallback URL. ([evidence](../app/services/outreach.py))
 - **Measured:** Outreach packets link directly to the native community intake and expose QR target type plus fallback URL for operator verification. ([evidence](../frontend/src/components/OutreachPacketView.tsx))
+- **Measured:** Flyer QR scans, attributed intake submissions and conversion rates now form a measurable awareness-to-intake loop while suppressing small-cell community metadata. ([evidence](../docs/specs/community-intake-campaigns.md))
 - Exit: Each artifact has exactly one primary call to action.
 - Exit: Intake completion routes to a human-reviewed follow-up queue.
 - Exit: Community members can opt out or request deletion.

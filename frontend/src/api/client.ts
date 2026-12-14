@@ -3,6 +3,7 @@
  * throwing, so failures are values the UI must handle, never surprises.
  */
 import type {
+  CampaignAnalytics,
   CampaignLinks,
   CommunityIntakeInput,
   CommunityIntakeSubmitResponse,
@@ -128,6 +129,14 @@ export const api = {
         throw new Error("bad campaign links");
       }
       return raw as unknown as CampaignLinks;
+    }),
+
+  campaignAnalytics: (geoid: string) =>
+    request<CampaignAnalytics>(`/api/campaigns/${encodeURIComponent(geoid)}/analytics`, (raw) => {
+      if (!isRecord(raw) || raw.schema_version !== "nourishos.campaign_analytics.v1") {
+        throw new Error("bad campaign analytics");
+      }
+      return raw as unknown as CampaignAnalytics;
     }),
 
   intakeSummary: (geoid: string) =>
