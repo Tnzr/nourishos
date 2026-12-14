@@ -132,7 +132,7 @@ nodes:
     track: social_initiative
     title: Community intake and needs-reporting forms
     status: in_progress
-    scaffold_pct: 55
+    scaffold_pct: 60
     exit_status: in_progress
     owner: community-product
     horizon: 0-30 days
@@ -150,7 +150,7 @@ nodes:
         text: Backend regression tests cover intake validation, isolated JSONL persistence, contact-permission enforcement, private aggregate summaries and fail-closed database behavior.
         url: tests/test_backend_api.py
       - label: Measured
-        text: React intake copy now switches English, Spanish and Haitian Creole form labels, consent, privacy and success text from typed localization tables with document-language updates; native-speaker review remains a pilot gate.
+        text: React intake copy now switches English, Spanish and Haitian Creole form labels, consent, privacy and success text from typed localization tables with correctly scoped language metadata; native-speaker review remains a pilot gate.
         url: frontend/src/components/intakeCopy.ts
     exit_criteria:
       - Form schema supports intake type, geography, consent, contact permission and language.
@@ -230,7 +230,7 @@ nodes:
     track: agentic_marketing
     title: Region-personalized generated art and flyer pipeline
     status: in_progress
-    scaffold_pct: 30
+    scaffold_pct: 35
     exit_status: in_progress
     owner: growth-engineering
     horizon: 31-90 days
@@ -238,6 +238,9 @@ nodes:
     evidence:
       - label: Measured
         text: MVP generates personalized SVG flyers with region statistics and QR codes, but not model-generated artwork.
+        url: app/services/outreach.py
+      - label: Measured
+        text: Flyer templates now render draft English, Spanish and Haitian Creole variants with localized evidence bullets, scenario labels, launch units, language-scoped SVG metadata and language-carrying QR/fallback links; native-speaker review remains required before print.
         url: app/services/outreach.py
     exit_criteria:
       - Art generation uses licensed providers and records provenance.
@@ -486,7 +489,7 @@ nodes:
     track: agentic_marketing
     title: Awareness-to-intake conversion loop
     status: in_progress
-    scaffold_pct: 35
+    scaffold_pct: 40
     exit_status: in_progress
     owner: growth-community
     horizon: 31-90 days
@@ -503,6 +506,9 @@ nodes:
       - label: Measured
         text: Flyer QR scans, attributed intake submissions and conversion rates now form a measurable awareness-to-intake loop while suppressing small-cell community metadata.
         url: docs/specs/community-intake-campaigns.md
+      - label: Measured
+        text: Localized flyer QR and fallback links propagate English, Spanish or Haitian Creole into the native intake so scan language and form language stay aligned.
+        url: backend/main.py
     exit_criteria:
       - Each artifact has exactly one primary call to action.
       - Intake completion routes to a human-reviewed follow-up queue.

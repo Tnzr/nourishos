@@ -32,7 +32,7 @@ NourishOS connects three outcomes:
 
 ## Hackathon status
 
-Current repository state: **interactive Miami-Dade MVP implemented and merged for hackathon submission, with post-hackathon community-intake development underway.** The React + TypeScript frontend and FastAPI backend visualize 706 real census tracts, derived indicators, evidence panels, stakeholder plans, ranked economic-development leads, review-gated outreach packets, QR/UTM campaign artifacts, privacy-preserving scan analytics and consented native intake forms with draft multilingual copy.
+Current repository state: **interactive Miami-Dade MVP implemented and merged for hackathon submission, with post-hackathon community-intake development underway.** The React + TypeScript frontend and FastAPI backend visualize 706 real census tracts, derived indicators, evidence panels, stakeholder plans, ranked economic-development leads, review-gated outreach packets, QR/UTM campaign artifacts, privacy-preserving scan analytics, consented native intake forms with draft multilingual copy and localized draft QR flyers.
 
 The demo currently runs from a frozen real-data public extract unless live Snowflake credentials are configured. Snowflake medallion DDL and a demo loader are included; the supplied hackathon PAT was blocked by Snowflake network policy, so the UI truthfully labels bundled-extract demo mode. Gemma/Hugging Face inference is optional and falls back to a deterministic evidence-bound template when unavailable.
 
@@ -93,7 +93,7 @@ Evidence-pack builder
         ↓
 Map dashboard + Gemma stakeholder plans
         ↓
-Review-gated outreach, QR/UTM campaigns, scan analytics and consented multilingual-draft community intake
+Review-gated outreach, QR/UTM campaigns, scan analytics, localized draft flyers and consented multilingual-draft community intake
         ↓
 Community, city/county and state development actions
 ```

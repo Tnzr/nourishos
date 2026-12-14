@@ -223,6 +223,8 @@ export interface OutreachPacket {
     intervention_priority: number | null;
     population: number | null;
     estimated_high_need_residents: number | null;
+    poverty_rate: number | null;
+    median_income: number | null;
     benefit_index: number | null;
     recommended_scenario: OutreachScenario;
     scenario_comparison: OutreachScenario[];
@@ -252,6 +254,9 @@ export interface OutreachPacket {
     qr_target_url: string;
     qr_svg: string;
     svg_url: string;
+    localized_svg_urls?: Record<string, string>;
+    language_options?: Array<{ id: string; label: string }>;
+    translation_boundary?: string;
     theme: string;
   };
 }

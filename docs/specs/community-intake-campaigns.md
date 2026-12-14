@@ -7,7 +7,7 @@ Schema versions: `nourishos.campaign_links.v1`, `nourishos.campaign_event.v1`, `
 
 NourishOS campaign artifacts should convert awareness into structured, consented community participation without autonomous outreach or invasive tracking. The implementation connects:
 
-1. a personalized flyer/QR artifact;
+1. a personalized flyer/QR artifact with English, Spanish or Haitian Creole draft copy;
 2. a testable scan redirect that forwards residents to a target carrying UTM campaign metadata;
 3. a native community-intake form, or an operator-configured Google Forms pilot link;
 4. append-only intake persistence with explicit consent and data minimization;
@@ -38,7 +38,7 @@ flowchart LR
 - `human_readable_fallback_url`: shorter native URL without UTM parameters, suitable for print.
 - `google_form_url`: present only when `GOOGLE_FORMS_INTAKE_URL` is configured.
 - `qr_target_type`: `native_intake` by default, or `google_form` when explicitly configured.
-- `scan_tracking_url`: server-generated scan redirect used in QR codes. It records only a minimal scan event before redirecting to the configured target.
+- `scan_tracking_url`: server-generated scan redirect used in QR codes. It records only a minimal scan event before redirecting to the configured target. Localized flyers add a constrained `lang=en`, `lang=es` or `lang=ht` query parameter to this scan URL; native-intake redirects propagate that language into the intake link, while Google Forms targets ignore it rather than receiving an unknown form parameter.
 - `review_boundary`: operators must test links before print; NourishOS never auto-submits forms.
 
 Default UTM shape:
@@ -97,7 +97,9 @@ The API response deliberately omits `message` and `contact`. It returns only sub
 
 The native React intake initializes English, Spanish or Haitian Creole copy from the browser language when available, keeps the language selector before report details, scopes a language attribute to the intake region for assistive technology without mislabeling the surrounding English navigation, localizes form labels/placeholders/consent/success/privacy copy, and still submits the existing `en`, `es` or `ht` language metadata. Backend validation errors, raw campaign identifiers and source-data geography names may remain in English in this prototype.
 
-The Spanish and Haitian Creole strings are machine-assisted drafts reviewed only for consistency and placeholder integrity. They are **not** pilot-ready community translation: a native-speaker/localization reviewer must review consent, privacy, cultural framing and plain-language clarity before public launch.
+The Spanish and Haitian Creole strings are machine-assisted drafts reviewed only for consistency, placeholder integrity, basic plain-language quality and SVG text fit. They are **not** pilot-ready community translation: a native-speaker/localization reviewer must review consent, privacy, cultural framing and plain-language clarity before public launch.
+
+Generated flyer SVGs are available in English, Spanish and Haitian Creole through `/api/outreach/{geoid}/flyer.svg?lang=...`. Flyer headline, evidence bullets, recommended-scenario labels, launch horizon units, scan instructions, review/prototype notices and human-readable fallback URLs are localized. The flyer QR and fallback URL carry `lang` through the scan redirect into the native intake so a resident lands in the same language when the native intake is configured. Source geography names, cost scenario detail pages, operator UI, backend validation errors and institutional outreach drafts remain English in this prototype.
 
 ## Scan analytics contract
 
@@ -122,10 +124,10 @@ Scan events contain only timestamp, event type, GEOID, campaign id, target type 
 
 - [ ] `PUBLIC_APP_BASE_URL` matches the public frontend hostname.
 - [ ] `PUBLIC_API_BASE_URL` matches the public API hostname when frontend and API are deployed separately or the proxy rewrites `Host` to a private backend origin.
-- [ ] QR scan opens the intended native intake or Google Form.
+- [ ] QR scan opens the intended native intake or Google Form in the selected flyer language when using native intake.
 - [ ] Printed fallback URL is human-readable and resolves.
 - [ ] Form consent language is visible before submission.
-- [ ] Spanish/Haitian Creole consent and privacy copy has native-speaker/community review.
+- [ ] Spanish/Haitian Creole intake, consent, privacy and flyer copy has native-speaker/community review.
 - [ ] The artifact has one primary call to action.
 - [ ] A human has reviewed the flyer copy, local evidence and target geography.
 - [ ] No autonomous outreach, petition delivery or publication is implied.
@@ -142,4 +144,5 @@ Backend tests cover:
 - contact rejection without explicit permission;
 - fail-closed behavior when `INTAKE_DATABASE_URL` is configured;
 - flyer SVG inclusion of evidence/review messaging and typed fallback URL;
+- English/Spanish/Haitian Creole flyer variants, language propagation into native-intake scan redirects, SVG language metadata, localized launch-horizon units and no ellipsis truncation in rendered bullets;
 - scan redirect behavior, minimal event content, owner-only event file permissions and thresholded conversion analytics.

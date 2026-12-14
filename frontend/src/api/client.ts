@@ -33,6 +33,10 @@ export const err = <T>(error: ApiError): Result<T> => ({ ok: false, error });
 
 const BASE = import.meta.env.VITE_API_BASE ?? "";
 
+export function apiUrl(path: string): string {
+  return path.startsWith("http://") || path.startsWith("https://") ? path : `${BASE}${path}`;
+}
+
 async function request<T>(path: string, decode: (raw: unknown) => T): Promise<Result<T>> {
   try {
     const res = await fetch(`${BASE}${path}`);

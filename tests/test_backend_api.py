@@ -192,6 +192,54 @@ def test_outreach_flyer_prints_complete_long_fallback_url(monkeypatch):
     assert "…" not in compact[compact.index(expected):compact.index(expected) + len(expected)]
 
 
+
+def test_localized_flyer_variants_carry_language_into_intake_links():
+    checks = {
+        "es": ["xml:lang=\"es\"", "ACCIÓN COMUNITARIA NOURISHOS", "Piloto recomendado", "lang=es"],
+        "ht": ["xml:lang=\"ht\"", "AKSYON KOMINOTÈ NOURISHOS", "Pilòt yo rekòmande", "lang=ht"],
+    }
+    for lang, expected_parts in checks.items():
+        r = client.get(f"/api/outreach/12086011408/flyer.svg?lang={lang}")
+        assert r.status_code == 200
+        for expected in expected_parts:
+            assert expected in r.text
+        assert "…" not in re.sub(r"<[^>]+>", "", r.text)
+
+    unsupported = client.get("/api/outreach/12086011408/flyer.svg?lang=fr")
+    assert unsupported.status_code == 200
+    assert 'xml:lang="en"' in unsupported.text
+
+
+def test_scan_redirect_propagates_supported_language():
+    r = client.get("/api/campaigns/12086011408/scan?lang=ht", follow_redirects=False)
+    assert r.status_code == 307
+    assert "lang=ht" in r.headers["location"]
+
+    r = client.get("/api/campaigns/12086011408/scan?lang=fr", follow_redirects=False)
+    assert r.status_code == 307
+    assert "lang=fr" not in r.headers["location"]
+
+
+
+def test_scan_redirect_does_not_add_language_to_google_forms_target(monkeypatch):
+    monkeypatch.setenv("GOOGLE_FORMS_INTAKE_URL", "https://forms.example.test/prefill")
+    monkeypatch.setenv("CAMPAIGN_QR_TARGET", "google_form")
+    r = client.get("/api/campaigns/12086011408/scan?lang=es", follow_redirects=False)
+    assert r.status_code == 307
+    assert r.headers["location"].startswith("https://forms.example.test/prefill")
+    assert "lang=es" not in r.headers["location"]
+
+
+def test_outreach_packet_exposes_localized_flyer_links_and_translation_boundary():
+    body = client.get("/api/outreach/12086011408").json()
+    assert body["flyer"]["localized_svg_urls"]["es"].endswith("flyer.svg?lang=es")
+    assert body["flyer"]["localized_svg_urls"]["ht"].endswith("flyer.svg?lang=ht")
+    assert {option["id"] for option in body["flyer"]["language_options"]} == {"en", "es", "ht"}
+    assert "native-speaker/community review" in body["flyer"]["translation_boundary"]
+    assert body["investment_thesis"]["poverty_rate"] is not None
+    assert body["investment_thesis"]["median_income"] is not None
+
+
 def test_campaign_links_default_to_native_intake_with_utm():
     r = client.get("/api/campaigns/12086011408")
     assert r.status_code == 200
