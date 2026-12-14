@@ -256,6 +256,7 @@ Remaining boundary: Spanish/Haitian Creole copy is a machine-assisted draft revi
 - English, Spanish and Haitian Creole flyer SVG variants return `xml:lang` metadata, localized headline/evidence/review copy, localized launch-horizon units and language-specific fallback URLs.
 - Flyer scan redirects propagate supported `lang` values into native-intake targets and ignore unsupported values; Google Forms targets do not receive an unknown language parameter.
 - Native intake initialization honors an explicit `lang` query parameter before browser-language detection.
+- Localized flyer preview/download links resolve through the same configured API base as other frontend API calls when `VITE_API_BASE` is set for static hosting.
 - Rendered CairoSVG review of the sample English, Spanish and Haitian Creole flyers found no QR/text overlap, no heading collision and no ellipsis truncation in the evidence bullets after text fitting adjustments.
 - `git diff --check` passed.
 

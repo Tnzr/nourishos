@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api } from "../api/client";
+import { api, apiUrl } from "../api/client";
 import type { CampaignAnalytics, OutreachPacket } from "../api/types";
 
 function downloadText(filename: string, text: string, type = "text/markdown;charset=utf-8") {
@@ -68,7 +68,7 @@ export default function OutreachPacketView({ geoid }: { geoid: string }) {
   const scenario = thesis.recommended_scenario;
   const intakeUrl = packetIntakeUrl(packet);
   const flyerUrls = packet.flyer.localized_svg_urls ?? { en: packet.flyer.svg_url };
-  const flyerUrl = flyerUrls[flyerLanguage] ?? packet.flyer.svg_url;
+  const flyerUrl = apiUrl(flyerUrls[flyerLanguage] ?? packet.flyer.svg_url);
   const flyerLanguages = packet.flyer.language_options ?? [{ id: "en", label: "English" }];
   const copy = async (label: string, text: string) => {
     setCopied((await copyText(text)) ? label : "copy failed");
