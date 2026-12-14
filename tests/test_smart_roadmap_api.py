@@ -224,7 +224,9 @@ def test_roadmap_activity_sqlite_database_roundtrip(tmp_path, monkeypatch):
     db_path = tmp_path / "activity.db"
     monkeypatch.setenv("ROADMAP_ACTIVITY_PATH", str(tmp_path / "activity.jsonl"))
     monkeypatch.setenv("ROADMAP_DATABASE_URL", "sqlite:///" + str(db_path))
-    response = client.post("/api/roadmap/activity", json={
+    monkeypatch.setenv("ROADMAP_OPERATOR_TOKEN", "test-operator-token")
+    headers = {"Authorization": "Bearer test-operator-token"}
+    response = client.post("/api/roadmap/activity", headers=headers, json={
         "type": "note",
         "node": "tech-roadmap-system",
         "actor": "pytest",
@@ -254,7 +256,8 @@ def test_roadmap_activity_sqlite_database_roundtrip(tmp_path, monkeypatch):
 def test_roadmap_activity_database_failure_fails_closed_without_jsonl(tmp_path, monkeypatch):
     monkeypatch.setenv("ROADMAP_ACTIVITY_PATH", str(tmp_path / "activity.jsonl"))
     monkeypatch.setenv("ROADMAP_DATABASE_URL", "oracle://example.invalid/db")
-    response = client.post("/api/roadmap/activity", json={
+    monkeypatch.setenv("ROADMAP_OPERATOR_TOKEN", "test-operator-token")
+    response = client.post("/api/roadmap/activity", headers={"Authorization": "Bearer test-operator-token"}, json={
         "type": "note",
         "actor": "pytest",
         "text": "must fail closed when the configured database is unsupported",
@@ -263,6 +266,25 @@ def test_roadmap_activity_database_failure_fails_closed_without_jsonl(tmp_path, 
     assert response.status_code == 503
     assert "Activity store unavailable" in response.json()["detail"]
     assert not (tmp_path / "activity.jsonl").exists()
+
+def test_database_backed_notes_require_operator_token(tmp_path, monkeypatch):
+    monkeypatch.setenv("ROADMAP_DATABASE_URL", "sqlite:///" + str(tmp_path / "activity.db"))
+    monkeypatch.delenv("ROADMAP_OPERATOR_TOKEN", raising=False)
+    payload = {"type": "note", "actor": "pytest", "text": "unauthenticated durable note", "details": {}}
+
+    unconfigured = client.post("/api/roadmap/activity", json=payload)
+    assert unconfigured.status_code == 403
+
+    monkeypatch.setenv("ROADMAP_OPERATOR_TOKEN", "test-operator-token")
+    missing = client.post("/api/roadmap/activity", json=payload)
+    assert missing.status_code == 401
+    authed = client.post(
+        "/api/roadmap/activity",
+        headers={"Authorization": "Bearer test-operator-token"},
+        json=payload,
+    )
+    assert authed.status_code == 201
+
 
 def test_sql_backend_remains_visible_when_writes_are_explicitly_disabled(tmp_path, monkeypatch):
     monkeypatch.setenv("ROADMAP_DATABASE_URL", "sqlite:///" + str(tmp_path / "activity.db"))
