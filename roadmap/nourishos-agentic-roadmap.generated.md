@@ -12,7 +12,7 @@ flowchart LR
   n_tech_lead_qualification["Lead qualification and opportunity scoring engine\nin_progress · scaffold 60% · exit in_progress"]
   n_tech_investment_thesis["Evidence-bound local investment thesis generator\nin_progress · scaffold 55% · exit in_progress"]
   n_tech_party_matching["Party matching and connection workflow\nplanned · scaffold 10% · exit not_started"]
-  n_tech_community_intake["Community intake and needs-reporting forms\nin_progress · scaffold 45% · exit in_progress"]
+  n_tech_community_intake["Community intake and needs-reporting forms\nin_progress · scaffold 55% · exit in_progress"]
   n_tech_google_forms["Google Forms and Sheets pilot integration\nin_progress · scaffold 20% · exit in_progress"]
   n_tech_petition_workflow["Petition drafting, signature intake and review workflow\nin_progress · scaffold 35% · exit in_progress"]
   n_tech_qr_utm["QR code and UTM campaign link infrastructure\nin_progress · scaffold 85% · exit in_progress"]
@@ -92,7 +92,7 @@ flowchart LR
 
 | Node | Kind | Status | Scaffold | Exit status | Horizon | Owner | Methodology |
 |---|---|---:|---:|---:|---|---|---|
-| Community intake and needs-reporting forms (`tech-community-intake`) | submodule | in_progress | 45% | in_progress | 0-30 days | community-product | Capture resident needs, local assets, organizer interest, business interest and problem reports through multilingual forms with clear consent and data-use notices. |
+| Community intake and needs-reporting forms (`tech-community-intake`) | submodule | in_progress | 55% | in_progress | 0-30 days | community-product | Capture resident needs, local assets, organizer interest, business interest and problem reports through multilingual forms with clear consent and data-use notices. |
 | Petition drafting, signature intake and review workflow (`tech-petition-workflow`) | submodule | in_progress | 35% | in_progress | 31-90 days | community-product | Draft evidence-bound petitions, collect signatures through consented forms, verify completeness and require human review before delivery to any public body. |
 | Community outcome and impact measurement (`social-impact-measurement`) | workstream | planned | 5% | not_started | 91-180 days | impact-measurement | Track process, output and outcome indicators separately: engagement, partner formation, projects launched, investment secured, food-access changes and community-reported outcomes. |
 
@@ -170,6 +170,7 @@ flowchart LR
 - **Measured:** Native intake API validates intake type, GEOID, language metadata, consent, contact permission and campaign provenance before append-only development persistence. ([evidence](../app/services/campaigns.py))
 - **Measured:** React intake page collects resident, organizer, business, asset and problem reports with explicit consent and aggregate-only response counts. ([evidence](../frontend/src/components/CommunityIntakePage.tsx))
 - **Measured:** Backend regression tests cover intake validation, isolated JSONL persistence, contact-permission enforcement, private aggregate summaries and fail-closed database behavior. ([evidence](../tests/test_backend_api.py))
+- **Measured:** React intake copy now switches English, Spanish and Haitian Creole form labels, consent, privacy and success text from typed localization tables with document-language updates; native-speaker review remains a pilot gate. ([evidence](../frontend/src/components/intakeCopy.ts))
 - Exit: Form schema supports intake type, geography, consent, contact permission and language.
 - Exit: Responses are stored with provenance and review state.
 - Exit: No sensitive personal data is collected unless strictly necessary.

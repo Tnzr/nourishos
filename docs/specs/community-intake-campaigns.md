@@ -93,6 +93,12 @@ NourishOS does not submit Google Forms on behalf of residents. Response synchron
 
 The API response deliberately omits `message` and `contact`. It returns only submission id, timestamp, review state, geography, intake type and language.
 
+## Localization boundary
+
+The native React intake initializes English, Spanish or Haitian Creole copy from the browser language when available, keeps the language selector before report details, updates the document language attribute for assistive technology, localizes form labels/placeholders/consent/success/privacy copy, and still submits the existing `en`, `es` or `ht` language metadata. Backend validation errors, raw campaign identifiers and source-data geography names may remain in English in this prototype.
+
+The Spanish and Haitian Creole strings are machine-assisted drafts reviewed only for consistency and placeholder integrity. They are **not** pilot-ready community translation: a native-speaker/localization reviewer must review consent, privacy, cultural framing and plain-language clarity before public launch.
+
 ## Scan analytics contract
 
 `GET /api/campaigns/{geoid}/scan` is the QR-code target printed in generated flyers. It validates the tract, appends a minimal `qr_scan` event when development persistence is enabled, rate-limits event recording, and then issues a temporary redirect to the server-generated native or Google Forms target. Operators cannot supply an arbitrary redirect destination.
@@ -119,6 +125,7 @@ Scan events contain only timestamp, event type, GEOID, campaign id, target type 
 - [ ] QR scan opens the intended native intake or Google Form.
 - [ ] Printed fallback URL is human-readable and resolves.
 - [ ] Form consent language is visible before submission.
+- [ ] Spanish/Haitian Creole consent and privacy copy has native-speaker/community review.
 - [ ] The artifact has one primary call to action.
 - [ ] A human has reviewed the flyer copy, local evidence and target geography.
 - [ ] No autonomous outreach, petition delivery or publication is implied.
