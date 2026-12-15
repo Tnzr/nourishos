@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { api, apiUrl } from "../api/client";
-import type { CampaignAnalytics, OutreachPacket } from "../api/types";
+import { api, apiUrl, postOutreachReview } from "../api/client";
+import type { CampaignAnalytics, OutreachPacket, OutreachReviewState } from "../api/types";
 
 function downloadText(filename: string, text: string, type = "text/markdown;charset=utf-8") {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -43,6 +43,14 @@ export default function OutreachPacketView({ geoid }: { geoid: string }) {
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [flyerLanguage, setFlyerLanguage] = useState("en");
+  const [review, setReview] = useState<OutreachReviewState | null>(null);
+  const [reviewError, setReviewError] = useState<string | null>(null);
+  const [reviewNotice, setReviewNotice] = useState<string | null>(null);
+  const [reviewArtifact, setReviewArtifact] = useState("packet");
+  const [reviewActor, setReviewActor] = useState("");
+  const [reviewNotes, setReviewNotes] = useState("");
+  const [operatorToken, setOperatorToken] = useState("");
+  const [reviewBusy, setReviewBusy] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -50,11 +58,18 @@ export default function OutreachPacketView({ geoid }: { geoid: string }) {
     setAnalytics(null);
     setError(null);
     setFlyerLanguage("en");
-    void Promise.all([api.outreachPacket(geoid), api.campaignAnalytics(geoid)]).then(([packetResult, analyticsResult]) => {
+    void Promise.all([api.outreachPacket(geoid), api.campaignAnalytics(geoid), api.outreachReview(geoid)]).then(([packetResult, analyticsResult, reviewResult]) => {
       if (cancelled) return;
       if (packetResult.ok) setPacket(packetResult.value);
       else setError(packetResult.error.detail);
       if (analyticsResult.ok) setAnalytics(analyticsResult.value);
+      if (reviewResult.ok) {
+        setReview(reviewResult.value);
+        setReviewError(null);
+      } else {
+        setReview(null);
+        setReviewError(reviewResult.error.detail);
+      }
     });
     return () => {
       cancelled = true;
@@ -73,6 +88,38 @@ export default function OutreachPacketView({ geoid }: { geoid: string }) {
   const copy = async (label: string, text: string) => {
     setCopied((await copyText(text)) ? label : "copy failed");
     window.setTimeout(() => setCopied(null), 1800);
+  };
+
+  const loadReview = async () => {
+    setReviewBusy(true);
+    const result = await api.outreachReview(geoid, operatorToken);
+    setReviewBusy(false);
+    if (result.ok) {
+      setReview(result.value);
+      setReviewError(null);
+    } else {
+      setReview(null);
+      setReviewError(result.error.detail);
+    }
+  };
+
+  const decide = async (action: "approved" | "needs_changes" | "rejected") => {
+    setReviewBusy(true);
+    setReviewNotice(null);
+    const result = await postOutreachReview(
+      geoid,
+      { artifact_type: reviewArtifact, action, actor: reviewActor || "local operator", notes: reviewNotes },
+      operatorToken,
+    );
+    setReviewBusy(false);
+    if (result.ok) {
+      setReview(result.value.review);
+      setReviewError(null);
+      setReviewNotice(`Review decision recorded: ${reviewArtifact} ${action.replace("_", " ")}. No outreach was sent.`);
+      setReviewNotes("");
+    } else {
+      setReviewError(result.error.detail);
+    }
   };
 
   return (
@@ -121,6 +168,56 @@ export default function OutreachPacketView({ geoid }: { geoid: string }) {
         <p className="hint">{thesis.cost_note}</p>
         <p className="hint">{thesis.benefit_note}</p>
       </details>
+
+      <div className="scenario-card review-console">
+        <h4>Outreach approval console</h4>
+        {review ? (
+          <>
+            <div className="review-state-grid" aria-label="Artifact review states">
+              {review.artifact_states.map((state) => (
+                <span key={state.artifact_type} className={`review-state review-${state.status}`}>
+                  {state.artifact_type}: {state.status.replace("_", " ")}
+                </span>
+              ))}
+            </div>
+            {review.all_artifacts_approved && <p className="review-approved-note">All artifact types are approved for operator use; external delivery still requires a separate human action.</p>}
+          </>
+        ) : (
+          <p className="hint">Review state unavailable{reviewError ? `: ${reviewError}` : "."}</p>
+        )}
+        <div className="review-form">
+          <label>
+            Artifact
+            <select value={reviewArtifact} onChange={(event) => setReviewArtifact(event.target.value)}>
+              <option value="packet">packet</option>
+              <option value="email">email</option>
+              <option value="petition">petition</option>
+              <option value="flyer">flyer</option>
+            </select>
+          </label>
+          <label>
+            Reviewer
+            <input value={reviewActor} onChange={(event) => setReviewActor(event.target.value)} placeholder="local operator" maxLength={120} />
+          </label>
+          <label>
+            Operator token
+            <input value={operatorToken} onChange={(event) => setOperatorToken(event.target.value)} type="password" placeholder="only if required" autoComplete="off" />
+          </label>
+          <label className="review-notes-field">
+            Notes
+            <textarea value={reviewNotes} onChange={(event) => setReviewNotes(event.target.value)} rows={2} maxLength={1000} placeholder="required when requesting changes or rejecting" />
+          </label>
+        </div>
+        <div className="review-actions">
+          <button type="button" className="ghost-btn" disabled={reviewBusy} onClick={() => void decide("approved")}>Approve</button>
+          <button type="button" className="ghost-btn" disabled={reviewBusy} onClick={() => void decide("needs_changes")}>Request changes</button>
+          <button type="button" className="ghost-btn" disabled={reviewBusy} onClick={() => void decide("rejected")}>Reject</button>
+          <button type="button" className="ghost-btn" disabled={reviewBusy} onClick={() => void loadReview()}>Reload state</button>
+        </div>
+        {reviewNotice && <p className="copy-note">{reviewNotice}</p>}
+        {reviewError && review && <p className="api-error inline">{reviewError}</p>}
+        <p className="hint">Decisions are append-only workflow records. Approving an artifact never sends email, publishes a flyer or submits a petition automatically.</p>
+      </div>
 
       {analytics && (
         <div className="scenario-card campaign-analytics">

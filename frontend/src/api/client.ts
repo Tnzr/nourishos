@@ -13,6 +13,7 @@ import type {
   Health,
   LeadsResponse,
   OutreachPacket,
+  OutreachReviewState,
   PlanResponse,
   RoadmapActivityPostResponse,
   RoadmapActivityResponse,
@@ -37,9 +38,9 @@ export function apiUrl(path: string): string {
   return path.startsWith("http://") || path.startsWith("https://") ? path : `${BASE}${path}`;
 }
 
-async function request<T>(path: string, decode: (raw: unknown) => T): Promise<Result<T>> {
+async function request<T>(path: string, decode: (raw: unknown) => T, init?: RequestInit): Promise<Result<T>> {
   try {
-    const res = await fetch(`${BASE}${path}`);
+    const res = await fetch(`${BASE}${path}`, init);
     if (!res.ok) {
       let detail = res.statusText;
       try {
@@ -125,6 +126,16 @@ export const api = {
         throw new Error("bad outreach packet");
       }
       return raw as unknown as OutreachPacket;
+    }),
+
+  outreachReview: (geoid: string, operatorToken = "") =>
+    request<OutreachReviewState>(`/api/outreach/${encodeURIComponent(geoid)}/review`, (raw) => {
+      if (!isRecord(raw) || raw.schema_version !== "nourishos.outreach_review.v1" || !Array.isArray(raw.artifact_states)) {
+        throw new Error("bad outreach review payload");
+      }
+      return raw as unknown as OutreachReviewState;
+    }, {
+      headers: operatorToken ? { Authorization: `Bearer ${operatorToken}` } : {},
     }),
 
   campaignLinks: (geoid: string) =>
@@ -248,6 +259,45 @@ export async function postPlan(
       return err({ tag: "decode", detail: "bad plan payload" });
     }
     return ok(raw as unknown as PlanResponse);
+  } catch (e) {
+    return err({ tag: "network", detail: e instanceof Error ? e.message : String(e) });
+  }
+}
+export interface OutreachReviewInput {
+  artifact_type: string;
+  action: "approved" | "needs_changes" | "rejected";
+  actor: string;
+  notes?: string;
+}
+
+export async function postOutreachReview(
+  geoid: string,
+  input: OutreachReviewInput,
+  operatorToken = "",
+): Promise<Result<{ ok: boolean; review: OutreachReviewState }>> {
+  try {
+    const res = await fetch(`${BASE}/api/outreach/${encodeURIComponent(geoid)}/review`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(operatorToken ? { Authorization: `Bearer ${operatorToken}` } : {}),
+      },
+      body: JSON.stringify(input),
+    });
+    if (!res.ok) {
+      let detail = res.statusText;
+      try {
+        detail = apiErrorDetail(await res.json(), detail);
+      } catch {
+        /* non-JSON error body */
+      }
+      return err({ tag: "http", status: res.status, detail });
+    }
+    const raw: unknown = await res.json();
+    if (!isRecord(raw) || !isRecord(raw.review)) {
+      return err({ tag: "decode", detail: "bad outreach review response" });
+    }
+    return ok(raw as { ok: boolean; review: OutreachReviewState });
   } catch (e) {
     return err({ tag: "network", detail: e instanceof Error ? e.message : String(e) });
   }
