@@ -350,7 +350,7 @@ export default function OutreachPacketView({ geoid }: { geoid: string }) {
         </div>
         {connectionError && <p className="api-error inline">Party connection state unavailable: {connectionError}. Enter a valid operator token and reload before recording workflow actions.</p>}
         {!connectionsLoaded && !connectionError && <p className="hint">Loading shared party connection state…</p>}
-        {packet.targets.slice(0, 4).map((target) => {
+        {packet.targets.map((target) => {
           const state = connections?.connections[target.id];
           const input = connectionInput(target.id);
           const status = state?.status ?? "suggested";
