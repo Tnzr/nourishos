@@ -108,3 +108,16 @@ def test_outreach_review_unsupported_scheme_fails_closed(monkeypatch, tmp_path):
     )
     assert response.status_code == 503
     assert not fallback.exists()
+
+def test_valid_review_tokens_do_not_consume_failed_auth_quota(monkeypatch, tmp_path):
+    monkeypatch.setenv("OUTREACH_REVIEW_PATH", str(tmp_path / "reviews.jsonl"))
+    monkeypatch.delenv("OUTREACH_REVIEW_DATABASE_URL", raising=False)
+    monkeypatch.setenv("ROADMAP_OPERATOR_TOKEN", "review-test-token")
+
+    from app.services.roadmap import REQUEST_TIMES
+    REQUEST_TIMES.clear()
+    headers = {"Authorization": "Bearer review-test-token"}
+    for _ in range(11):
+        response = client.get(f"/api/outreach/{GEOID}/review", headers=headers)
+        assert response.status_code == 200, response.text
+

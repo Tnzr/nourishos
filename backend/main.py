@@ -204,13 +204,14 @@ def outreach_flyer(geoid: str, request: Request, lang: str = "en"):
 def require_outreach_review_operator(request: Request):
     if not outreach_review_auth_required():
         return
+    if operator_token_configured() and valid_operator_token(request.headers.get("authorization")):
+        return
     client_host = request.client.host if request.client else "unknown"
     if not roadmap_rate_limit(client_host, limit=10, bucket="outreach_review_auth"):
         raise HTTPException(429, "Outreach review authentication rate limit reached; retry in a minute")
     if not operator_token_configured():
         raise HTTPException(403, "Outreach review persistence requires ROADMAP_OPERATOR_TOKEN to be configured")
-    if not valid_operator_token(request.headers.get("authorization")):
-        raise HTTPException(401, "Valid bearer operator token required for outreach review state")
+    raise HTTPException(401, "Valid bearer operator token required for outreach review state")
 
 
 @app.get("/api/outreach/{geoid}/review")
