@@ -50,10 +50,12 @@ export default function LeadsPanel({ leads, loading, error, activeId, refreshSig
 
   useEffect(() => {
     let cancelled = false;
+    setStatusesLoaded(false);
     void api.leadStatuses(operatorToken).then((result) => {
       if (cancelled) return;
       if (result.ok) {
         setStatusEvents(result.value.statuses);
+        reconcileDrafts(result.value.statuses);
         setStatusesLoaded(true);
         setStatusError(null);
       } else {
@@ -116,6 +118,7 @@ export default function LeadsPanel({ leads, loading, error, activeId, refreshSig
 
   async function reloadStatuses() {
     setStatusBusy(true);
+    setStatusesLoaded(false);
     const result = await api.leadStatuses(operatorToken);
     setStatusBusy(false);
     if (result.ok) {
