@@ -56,7 +56,7 @@ export default function LayerPanel({
         </button>
       </div>
 
-      {tab === "leads" ? (
+      <div hidden={tab !== "leads"}>
         <LeadsPanel
           leads={leads}
           loading={leadsLoading}
@@ -64,8 +64,8 @@ export default function LayerPanel({
           activeId={selectedId}
           onJump={onJump}
         />
-      ) : (
-        <>
+      </div>
+      <div hidden={tab !== "layers"}>
           <section>
             <h2>Derived indicator layers</h2>
             <p className="hint">Tract-level percentiles (0–100) computed within Miami-Dade by scripts/score_indicators.py.</p>
@@ -171,8 +171,7 @@ export default function LayerPanel({
               </ul>
             </section>
           )}
-        </>
-      )}
+      </div>
     </aside>
   );
 }
