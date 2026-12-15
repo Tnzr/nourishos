@@ -26,6 +26,7 @@ from fastapi.responses import RedirectResponse  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from fastapi.middleware.gzip import GZipMiddleware  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
+from starlette.background import BackgroundTask  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
 from app.services.ai_planner import LANGS, STAKEHOLDERS, get_planner  # noqa: E402
@@ -302,15 +303,20 @@ def campaign_scan_redirect(geoid: str, request: Request, lang: str | None = None
         raise HTTPException(404, f"Unknown geography {geoid}")
     links = build_campaign_links(str(geoid), str(request.base_url))
     client_host = request.client.host if request.client else "unknown"
-    if campaign_persistence_info(provider.mode)["write_enabled"] and roadmap_rate_limit(client_host, limit=30, bucket="campaign_scan"):
-        try:
-            append_campaign_event(str(geoid), links["qr_target_type"])
-        except (ValueError, OSError, OperationalStoreError):
-            pass
     target_url = links["qr_target_url"]
     if lang in {"en", "es", "ht"} and links["qr_target_type"] == "native_intake":
         target_url = append_query_params(target_url, {"lang": lang})
-    return RedirectResponse(target_url, status_code=307)
+    response = RedirectResponse(target_url, status_code=307)
+
+    if campaign_persistence_info(provider.mode)["write_enabled"] and roadmap_rate_limit(client_host, limit=30, bucket="campaign_scan"):
+        def record_scan_event():
+            try:
+                append_campaign_event(str(geoid), links["qr_target_type"])
+            except (ValueError, OSError, OperationalStoreError):
+                pass
+
+        response.background = BackgroundTask(record_scan_event)
+    return response
 
 
 @app.get("/api/campaigns/{geoid}/analytics")

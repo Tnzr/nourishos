@@ -103,7 +103,7 @@ Generated flyer SVGs are available in English, Spanish and Haitian Creole throug
 
 ## Scan analytics contract
 
-`GET /api/campaigns/{geoid}/scan` is the QR-code target printed in generated flyers. It validates the tract, appends a minimal `qr_scan` event when scan persistence is enabled, rate-limits event recording, and then issues a temporary redirect to the server-generated native or Google Forms target. Operators cannot supply an arbitrary redirect destination.
+`GET /api/campaigns/{geoid}/scan` is the QR-code target printed in generated flyers. It validates the tract, rate-limits event recording, issues a temporary redirect to the server-generated native or Google Forms target, and records the minimal `qr_scan` event as post-response background work when scan persistence is enabled so slow analytics storage does not block residents. Operators cannot supply an arbitrary redirect destination.
 
 Scan events contain only timestamp, event type, GEOID, campaign id, target type and deterministic UTM metadata. They intentionally do **not** contain IP address, user agent, referrer, cookies or identity. Counts are directional operational metrics, not precise attribution: rate limiting, privacy tools, prefetching, copied links and offline reproductions can affect them.
 
@@ -115,7 +115,7 @@ Scan events contain only timestamp, event type, GEOID, campaign id, target type 
 - When configured, persistence uses the SQL operational store (`nourishos_community_intake`) with indexed metadata and a canonical JSON payload. SQLite is for isolated development/tests and database files are created/tightened to owner-read/write-only (`0600`); PostgreSQL is for deployment. Unsupported schemes, connectivity problems and write errors fail closed without silently falling back to JSONL.
 - Neither JSONL nor the auto-created prototype SQL schema is a complete production system of record or security audit log; production launch still needs reviewed migrations, backups, retention/deletion workflows, access control and operator export controls.
 - `GET /api/intake/summary?geoid=...` exposes aggregate counts only, never free text or contact fields. Small-cell breakdowns and exact submission timestamps are suppressed to reduce re-identification risk; only date-level freshness appears when enough reports exist.
-- When `CAMPAIGN_EVENTS_DATABASE_URL` is unset, development scan persistence is `data/runtime/campaign-events.jsonl`, ignored by git. When configured, scan events use the SQL operational store (`nourishos_campaign_events`). Analytics store failures never silently fall back to JSONL; scan redirects still work so residents are not blocked by analytics failure.
+- When `CAMPAIGN_EVENTS_DATABASE_URL` is unset, development scan persistence is `data/runtime/campaign-events.jsonl`, ignored by git. When configured, scan events use the SQL operational store (`nourishos_campaign_events`). Analytics store failures never silently fall back to JSONL; scan redirects still work so residents are not blocked by analytics failure or storage latency.
 - Contact is optional, stored only with explicit permission, and should be minimized or avoided in pilot materials unless follow-up is genuinely required.
 - There is no public export endpoint for free text or contact data in this prototype.
 - Retention, deletion requests, operator export, access control and anti-spam review queues remain required production hardening.

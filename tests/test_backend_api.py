@@ -289,6 +289,31 @@ def test_campaign_scan_redirect_records_minimal_event(monkeypatch, tmp_path):
     assert body["scan_to_intake_conversion_rate_pct"] is None
 
 
+def test_campaign_scan_defers_analytics_persistence(monkeypatch, tmp_path):
+    monkeypatch.setenv("CAMPAIGN_EVENTS_PATH", str(tmp_path / "events.jsonl"))
+    monkeypatch.delenv("CAMPAIGN_EVENTS_DATABASE_URL", raising=False)
+
+    import time
+    from types import SimpleNamespace
+    import backend.main as backend_module
+
+    calls = []
+    def slow_append(*args, **kwargs):
+        calls.append((args, kwargs))
+        time.sleep(1)
+
+    monkeypatch.setattr(backend_module, "append_campaign_event", slow_append)
+    request = SimpleNamespace(base_url="http://testserver/", client=SimpleNamespace(host="defer-scan-test"))
+    started = time.monotonic()
+    response = backend_module.campaign_scan_redirect("12086011408", request)
+    elapsed = time.monotonic() - started
+
+    assert response.status_code == 307
+    assert elapsed < 0.5
+    assert calls == []
+    assert response.background is not None
+
+
 def test_campaign_scan_sqlite_database_roundtrip(monkeypatch, tmp_path):
     db_path = tmp_path / "campaign-events.db"
     monkeypatch.setenv("CAMPAIGN_EVENTS_DATABASE_URL", "sqlite:///" + str(db_path))

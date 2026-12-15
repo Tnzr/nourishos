@@ -15,7 +15,7 @@ Hackathon validation evidence. Newest first. Every claim lists how it was checke
 - SQLite round trips verified through API-level tests for community intake, campaign scan events, conversion analytics and roadmap activity.
 - Read-before-write behavior is covered: reading an empty SQLite store returns empty results without creating the schema/file, then a later write creates the schema and read/write round trip succeeds.
 - Unsupported database URL schemes return controlled **503** write failures and do **not** create or silently fall back to the JSONL development files.
-- Scan redirect remains non-blocking for residents: analytics persistence failures are swallowed in the redirect path after rate limiting/validation, matching the documented privacy-aware analytics boundary.
+- Scan redirect remains non-blocking for residents: analytics persistence is deferred to post-response background work after rate limiting/validation, and failures are swallowed in that best-effort path, matching the documented privacy-aware analytics boundary.
 - SQL persistence responses expose `sql_operational_store` and no local path; SQL tests assert no JSONL fallback file is created.
 - Direct operational-store tests verify insertion order is preserved when record timestamps tie, because tables include a database-generated `seq` insertion sequence rather than ordering append-only history by timestamp/UUID. SQLite database files are also asserted owner-read/write-only (`0600`).
 
