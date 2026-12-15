@@ -8,13 +8,14 @@ Hackathon validation evidence. Newest first. Every claim lists how it was checke
 
 **Verified (commands + outputs observed):**
 
-- Full backend regression suite passed: `pytest tests -q` -> **71 passed**.
+- Full backend regression suite passed: `pytest tests -q` -> **74 passed**.
 - Strict frontend production build passed: `cd frontend && npm run build` -> TypeScript and Vite build green.
 - Smart roadmap renderer passed: `python3 scripts/render_agentic_roadmap.py` -> **25 nodes, 28 edges validated**.
 - `psycopg[binary]>=3.1,<4` installed locally for driver validation; `import psycopg` succeeded with version **3.3.10**.
 - SQLite round trips verified through API-level tests for community intake, campaign scan events, conversion analytics and roadmap activity.
 - Read-before-write behavior is covered: reading an empty SQLite store returns empty results without creating the schema/file, then a later write creates the schema and read/write round trip succeeds.
 - Unsupported database URL schemes return controlled **503** write failures and do **not** create or silently fall back to the JSONL development files.
+- Database-backed roadmap activity requires `ROADMAP_OPERATOR_TOKEN` for every write, including generic notes; unauthenticated durable-note regression coverage returns **403/401** before persistence.
 - Scan redirect remains non-blocking for residents: analytics persistence is deferred to post-response background work after rate limiting/validation, and failures are swallowed in that best-effort path, matching the documented privacy-aware analytics boundary.
 - SQL persistence responses expose `sql_operational_store` and no local path; SQL tests assert no JSONL fallback file is created.
 - Direct operational-store tests verify insertion order is preserved when record timestamps tie, because tables include a database-generated `seq` insertion sequence rather than ordering append-only history by timestamp/UUID. SQLite database files are also asserted owner-read/write-only (`0600`), and read-only SQLite snapshot files remain readable without permission mutation.
