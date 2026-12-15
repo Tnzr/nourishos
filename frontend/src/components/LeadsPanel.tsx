@@ -44,6 +44,7 @@ export default function LeadsPanel({ leads, loading, error, activeId, onJump }: 
   const [statusNote, setStatusNote] = useState("");
   const [statusError, setStatusError] = useState<string | null>(null);
   const [statusBusy, setStatusBusy] = useState(false);
+  const [statusesLoaded, setStatusesLoaded] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -51,8 +52,10 @@ export default function LeadsPanel({ leads, loading, error, activeId, onJump }: 
       if (cancelled) return;
       if (result.ok) {
         setStatusEvents(result.value.statuses);
+        setStatusesLoaded(true);
         setStatusError(null);
       } else {
+        setStatusesLoaded(false);
         setStatusError(result.error.detail);
       }
     });
@@ -80,6 +83,7 @@ export default function LeadsPanel({ leads, loading, error, activeId, onJump }: 
     setStatusBusy(false);
     if (result.ok) {
       setStatusEvents(result.value.lead_statuses.statuses);
+      setStatusesLoaded(true);
       setStatusNote("");
     } else {
       setStatusError(result.error.detail);
@@ -92,8 +96,10 @@ export default function LeadsPanel({ leads, loading, error, activeId, onJump }: 
     setStatusBusy(false);
     if (result.ok) {
       setStatusEvents(result.value.statuses);
+      setStatusesLoaded(true);
       setStatusError(null);
     } else {
+      setStatusesLoaded(false);
       setStatusError(result.error.detail);
     }
   }
@@ -144,7 +150,7 @@ export default function LeadsPanel({ leads, loading, error, activeId, onJump }: 
           <div className="pipeline-summary">
             {STATUSES.map((s) => (
               <span key={s.id} className={`pipeline-chip pipeline-${s.id}`}>
-                {s.label} <strong>{counts[s.id]}</strong>
+                {s.label} <strong>{statusesLoaded ? counts[s.id] : "—"}</strong>
               </span>
             ))}
           </div>
@@ -167,9 +173,10 @@ export default function LeadsPanel({ leads, loading, error, activeId, onJump }: 
               <button type="button" className="ghost-btn" disabled={statusBusy} onClick={() => void reloadStatuses()}>Reload statuses</button>
             </div>
           </details>
-          {statusError && <p className="api-error inline">Lead status store unavailable: {statusError}</p>}
+          {statusError && <p className="api-error inline">Lead status store unavailable: {statusError}. Enter a valid operator token and reload before changing or exporting statuses.</p>}
+          {!statusesLoaded && !statusError && <p className="hint">Loading shared lead statuses…</p>}
 
-          <button className="ghost-btn" onClick={exportCsv} disabled={leads.leads.length === 0}>
+          <button className="ghost-btn" onClick={exportCsv} disabled={leads.leads.length === 0 || !statusesLoaded}>
             Export {leads.leads.length} leads as CSV
           </button>
 
@@ -208,7 +215,7 @@ export default function LeadsPanel({ leads, loading, error, activeId, onJump }: 
                     <select
                       className={`status-select status-${status}`}
                       value={status}
-                      disabled={statusBusy}
+                      disabled={statusBusy || !statusesLoaded}
                       onChange={(event) => void changeStatus(lead.geography_id, event.target.value as LeadStatusId)}
                       aria-label={`Outreach status for tract ${lead.geography_id}`}
                     >
