@@ -45,6 +45,7 @@ export default function LeadsPanel({ leads, loading, error, activeId, onJump }: 
   const [statusError, setStatusError] = useState<string | null>(null);
   const [statusBusy, setStatusBusy] = useState(false);
   const [statusesLoaded, setStatusesLoaded] = useState(false);
+  const [draftStatuses, setDraftStatuses] = useState<Record<string, LeadStatusId>>({});
 
   useEffect(() => {
     let cancelled = false;
@@ -72,7 +73,9 @@ export default function LeadsPanel({ leads, loading, error, activeId, onJump }: 
     return c;
   }, [leads, statusEvents]);
 
-  async function changeStatus(geoid: string, status: LeadStatusId) {
+  async function saveStatus(geoid: string) {
+    const status = draftStatuses[geoid] ?? statusOf(geoid);
+    if (status === statusOf(geoid)) return;
     setStatusBusy(true);
     setStatusError(null);
     const result = await postLeadStatus(
@@ -84,6 +87,11 @@ export default function LeadsPanel({ leads, loading, error, activeId, onJump }: 
     if (result.ok) {
       setStatusEvents(result.value.lead_statuses.statuses);
       setStatusesLoaded(true);
+      setDraftStatuses((prev) => {
+        const next = { ...prev };
+        delete next[geoid];
+        return next;
+      });
       setStatusNote("");
     } else {
       setStatusError(result.error.detail);
@@ -183,6 +191,8 @@ export default function LeadsPanel({ leads, loading, error, activeId, onJump }: 
           <ol className="lead-list">
             {leads.leads.map((lead: Lead, i) => {
               const status = statusOf(lead.geography_id);
+              const draftStatus = draftStatuses[lead.geography_id] ?? status;
+              const hasPendingDraft = draftStatus !== status;
               const lastEvent = statusEvents[lead.geography_id];
               return (
                 <li key={lead.geography_id} className={`lead ${activeId === lead.geography_id ? "lead-active" : ""}`}>
@@ -213,10 +223,10 @@ export default function LeadsPanel({ leads, loading, error, activeId, onJump }: 
 
                   <div className="lead-actions">
                     <select
-                      className={`status-select status-${status}`}
-                      value={status}
+                      className={`status-select status-${draftStatus}`}
+                      value={draftStatus}
                       disabled={statusBusy || !statusesLoaded}
-                      onChange={(event) => void changeStatus(lead.geography_id, event.target.value as LeadStatusId)}
+                      onChange={(event) => setDraftStatuses((prev) => ({ ...prev, [lead.geography_id]: event.target.value as LeadStatusId }))}
                       aria-label={`Outreach status for tract ${lead.geography_id}`}
                     >
                       {STATUSES.map((s) => (
@@ -224,12 +234,22 @@ export default function LeadsPanel({ leads, loading, error, activeId, onJump }: 
                       ))}
                     </select>
                     <button
+                      className="link-btn"
+                      disabled={statusBusy || !statusesLoaded || !hasPendingDraft}
+                      onClick={() => void saveStatus(lead.geography_id)}
+                    >
+                      Save status
+                    </button>
+                    <button
                       className="link-btn packet-toggle"
                       onClick={() => setOpenPacket(openPacket === lead.geography_id ? null : lead.geography_id)}
                     >
                       {openPacket === lead.geography_id ? "Hide outreach" : "Outreach packet"}
                     </button>
                   </div>
+                  {hasPendingDraft && (
+                    <p className="lead-status-note">Pending selection — choose Save status to record it in shared workflow history.</p>
+                  )}
                   {lastEvent && (
                     <p className="lead-status-note">
                       {statusLabel(lastEvent.status)} by {lastEvent.actor} · {new Date(lastEvent.received_at).toLocaleString()}
