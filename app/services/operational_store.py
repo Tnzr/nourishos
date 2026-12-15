@@ -13,7 +13,6 @@ import re
 import sqlite3
 from pathlib import Path
 from threading import Lock
-from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[2]
 TABLE_RE = re.compile(r"^[a-z][a-z0-9_]{1,60}$")
@@ -54,9 +53,8 @@ def _sqlite_path(database_url, create_parent=True):
 def _connect(database_url, kind, read_only=False):
     if kind == "sqlite":
         path = _sqlite_path(database_url, create_parent=not read_only)
-        if read_only:
-            encoded_path = quote(str(Path(path).resolve()), safe="/")
-            return sqlite3.connect(f"file:{encoded_path}?mode=ro", uri=True)
+        # Keep the handle write-capable so SQLite can recover hot rollback journals;
+        # read-only access is enforced by callers not writing, not by mode=ro.
         return sqlite3.connect(path)
     if kind == "postgresql":
         try:
