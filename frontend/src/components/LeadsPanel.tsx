@@ -73,6 +73,21 @@ export default function LeadsPanel({ leads, loading, error, activeId, onJump }: 
     return c;
   }, [leads, statusEvents]);
 
+  function updateDraftStatus(geoid: string, status: LeadStatusId) {
+    setDraftStatuses((prev) => {
+      const next = { ...prev };
+      if (status === statusOf(geoid)) delete next[geoid];
+      else next[geoid] = status;
+      return next;
+    });
+  }
+
+  function reconcileDrafts(statuses: Record<string, LeadStatusEvent>) {
+    setDraftStatuses((prev) => Object.fromEntries(
+      Object.entries(prev).filter(([geoid, status]) => status !== (statuses[geoid]?.status ?? "new")),
+    ));
+  }
+
   async function saveStatus(geoid: string) {
     const status = draftStatuses[geoid] ?? statusOf(geoid);
     if (status === statusOf(geoid)) return;
@@ -104,6 +119,7 @@ export default function LeadsPanel({ leads, loading, error, activeId, onJump }: 
     setStatusBusy(false);
     if (result.ok) {
       setStatusEvents(result.value.statuses);
+      reconcileDrafts(result.value.statuses);
       setStatusesLoaded(true);
       setStatusError(null);
     } else {
@@ -226,7 +242,7 @@ export default function LeadsPanel({ leads, loading, error, activeId, onJump }: 
                       className={`status-select status-${draftStatus}`}
                       value={draftStatus}
                       disabled={statusBusy || !statusesLoaded}
-                      onChange={(event) => setDraftStatuses((prev) => ({ ...prev, [lead.geography_id]: event.target.value as LeadStatusId }))}
+                      onChange={(event) => updateDraftStatus(lead.geography_id, event.target.value as LeadStatusId)}
                       aria-label={`Outreach status for tract ${lead.geography_id}`}
                     >
                       {STATUSES.map((s) => (
