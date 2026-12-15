@@ -89,14 +89,18 @@ export default function OutreachPacketView({ geoid }: { geoid: string }) {
         setReview(null);
         setReviewError(reviewResult.error.detail);
       }
-      if (connectionResult.ok) {
+      if (connectionResult.ok && connectionResult.value.errors.length === 0) {
         setConnections(connectionResult.value);
         setConnectionsLoaded(true);
         setConnectionError(null);
       } else {
         setConnections(null);
         setConnectionsLoaded(false);
-        setConnectionError(connectionResult.error.detail);
+        setConnectionError(
+          connectionResult.ok
+            ? `party connection store reported read errors: ${connectionResult.value.errors.join("; ")}`
+            : connectionResult.error.detail,
+        );
       }
     });
     return () => {
@@ -164,13 +168,17 @@ export default function OutreachPacketView({ geoid }: { geoid: string }) {
     setConnectionsLoaded(false);
     const result = await api.partyConnections(geoid, operatorToken);
     setConnectionBusy(false);
-    if (result.ok) {
+    if (result.ok && result.value.errors.length === 0) {
       setConnections(result.value);
       setConnectionsLoaded(true);
       setConnectionError(null);
     } else {
       setConnections(null);
-      setConnectionError(result.error.detail);
+      setConnectionError(
+        result.ok
+          ? `party connection store reported read errors: ${result.value.errors.join("; ")}`
+          : result.error.detail,
+      );
     }
   };
 
@@ -190,7 +198,7 @@ export default function OutreachPacketView({ geoid }: { geoid: string }) {
       operatorToken,
     );
     setConnectionBusy(false);
-    if (result.ok) {
+    if (result.ok && result.value.party_connections.errors.length === 0) {
       setConnections(result.value.party_connections);
       setConnectionsLoaded(true);
       setConnectionError(null);
@@ -201,7 +209,13 @@ export default function OutreachPacketView({ geoid }: { geoid: string }) {
         return next;
       });
     } else {
-      setConnectionError(result.error.detail);
+      setConnections(null);
+      setConnectionsLoaded(false);
+      setConnectionError(
+        result.ok
+          ? `party connection store reported read errors after write: ${result.value.party_connections.errors.join("; ")}`
+          : result.error.detail,
+      );
     }
   };
 
