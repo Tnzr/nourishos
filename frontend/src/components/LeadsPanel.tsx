@@ -29,6 +29,7 @@ interface Props {
   loading: boolean;
   error: string | null;
   activeId: string | null;
+  refreshSignal: number;
   onJump: (geoid: string) => void;
 }
 
@@ -36,7 +37,7 @@ function statusLabel(status: LeadStatusId): string {
   return STATUSES.find((item) => item.id === status)?.label ?? status;
 }
 
-export default function LeadsPanel({ leads, loading, error, activeId, onJump }: Props) {
+export default function LeadsPanel({ leads, loading, error, activeId, refreshSignal, onJump }: Props) {
   const [statusEvents, setStatusEvents] = useState<Record<string, LeadStatusEvent>>({});
   const [openPacket, setOpenPacket] = useState<string | null>(null);
   const [operatorName, setOperatorName] = useState("");
@@ -49,7 +50,7 @@ export default function LeadsPanel({ leads, loading, error, activeId, onJump }: 
 
   useEffect(() => {
     let cancelled = false;
-    void api.leadStatuses().then((result) => {
+    void api.leadStatuses(operatorToken).then((result) => {
       if (cancelled) return;
       if (result.ok) {
         setStatusEvents(result.value.statuses);
@@ -63,7 +64,7 @@ export default function LeadsPanel({ leads, loading, error, activeId, onJump }: 
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [refreshSignal]);
 
   const statusOf = (geoid: string): LeadStatusId => statusEvents[geoid]?.status ?? "new";
 
