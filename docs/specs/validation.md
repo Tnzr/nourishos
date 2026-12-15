@@ -20,7 +20,9 @@ Hackathon validation evidence. Newest first. Every claim lists how it was checke
 - SQL persistence responses expose `sql_operational_store` and no local path; SQL tests assert no JSONL fallback file is created.
 - Direct operational-store tests verify insertion order is preserved when record timestamps tie, because tables include a database-generated `seq` insertion sequence rather than ordering append-only history by timestamp/UUID. SQLite database files are also asserted owner-read/write-only (`0600`), and read-only SQLite snapshot files remain readable without permission mutation.
 
-**Boundary:** SQLite behavior is directly validated. PostgreSQL connectivity/sql behavior is implemented through psycopg but was not live-validated against a PostgreSQL server in this pass; Docker Hub/ECR image pulls were rate/data limited. Auto-created tables are prototype operational storage, not a substitute for reviewed migrations, backups, retention/deletion workflows, operator access controls or a security audit log. SQLite `:memory:` URLs are rejected because short-lived per-operation connections cannot share one memory database.
+PostgreSQL was also live-validated against a local PostgreSQL 16 container: intake, scan and roadmap-activity round trips used the SQL backend, insertion order survived tied timestamps, expected columns/indexes were present, analytics read SQL-backed scan/intake events, and no JSONL fallback files were created.
+
+**Boundary:** Auto-created tables are prototype operational storage, not a substitute for reviewed migrations, backups, retention/deletion workflows, operator access controls or a security audit log. SQLite `:memory:` URLs are rejected because short-lived per-operation connections cannot share one memory database.
 
 ## 2026-12-08 — Interactive smart agentic roadmap
 
