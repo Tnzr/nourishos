@@ -18,9 +18,12 @@ from urllib.parse import urlparse
 
 import yaml
 
+from app.services.operational_store import append_record, read_records
+
 ROOT = Path(__file__).resolve().parents[2]
 ROADMAP_PATH = ROOT / "roadmap" / "nourishos-agentic-roadmap.yaml"
 DEFAULT_ACTIVITY_PATH = ROOT / "data" / "runtime" / "roadmap-activity.jsonl"
+ROADMAP_ACTIVITY_TABLE = "nourishos_roadmap_activity"
 
 STATUSES = {"complete", "in_progress", "planned", "blocked"}
 EXIT_STATUSES = {"validated", "in_progress", "not_started", "blocked"}
@@ -40,18 +43,15 @@ def activity_path():
 
 
 def database_configured():
-    return bool(os.getenv("ROADMAP_DATABASE_URL"))
+    return bool((os.getenv("ROADMAP_DATABASE_URL") or "").strip())
 
 
 def write_enabled(data_mode="demo"):
-    # Database-backed persistence is intentionally not implemented yet. If an
-    # operator configures one, fail closed rather than silently diverging into
-    # the JSONL development fallback.
-    if database_configured():
-        return False
     override = (os.getenv("ROADMAP_ACTIVITY_WRITE") or "").strip().lower()
     if override:
         return override in {"1", "true", "yes", "on"}
+    if database_configured():
+        return True
     return data_mode == "demo"
 
 
@@ -179,6 +179,11 @@ def validate_node_status_details(details):
 
 
 def read_activity(limit=None):
+    if database_configured():
+        events, errors = read_records(os.environ["ROADMAP_DATABASE_URL"], ROADMAP_ACTIVITY_TABLE, label="activity")
+        if limit is not None:
+            events = events[-limit:] if limit > 0 else []
+        return events, errors
     path = activity_path()
     events, errors = [], []
     if not path.exists():
@@ -187,7 +192,7 @@ def read_activity(limit=None):
         # JSONL records are LF-delimited; splitlines() would corrupt valid in-string U+2028/U+2029 separators.
         lines = path.read_text(encoding="utf-8").split("\n")
         if limit is not None:
-            lines = lines[-limit:]
+            lines = lines[-limit:] if limit > 0 else []
     except OSError as exc:
         return [], [f"activity store unreadable: {exc.__class__.__name__}"]
     for line_no, line in enumerate(lines, 1):
@@ -236,6 +241,9 @@ def append_activity(event_type, node, actor, text, details):
         "text": text,
         "details": details,
     }
+    if database_configured():
+        append_record(os.environ["ROADMAP_DATABASE_URL"], ROADMAP_ACTIVITY_TABLE, event)
+        return event
     path = activity_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     with WRITE_LOCK:
@@ -383,12 +391,8 @@ def build_sentinel(doc, validation_errors, nodes, gates, activity_errors, data_m
                          "recommendation": "Fix the canonical YAML before relying on roadmap state."})
     for error in activity_errors:
         findings.append({"severity": "critical", "code": "activity_store", "message": error,
-                         "recommendation": "Inspect the JSONL development fallback and remove malformed lines."})
-    if database_configured():
-        findings.append({"severity": "critical", "code": "database_configured_unavailable",
-                         "message": "ROADMAP_DATABASE_URL is configured, but database-backed activity persistence is not implemented in this prototype.",
-                         "recommendation": "Implement database-backed append-only activity or unset the database configuration; writes are disabled to fail closed."})
-    elif data_mode != "demo":
+                         "recommendation": "Inspect the configured activity store and remove or repair malformed records."})
+    if data_mode != "demo" and not database_configured():
         findings.append({"severity": "critical", "code": "unsafe_fallback_persistence",
                          "message": "Live mode is using the JSONL development fallback for roadmap activity.",
                          "recommendation": "Configure database-backed append-only activity or keep writes disabled."})
@@ -421,14 +425,17 @@ def persistence_info(data_mode):
         display_path = str(path.resolve().relative_to(ROOT))
     except (OSError, ValueError):
         display_path = "external runtime path"
+    configured = database_configured()
+    enabled = write_enabled(data_mode)
+    sql_backend = configured
     return {
-        "mode": "jsonl_development_fallback",
-        "label": "JSONL development fallback (not a production system of record)",
-        "path": display_path,
-        "write_enabled": write_enabled(data_mode),
+        "mode": "sql_operational_store" if sql_backend else ("jsonl_development_fallback" if enabled else "disabled"),
+        "label": "SQL operational store" if sql_backend else "JSONL development fallback (not a production system of record)",
+        "path": None if sql_backend else display_path,
+        "write_enabled": enabled,
         "operator_token_configured": operator_token_configured(),
-        "database_configured": database_configured(),
-        "fail_closed_when_database_configured": True,
+        "database_configured": configured,
+        "fail_closed_when_database_configured": False,
     }
 
 

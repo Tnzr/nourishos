@@ -6,19 +6,19 @@ This file is generated from `roadmap/nourishos-agentic-roadmap.yaml` by `scripts
 
 ```mermaid
 flowchart LR
-  n_tech_roadmap_system["Canonical smart roadmap system\nin_progress · scaffold 75% · exit in_progress"]
+  n_tech_roadmap_system["Canonical smart roadmap system\nin_progress · scaffold 80% · exit in_progress"]
   n_tech_live_data_foundation["Live Snowflake data foundation\nin_progress · scaffold 55% · exit blocked"]
   n_tech_civic_directory["Civic institution, NGO and organizer directory\nplanned · scaffold 20% · exit not_started"]
   n_tech_lead_qualification["Lead qualification and opportunity scoring engine\nin_progress · scaffold 60% · exit in_progress"]
   n_tech_investment_thesis["Evidence-bound local investment thesis generator\nin_progress · scaffold 55% · exit in_progress"]
   n_tech_party_matching["Party matching and connection workflow\nplanned · scaffold 10% · exit not_started"]
-  n_tech_community_intake["Community intake and needs-reporting forms\nin_progress · scaffold 60% · exit in_progress"]
+  n_tech_community_intake["Community intake and needs-reporting forms\nin_progress · scaffold 65% · exit in_progress"]
   n_tech_google_forms["Google Forms and Sheets pilot integration\nin_progress · scaffold 20% · exit in_progress"]
   n_tech_petition_workflow["Petition drafting, signature intake and review workflow\nin_progress · scaffold 35% · exit in_progress"]
   n_tech_qr_utm["QR code and UTM campaign link infrastructure\nin_progress · scaffold 85% · exit in_progress"]
   n_tech_generated_art["Region-personalized generated art and flyer pipeline\nin_progress · scaffold 35% · exit in_progress"]
   n_tech_outreach_console["Outreach approval console\nplanned · scaffold 10% · exit not_started"]
-  n_tech_campaign_analytics["Campaign response analytics and learning loop\nin_progress · scaffold 30% · exit in_progress"]
+  n_tech_campaign_analytics["Campaign response analytics and learning loop\nin_progress · scaffold 35% · exit in_progress"]
   n_tech_crm_sync["CRM and Snowflake synchronization\nplanned · scaffold 0% · exit not_started"]
   n_tech_security_privacy["Security, privacy, consent and deliverability controls\nplanned · scaffold 10% · exit not_started"]
   n_tech_sentinel["Sentinel consistency and safety inspector\nin_progress · scaffold 45% · exit in_progress"]
@@ -69,7 +69,7 @@ flowchart LR
 |---|---|---:|---:|---:|---|---|---|
 | QR code and UTM campaign link infrastructure (`tech-qr-utm`) | submodule | in_progress | 85% | in_progress | 0-30 days | growth-engineering | Generate per-geography QR codes that resolve to campaign landing pages or forms with UTM source, medium, campaign, geography and artifact identifiers. |
 | Region-personalized generated art and flyer pipeline (`tech-generated-art`) | submodule | in_progress | 35% | in_progress | 31-90 days | growth-engineering | Generate culturally appropriate flyer/art variants from approved templates, local evidence and licensed image/model providers; store prompts, licenses and reviewer decisions. |
-| Campaign response analytics and learning loop (`tech-campaign-analytics`) | submodule | in_progress | 30% | in_progress | 31-90 days | growth-engineering | Measure QR scans, form starts/completions, petition signatures, partner replies, meetings and conversions by geography and artifact without invasive tracking. |
+| Campaign response analytics and learning loop (`tech-campaign-analytics`) | submodule | in_progress | 35% | in_progress | 31-90 days | growth-engineering | Measure QR scans, form starts/completions, petition signatures, partner replies, meetings and conversions by geography and artifact without invasive tracking. |
 | Review-gated awareness campaign operations (`marketing-campaign-ops`) | phase | planned | 15% | not_started | 31-90 days | growth-community | Use agents to segment audiences, draft art/copy, generate QR/UTM assets and recommend channels; humans approve every artifact, audience and publication. |
 | Awareness-to-intake conversion loop (`marketing-awareness-intake-loop`) | workstream | in_progress | 40% | in_progress | 31-90 days | growth-community | Connect flyers, QR codes, landing pages, Google Forms/native forms, petitions and organizer signup into one measurable journey. |
 
@@ -92,7 +92,7 @@ flowchart LR
 
 | Node | Kind | Status | Scaffold | Exit status | Horizon | Owner | Methodology |
 |---|---|---:|---:|---:|---|---|---|
-| Community intake and needs-reporting forms (`tech-community-intake`) | submodule | in_progress | 60% | in_progress | 0-30 days | community-product | Capture resident needs, local assets, organizer interest, business interest and problem reports through multilingual forms with clear consent and data-use notices. |
+| Community intake and needs-reporting forms (`tech-community-intake`) | submodule | in_progress | 65% | in_progress | 0-30 days | community-product | Capture resident needs, local assets, organizer interest, business interest and problem reports through multilingual forms with clear consent and data-use notices. |
 | Petition drafting, signature intake and review workflow (`tech-petition-workflow`) | submodule | in_progress | 35% | in_progress | 31-90 days | community-product | Draft evidence-bound petitions, collect signatures through consented forms, verify completeness and require human review before delivery to any public body. |
 | Community outcome and impact measurement (`social-impact-measurement`) | workstream | planned | 5% | not_started | 91-180 days | impact-measurement | Track process, output and outcome indicators separately: engagement, partner formation, projects launched, investment secured, food-access changes and community-reported outcomes. |
 
@@ -100,7 +100,7 @@ flowchart LR
 
 | Node | Kind | Status | Scaffold | Exit status | Horizon | Owner | Methodology |
 |---|---|---:|---:|---:|---|---|---|
-| Canonical smart roadmap system (`tech-roadmap-system`) | artifact | in_progress | 75% | in_progress | 0-30 days | product-engineering | Maintain one typed YAML source, validate edges, project Markdown/Mermaid, serve live state through the API, and inspect evidence drift read-only. |
+| Canonical smart roadmap system (`tech-roadmap-system`) | artifact | in_progress | 80% | in_progress | 0-30 days | product-engineering | Maintain one typed YAML source, validate edges, project Markdown/Mermaid, serve live state through the API, and inspect evidence drift read-only. |
 | Lead qualification and opportunity scoring engine (`tech-lead-qualification`) | submodule | in_progress | 60% | in_progress | 0-30 days | product-engineering | Combine need, production opportunity, feasibility, partner coverage, estimated cost scenario and community readiness into explainable lead scores. |
 | Evidence-bound local investment thesis generator (`tech-investment-thesis`) | submodule | in_progress | 55% | in_progress | 0-30 days | product-engineering | Generate intervention-specific thesis drafts only from deterministic evidence packs, cost assumptions and clearly labeled scenario ranges. |
 | Party matching and connection workflow (`tech-party-matching`) | submodule | planned | 10% | not_started | 31-90 days | product-engineering | Match each qualified lead to relevant agencies, NGOs, funders, community anchors and technical assistance providers using explicit match reasons. |
@@ -125,7 +125,8 @@ flowchart LR
 - **Measured:** Canonical roadmap YAML and renderer validate the typed graph. ([evidence](../roadmap/nourishos-agentic-roadmap.yaml))
 - **Measured:** FastAPI exposes live roadmap, readiness, activity and Sentinel endpoints. ([evidence](../backend/main.py))
 - **Measured:** React smart-roadmap page renders interactive dependency flow, evidence, gates, Sentinel and activity composer. ([evidence](../frontend/src/components/RoadmapPage.tsx))
-- **Measured:** API regression tests cover overlay progress, invalid metadata, unknown nodes and malformed activity. ([evidence](../tests/test_smart_roadmap_api.py))
+- **Measured:** API regression tests cover overlay progress, invalid metadata, unknown nodes, malformed activity, SQLite operational-store round trips and fail-closed unsupported database behavior. ([evidence](../tests/test_smart_roadmap_api.py))
+- **Measured:** Generic SQL operational store persists canonical JSON payloads with indexed metadata for SQLite development/tests or PostgreSQL deployment while failing closed on errors. ([evidence](../app/services/operational_store.py))
 - Exit: Renderer validates malformed nodes and edges in CI.
 - Exit: Roadmap projection is linked from README and development plan.
 - Exit: Sentinel report distinguishes scaffold evidence from validated outcomes.
@@ -169,7 +170,7 @@ flowchart LR
 - **Projected:** Community intake is required to validate map-derived need with lived experience.
 - **Measured:** Native intake API validates intake type, GEOID, language metadata, consent, contact permission and campaign provenance before append-only development persistence. ([evidence](../app/services/campaigns.py))
 - **Measured:** React intake page collects resident, organizer, business, asset and problem reports with explicit consent and aggregate-only response counts. ([evidence](../frontend/src/components/CommunityIntakePage.tsx))
-- **Measured:** Backend regression tests cover intake validation, isolated JSONL persistence, contact-permission enforcement, private aggregate summaries and fail-closed database behavior. ([evidence](../tests/test_backend_api.py))
+- **Measured:** Backend regression tests cover intake validation, isolated JSONL persistence, SQL operational-store round trips, contact-permission enforcement, private aggregate summaries and fail-closed unsupported database behavior. ([evidence](../tests/test_backend_api.py))
 - **Measured:** React intake copy now switches English, Spanish and Haitian Creole form labels, consent, privacy and success text from typed localization tables with correctly scoped language metadata; native-speaker review remains a pilot gate. ([evidence](../frontend/src/components/intakeCopy.ts))
 - Exit: Form schema supports intake type, geography, consent, contact permission and language.
 - Exit: Responses are stored with provenance and review state.
@@ -221,6 +222,7 @@ flowchart LR
 
 - **Projected:** Needed to learn which messages and channels produce legitimate community engagement.
 - **Measured:** Campaign analytics aggregate scan events, attributed intake submissions and scan-to-intake conversion with small-cell suppression and no IP, user-agent or referrer collection. ([evidence](../app/services/campaigns.py))
+- **Measured:** Scan events and intake submissions can round-trip through the SQL operational store without IP, user-agent or referrer fields while unsupported database configurations fail closed. ([evidence](../tests/test_backend_api.py))
 - **Measured:** Outreach packets display scan, intake and conversion status beside review-gated artifacts. ([evidence](../frontend/src/components/OutreachPacketView.tsx))
 - Exit: Metrics distinguish scans, submissions, verified signatures and human replies.
 - Exit: Campaign reviews include adverse signals such as spam complaints or opt-outs.

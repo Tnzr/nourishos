@@ -15,7 +15,7 @@ nodes:
     track: technical
     title: Canonical smart roadmap system
     status: in_progress
-    scaffold_pct: 75
+    scaffold_pct: 80
     exit_status: in_progress
     owner: product-engineering
     horizon: 0-30 days
@@ -31,8 +31,11 @@ nodes:
         text: React smart-roadmap page renders interactive dependency flow, evidence, gates, Sentinel and activity composer.
         url: frontend/src/components/RoadmapPage.tsx
       - label: Measured
-        text: API regression tests cover overlay progress, invalid metadata, unknown nodes and malformed activity.
+        text: API regression tests cover overlay progress, invalid metadata, unknown nodes, malformed activity, SQLite operational-store round trips and fail-closed unsupported database behavior.
         url: tests/test_smart_roadmap_api.py
+      - label: Measured
+        text: Generic SQL operational store persists canonical JSON payloads with indexed metadata for SQLite development/tests or PostgreSQL deployment while failing closed on errors.
+        url: app/services/operational_store.py
     exit_criteria:
       - Renderer validates malformed nodes and edges in CI.
       - Roadmap projection is linked from README and development plan.
@@ -132,7 +135,7 @@ nodes:
     track: social_initiative
     title: Community intake and needs-reporting forms
     status: in_progress
-    scaffold_pct: 60
+    scaffold_pct: 65
     exit_status: in_progress
     owner: community-product
     horizon: 0-30 days
@@ -147,7 +150,7 @@ nodes:
         text: React intake page collects resident, organizer, business, asset and problem reports with explicit consent and aggregate-only response counts.
         url: frontend/src/components/CommunityIntakePage.tsx
       - label: Measured
-        text: Backend regression tests cover intake validation, isolated JSONL persistence, contact-permission enforcement, private aggregate summaries and fail-closed database behavior.
+        text: Backend regression tests cover intake validation, isolated JSONL persistence, SQL operational-store round trips, contact-permission enforcement, private aggregate summaries and fail-closed unsupported database behavior.
         url: tests/test_backend_api.py
       - label: Measured
         text: React intake copy now switches English, Spanish and Haitian Creole form labels, consent, privacy and success text from typed localization tables with correctly scoped language metadata; native-speaker review remains a pilot gate.
@@ -268,7 +271,7 @@ nodes:
     track: agentic_marketing
     title: Campaign response analytics and learning loop
     status: in_progress
-    scaffold_pct: 30
+    scaffold_pct: 35
     exit_status: in_progress
     owner: growth-engineering
     horizon: 31-90 days
@@ -279,6 +282,9 @@ nodes:
       - label: Measured
         text: Campaign analytics aggregate scan events, attributed intake submissions and scan-to-intake conversion with small-cell suppression and no IP, user-agent or referrer collection.
         url: app/services/campaigns.py
+      - label: Measured
+        text: Scan events and intake submissions can round-trip through the SQL operational store without IP, user-agent or referrer fields while unsupported database configurations fail closed.
+        url: tests/test_backend_api.py
       - label: Measured
         text: Outreach packets display scan, intake and conversion status beside review-gated artifacts.
         url: frontend/src/components/OutreachPacketView.tsx

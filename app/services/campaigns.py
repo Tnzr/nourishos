@@ -1,9 +1,8 @@
 """Campaign links and consented community-intake persistence.
 
-QR/UTM links are deterministic and configurable. Intake writes use a clearly
-labeled JSONL development fallback, matching the smart-roadmap boundary: when a
-production database is configured but not implemented here, writes fail closed
-rather than silently diverging.
+QR/UTM links are deterministic and configurable. Intake writes use the SQL
+operational store when configured and otherwise use a clearly labeled JSONL
+development fallback. Store errors fail closed rather than silently diverging.
 """
 import json
 import os
@@ -14,10 +13,14 @@ from pathlib import Path
 from threading import Lock
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
+from app.services.operational_store import append_record, read_records
+
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_INTAKE_PATH = ROOT / "data" / "runtime" / "community-intake.jsonl"
 DEFAULT_CAMPAIGN_EVENTS_PATH = ROOT / "data" / "runtime" / "campaign-events.jsonl"
 CAMPAIGN_PARAM_RE = re.compile(r"^[A-Za-z0-9_.:-]{1,120}$")
+INTAKE_TABLE = "nourishos_community_intake"
+CAMPAIGN_EVENTS_TABLE = "nourishos_campaign_events"
 DISALLOWED_CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 WRITE_LOCK = Lock()
 
@@ -45,28 +48,28 @@ def campaign_event_path():
 
 
 def database_configured():
-    return bool(os.getenv("INTAKE_DATABASE_URL"))
+    return bool((os.getenv("INTAKE_DATABASE_URL") or "").strip())
 
 
 def write_enabled(data_mode="demo"):
-    if database_configured():
-        return False
     override = (os.getenv("INTAKE_WRITE") or "").strip().lower()
     if override:
         return override in {"1", "true", "yes", "on"}
+    if database_configured():
+        return True
     return data_mode == "demo"
 
 
 def campaign_database_configured():
-    return bool(os.getenv("CAMPAIGN_EVENTS_DATABASE_URL"))
+    return bool((os.getenv("CAMPAIGN_EVENTS_DATABASE_URL") or "").strip())
 
 
 def campaign_write_enabled(data_mode="demo"):
-    if campaign_database_configured():
-        return False
     override = (os.getenv("CAMPAIGN_EVENTS_WRITE") or "").strip().lower()
     if override:
         return override in {"1", "true", "yes", "on"}
+    if campaign_database_configured():
+        return True
     return data_mode == "demo"
 
 
@@ -74,7 +77,7 @@ def campaign_persistence_info(data_mode="demo"):
     configured = campaign_database_configured()
     enabled = campaign_write_enabled(data_mode)
     if configured:
-        backend = "database_configured_unimplemented"
+        backend = "sql_operational_store"
     elif enabled:
         backend = "jsonl_development_fallback"
     else:
@@ -84,7 +87,7 @@ def campaign_persistence_info(data_mode="demo"):
         "write_enabled": enabled,
         "database_configured": configured,
         "path": str(campaign_event_path()) if backend == "jsonl_development_fallback" else None,
-        "boundary": "Development fallback only; scan events intentionally exclude IP, user agent and referrer.",
+        "boundary": "SQL operational store when configured, otherwise JSONL development fallback; scan events intentionally exclude IP, user agent and referrer.",
     }
 
 
@@ -92,7 +95,7 @@ def persistence_info(data_mode="demo"):
     configured = database_configured()
     enabled = write_enabled(data_mode)
     if configured:
-        backend = "database_configured_unimplemented"
+        backend = "sql_operational_store"
     elif enabled:
         backend = "jsonl_development_fallback"
     else:
@@ -102,7 +105,7 @@ def persistence_info(data_mode="demo"):
         "write_enabled": enabled,
         "database_configured": configured,
         "path": str(intake_path()) if backend == "jsonl_development_fallback" else None,
-        "boundary": "Development fallback only; not a production system of record or security audit log.",
+        "boundary": "SQL operational store when configured, otherwise JSONL development fallback; not a security audit log.",
     }
 
 
@@ -269,6 +272,9 @@ def validate_intake(payload):
 
 def append_intake(payload):
     record = validate_intake(payload)
+    if database_configured():
+        append_record(os.environ["INTAKE_DATABASE_URL"], INTAKE_TABLE, record)
+        return record
     path = intake_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     with WRITE_LOCK:
@@ -281,6 +287,8 @@ def append_intake(payload):
 
 
 def read_intake():
+    if database_configured():
+        return read_records(os.environ["INTAKE_DATABASE_URL"], INTAKE_TABLE, label="intake")
     path = intake_path()
     records, errors = [], []
     if not path.exists():
@@ -365,6 +373,9 @@ def append_campaign_event(geoid, target_type):
         "target_type": target_type,
         "utm": utm,
     }
+    if campaign_database_configured():
+        append_record(os.environ["CAMPAIGN_EVENTS_DATABASE_URL"], CAMPAIGN_EVENTS_TABLE, record)
+        return record
     path = campaign_event_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     with WRITE_LOCK:
@@ -377,6 +388,8 @@ def append_campaign_event(geoid, target_type):
 
 
 def read_campaign_events():
+    if campaign_database_configured():
+        return read_records(os.environ["CAMPAIGN_EVENTS_DATABASE_URL"], CAMPAIGN_EVENTS_TABLE, label="campaign event")
     path = campaign_event_path()
     records, errors = [], []
     if not path.exists():

@@ -26,6 +26,7 @@ from fastapi.responses import RedirectResponse  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from fastapi.middleware.gzip import GZipMiddleware  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
+from starlette.background import BackgroundTask  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
 from app.services.ai_planner import LANGS, STAKEHOLDERS, get_planner  # noqa: E402
@@ -41,6 +42,7 @@ from app.services.campaigns import (  # noqa: E402
 )
 from app.services.data_provider import get_provider  # noqa: E402
 from app.services.evidence_pack import build_evidence_pack  # noqa: E402
+from app.services.operational_store import OperationalStoreError  # noqa: E402
 from app.services.outreach import build_outreach_packet, flyer_svg  # noqa: E402
 from app.services.roadmap import (  # noqa: E402
     append_activity,
@@ -301,15 +303,20 @@ def campaign_scan_redirect(geoid: str, request: Request, lang: str | None = None
         raise HTTPException(404, f"Unknown geography {geoid}")
     links = build_campaign_links(str(geoid), str(request.base_url))
     client_host = request.client.host if request.client else "unknown"
-    if campaign_persistence_info(provider.mode)["write_enabled"] and roadmap_rate_limit(client_host, limit=30, bucket="campaign_scan"):
-        try:
-            append_campaign_event(str(geoid), links["qr_target_type"])
-        except (ValueError, OSError):
-            pass
     target_url = links["qr_target_url"]
     if lang in {"en", "es", "ht"} and links["qr_target_type"] == "native_intake":
         target_url = append_query_params(target_url, {"lang": lang})
-    return RedirectResponse(target_url, status_code=307)
+    response = RedirectResponse(target_url, status_code=307)
+
+    if campaign_persistence_info(provider.mode)["write_enabled"] and roadmap_rate_limit(client_host, limit=30, bucket="campaign_scan"):
+        def record_scan_event():
+            try:
+                append_campaign_event(str(geoid), links["qr_target_type"])
+            except (ValueError, OSError, OperationalStoreError):
+                pass
+
+        response.background = BackgroundTask(record_scan_event)
+    return response
 
 
 @app.get("/api/campaigns/{geoid}/analytics")
@@ -325,7 +332,7 @@ def post_community_intake(req: CommunityIntakeRequest, request: Request):
     info = intake_persistence_info(provider.mode)
     if not info["write_enabled"]:
         detail = (
-            "Community intake writes are disabled fail-closed because a database is configured but database persistence is not implemented"
+            "Community intake writes are disabled by explicit configuration"
             if info.get("database_configured")
             else "Community intake writes are disabled outside demo/development mode"
         )
@@ -340,7 +347,7 @@ def post_community_intake(req: CommunityIntakeRequest, request: Request):
         record = append_intake(req.model_dump())
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
-    except OSError as exc:
+    except (OSError, OperationalStoreError) as exc:
         raise HTTPException(503, f"Intake store unavailable: {exc.__class__.__name__}") from exc
     return {
         "submission": {
@@ -435,26 +442,26 @@ def post_roadmap_activity(req: RoadmapActivityRequest, request: Request):
     info = persistence_info(provider.mode)
     if not info["write_enabled"]:
         detail = (
-            "Roadmap activity writes are disabled fail-closed because a database is configured but database persistence is not implemented"
+            "Roadmap activity writes are disabled by explicit configuration"
             if info.get("database_configured")
             else "Roadmap activity writes are disabled outside demo/development mode"
         )
         raise HTTPException(403, detail)
     client_host = request.client.host if request.client else "unknown"
-    if write_requires_operator_token(req.type):
+    if write_requires_operator_token(req.type) or info.get("database_configured"):
         if not roadmap_rate_limit(client_host, bucket="auth_attempt"):
             raise HTTPException(429, "Roadmap authentication rate limit reached; retry in a minute")
         if not operator_token_configured():
-            raise HTTPException(403, "Roadmap status, progress and approval events require ROADMAP_OPERATOR_TOKEN to be configured")
+            raise HTTPException(403, "Roadmap database-backed activity writes require ROADMAP_OPERATOR_TOKEN to be configured")
         if not valid_operator_token(request.headers.get("authorization")):
-            raise HTTPException(401, "Valid bearer operator token required for status, progress and approval activity")
+            raise HTTPException(401, "Valid bearer operator token required for protected roadmap activity")
     if not roadmap_rate_limit(client_host):
         raise HTTPException(429, "Roadmap activity rate limit reached; retry in a minute")
     try:
         event = append_activity(req.type, req.node, req.actor, req.text, req.details)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
-    except OSError as exc:
+    except (OSError, OperationalStoreError) as exc:
         raise HTTPException(503, f"Activity store unavailable: {exc.__class__.__name__}") from exc
     return {"event": event, "persistence": info, "review_boundary": "operational activity only; not a security audit log"}
 
