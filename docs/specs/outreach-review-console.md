@@ -38,7 +38,7 @@ The response returns the stored event and recomputed review state. Validation fa
 
 ## Authentication and rate limits
 
-The console reuses `ROADMAP_OPERATOR_TOKEN` as the prototype operator credential. When the token is configured, or when database-backed review persistence is configured, review reads and writes require `Authorization: Bearer <token>`. Database-backed deployments must configure the token; otherwise protected review operations fail closed with 403. Authentication attempts and writes are rate-limited.
+The console reuses `ROADMAP_OPERATOR_TOKEN` as the prototype operator credential. When the token is configured, or when database-backed review persistence is configured, review reads and writes require `Authorization: Bearer <token>`. Database-backed deployments must configure the token; otherwise protected review operations fail closed with 403. Missing/invalid authentication attempts and writes are rate-limited; valid bearer-authenticated reads do not consume the failed-authentication quota.
 
 In a local demo with no token and no database URL, review operations remain available so the workflow can be evaluated without pretending this is production authentication.
 
