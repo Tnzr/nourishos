@@ -10,7 +10,7 @@ Implementation decisions and cross-agent integration points. Newest first.
 - `app/services/campaigns.py` — community intake and campaign scan events now use `INTAKE_DATABASE_URL` / `CAMPAIGN_EVENTS_DATABASE_URL` when configured, while preserving the explicit JSONL development fallback when no database is configured.
 - `app/services/roadmap.py` — roadmap activity now uses `ROADMAP_DATABASE_URL` when configured with the same operational-store behavior.
 - `backend/main.py` — operational-store failures become controlled 503 responses for writes, while scan redirects still continue even if analytics persistence fails.
-- Regression coverage for SQLite round trips, owner-only SQLite database-file permissions, insertion-order preservation when timestamps tie, read-before-write behavior without schema side effects, analytics over SQL-backed records and unsupported-scheme fail-closed behavior without silent JSONL fallback.
+- Regression coverage for SQLite round trips, owner-only SQLite database-file permissions, insertion-order preservation when timestamps tie, read-before-write behavior without schema side effects, read-only SQLite snapshot access, analytics over SQL-backed records and unsupported-scheme fail-closed behavior without silent JSONL fallback.
 
 **Decision:** the first operational schema is intentionally small and append-only. It creates the prototype tables automatically so pilots can persist structured records without a separate migration service, but production hardening still requires reviewed migrations, backups, retention/deletion workflows, operator export/access control and audit separation.
 

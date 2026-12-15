@@ -54,3 +54,21 @@ def test_sqlite_url_surrounding_whitespace_is_normalized(tmp_path):
 
     assert errors == []
     assert [record["id"] for record in records] == ["whitespace"]
+
+def test_sqlite_readonly_snapshot_can_be_read(tmp_path):
+    db_path = tmp_path / "operational.db"
+    url = "sqlite:///" + str(db_path)
+    append_record(url, "nourishos_test_records", _record("snapshot"))
+
+    import os
+    os.chmod(db_path, 0o400)
+    os.chmod(tmp_path, 0o500)
+    try:
+        records, errors = read_records(url, "nourishos_test_records")
+    finally:
+        os.chmod(tmp_path, 0o700)
+        os.chmod(db_path, 0o600)
+
+    assert errors == []
+    assert [record["id"] for record in records] == ["snapshot"]
+
