@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { api, apiUrl, postOutreachReview } from "../api/client";
-import type { CampaignAnalytics, OutreachPacket, OutreachReviewState } from "../api/types";
+import { api, apiUrl, postOutreachReview, postPartyConnection } from "../api/client";
+import type { CampaignAnalytics, OutreachPacket, OutreachReviewState, PartyConnectionAction, PartyConnectionSnapshot } from "../api/types";
 
 function downloadText(filename: string, text: string, type = "text/markdown;charset=utf-8") {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -23,6 +23,14 @@ async function copyText(text: string) {
 function fmt(value: number | null | undefined, suffix = ""): string {
   return value === null || value === undefined ? "N/A" : `${Math.round(value).toLocaleString()}${suffix}`;
 }
+
+const CONNECTION_STATUS_LABELS: Record<string, string> = {
+  suggested: "suggested",
+  approved_for_contact: "approved for contact",
+  deferred: "deferred",
+  rejected: "rejected",
+  introduction_recorded: "introduction recorded",
+};
 
 function packetIntakeUrl(packet: OutreachPacket): string {
   try {
@@ -51,6 +59,12 @@ export default function OutreachPacketView({ geoid }: { geoid: string }) {
   const [reviewNotes, setReviewNotes] = useState("");
   const [operatorToken, setOperatorToken] = useState("");
   const [reviewBusy, setReviewBusy] = useState(false);
+  const [connections, setConnections] = useState<PartyConnectionSnapshot | null>(null);
+  const [connectionsLoaded, setConnectionsLoaded] = useState(false);
+  const [connectionError, setConnectionError] = useState<string | null>(null);
+  const [connectionNotice, setConnectionNotice] = useState<string | null>(null);
+  const [connectionInputs, setConnectionInputs] = useState<Record<string, { rationale: string; notes: string }>>({});
+  const [connectionBusy, setConnectionBusy] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -58,7 +72,12 @@ export default function OutreachPacketView({ geoid }: { geoid: string }) {
     setAnalytics(null);
     setError(null);
     setFlyerLanguage("en");
-    void Promise.all([api.outreachPacket(geoid), api.campaignAnalytics(geoid), api.outreachReview(geoid)]).then(([packetResult, analyticsResult, reviewResult]) => {
+    void Promise.all([
+      api.outreachPacket(geoid),
+      api.campaignAnalytics(geoid),
+      api.outreachReview(geoid),
+      api.partyConnections(geoid),
+    ]).then(([packetResult, analyticsResult, reviewResult, connectionResult]) => {
       if (cancelled) return;
       if (packetResult.ok) setPacket(packetResult.value);
       else setError(packetResult.error.detail);
@@ -69,6 +88,15 @@ export default function OutreachPacketView({ geoid }: { geoid: string }) {
       } else {
         setReview(null);
         setReviewError(reviewResult.error.detail);
+      }
+      if (connectionResult.ok) {
+        setConnections(connectionResult.value);
+        setConnectionsLoaded(true);
+        setConnectionError(null);
+      } else {
+        setConnections(null);
+        setConnectionsLoaded(false);
+        setConnectionError(connectionResult.error.detail);
       }
     });
     return () => {
@@ -119,6 +147,61 @@ export default function OutreachPacketView({ geoid }: { geoid: string }) {
       setReviewNotes("");
     } else {
       setReviewError(result.error.detail);
+    }
+  };
+
+  const connectionInput = (targetId: string) => connectionInputs[targetId] ?? { rationale: "", notes: "" };
+
+  const updateConnectionInput = (targetId: string, field: "rationale" | "notes", value: string) => {
+    setConnectionInputs((prev) => ({
+      ...prev,
+      [targetId]: { ...(prev[targetId] ?? { rationale: "", notes: "" }), [field]: value },
+    }));
+  };
+
+  const loadConnections = async () => {
+    setConnectionBusy(true);
+    setConnectionsLoaded(false);
+    const result = await api.partyConnections(geoid, operatorToken);
+    setConnectionBusy(false);
+    if (result.ok) {
+      setConnections(result.value);
+      setConnectionsLoaded(true);
+      setConnectionError(null);
+    } else {
+      setConnections(null);
+      setConnectionError(result.error.detail);
+    }
+  };
+
+  const decideConnection = async (targetId: string, action: PartyConnectionAction) => {
+    const input = connectionInput(targetId);
+    setConnectionBusy(true);
+    setConnectionNotice(null);
+    const result = await postPartyConnection(
+      geoid,
+      targetId,
+      {
+        action,
+        actor: reviewActor || "local operator",
+        notes: input.notes,
+        operator_rationale: input.rationale,
+      },
+      operatorToken,
+    );
+    setConnectionBusy(false);
+    if (result.ok) {
+      setConnections(result.value.party_connections);
+      setConnectionsLoaded(true);
+      setConnectionError(null);
+      setConnectionNotice("Connection workflow event recorded. No contact or introduction was sent automatically.");
+      setConnectionInputs((prev) => {
+        const next = { ...prev };
+        delete next[targetId];
+        return next;
+      });
+    } else {
+      setConnectionError(result.error.detail);
     }
   };
 
@@ -247,14 +330,74 @@ export default function OutreachPacketView({ geoid }: { geoid: string }) {
       )}
 
       <div className="targets">
-        <h4>Seeded qualification targets</h4>
-        {packet.targets.slice(0, 4).map((target) => (
-          <div className="target" key={target.id}>
-            <div><strong>{target.name}</strong><span>{target.fit_score}</span></div>
-            <p>{target.type} · {target.role}</p>
-          </div>
-        ))}
-        <p className="hint">Demo seeds only: verify the current office, contact and authority before outreach.</p>
+        <div className="target-head">
+          <h4>Seeded party matches</h4>
+          <button type="button" className="link-btn" disabled={connectionBusy} onClick={() => void loadConnections()}>Reload connections</button>
+        </div>
+        {connectionError && <p className="api-error inline">Party connection state unavailable: {connectionError}. Enter a valid operator token and reload before recording workflow actions.</p>}
+        {!connectionsLoaded && !connectionError && <p className="hint">Loading shared party connection state…</p>}
+        {packet.targets.slice(0, 4).map((target) => {
+          const state = connections?.connections[target.id];
+          const input = connectionInput(target.id);
+          const status = state?.status ?? "suggested";
+          const statusText = connectionsLoaded ? CONNECTION_STATUS_LABELS[status] ?? status : "connection state unavailable";
+          const statusClass = connectionsLoaded ? `connection-status connection-${status}` : "connection-status";
+          return (
+            <div className="target" key={target.id}>
+              <div><strong>{target.name}</strong><span>{target.fit_score}</span></div>
+              <p>{target.type} · {target.role}</p>
+              <ul className="match-reason-list">
+                {target.match_reasons.map((reason) => <li key={reason}>{reason}</li>)}
+              </ul>
+              {state?.operator_rationale && (
+                <p className="operator-rationale">
+                  <strong>Operator rationale:</strong> {state.operator_rationale}
+                  {state.operator_rationale_updated_at && ` · updated ${new Date(state.operator_rationale_updated_at).toLocaleString()}`}
+                </p>
+              )}
+              <details className="connection-workflow">
+                <summary>
+                  Connection workflow · <span className={statusClass}>{statusText}</span>
+                </summary>
+                <label>
+                  Edit match rationale
+                  <textarea
+                    value={input.rationale}
+                    onChange={(event) => updateConnectionInput(target.id, "rationale", event.target.value)}
+                    rows={2}
+                    maxLength={1000}
+                    placeholder="operator-adjusted reason this party fits the tract"
+                  />
+                </label>
+                <label>
+                  Workflow notes
+                  <textarea
+                    value={input.notes}
+                    onChange={(event) => updateConnectionInput(target.id, "notes", event.target.value)}
+                    rows={2}
+                    maxLength={1000}
+                    placeholder="required for rejection or recording an introduction"
+                  />
+                </label>
+                <div className="connection-actions">
+                  <button type="button" className="ghost-btn" disabled={connectionBusy || !connectionsLoaded || !input.rationale.trim()} onClick={() => void decideConnection(target.id, "update_rationale")}>Save rationale</button>
+                  <button type="button" className="ghost-btn" disabled={connectionBusy || !connectionsLoaded} onClick={() => void decideConnection(target.id, "approve_for_contact")}>Approve for contact</button>
+                  <button type="button" className="ghost-btn" disabled={connectionBusy || !connectionsLoaded} onClick={() => void decideConnection(target.id, "defer")}>Defer</button>
+                  <button type="button" className="ghost-btn" disabled={connectionBusy || !connectionsLoaded || !input.notes.trim()} onClick={() => void decideConnection(target.id, "reject")}>Reject</button>
+                  <button type="button" className="ghost-btn" disabled={connectionBusy || !connectionsLoaded || !input.notes.trim()} onClick={() => void decideConnection(target.id, "record_introduction")}>Record introduction</button>
+                </div>
+                {state && (
+                  <p className="hint">
+                    Last event: {state.action.replaceAll("_", " ")} by {state.actor} · {new Date(state.received_at).toLocaleString()}
+                    {state.notes ? ` — ${state.notes}` : ""}
+                  </p>
+                )}
+              </details>
+            </div>
+          );
+        })}
+        {connectionNotice && <p className="copy-note">{connectionNotice}</p>}
+        <p className="hint">Demo seeds only: verify the current office, contact and authority before outreach. Approval never sends contact automatically; introduction records are self-reported workflow state, not proof of partner engagement.</p>
       </div>
 
       <div className="artifact-actions">

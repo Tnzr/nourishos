@@ -190,9 +190,48 @@ export interface OutreachTarget {
   type: string;
   role: string;
   fit_score: number;
+  match_reasons: string[];
   why_now: string;
   verification_required: boolean;
   seeded_demo_record: boolean;
+}
+
+export type PartyConnectionAction = "update_rationale" | "approve_for_contact" | "defer" | "reject" | "record_introduction";
+export type PartyConnectionStatus = "suggested" | "approved_for_contact" | "deferred" | "rejected" | "introduction_recorded";
+
+export interface PartyConnectionEvent {
+  schema_version: string;
+  id: string;
+  received_at: string;
+  type: string;
+  geography_id: string;
+  party_id: string;
+  action: PartyConnectionAction;
+  status: PartyConnectionStatus;
+  actor: string;
+  notes: string;
+  operator_rationale: string;
+  rationale_event_id?: string;
+  operator_rationale_updated_at?: string;
+}
+
+export interface PartyConnectionSnapshot {
+  schema_version: string;
+  generated_at: string;
+  geography_id: string | null;
+  connections: Record<string, PartyConnectionEvent>;
+  counts: Record<string, number>;
+  history: PartyConnectionEvent[];
+  persistence: {
+    backend: string;
+    write_enabled: boolean;
+    database_configured: boolean;
+    auth_required: boolean;
+    path: string | null;
+    boundary: string;
+  };
+  boundary: string;
+  errors: string[];
 }
 
 export interface CampaignLinks {

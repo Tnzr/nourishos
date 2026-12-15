@@ -2,6 +2,21 @@
 
 Implementation decisions and cross-agent integration points. Newest first.
 
+## 2026-12-15 — Party matching and connection workflow
+
+**Created/integrated:**
+
+- `app/services/party_connections.py` — validates and persists append-only party connection events for operator-edited rationale, approve-for-contact, defer, reject and self-reported introduction records. SQL persistence uses `PARTY_CONNECTION_DATABASE_URL`; owner-only JSONL remains the explicit development fallback.
+- `backend/main.py` — `GET /api/leads/{geoid}/party-connections` and `POST /api/leads/{geoid}/party-connections/{party_id}` expose token-aware, rate-limited workflow reads/writes for seeded target IDs.
+- `app/services/outreach.py` — seeded party matches now carry concise evidence-bound `match_reasons` in addition to fit scores and verification boundaries.
+- `frontend/src/components/OutreachPacketView.tsx` — target cards now expose match rationale, operator-rationale editing, explicit connection actions, latest-event context and shared-state reload/auth failure handling.
+- `docs/specs/party-connection-workflow.md` — operational contract, action semantics, persistence, authentication and production-boundary documentation.
+- `tests/test_party_connections_api.py` — regression coverage for JSONL round trips, rationale/status independence, validation requirements, SQLite persistence, bearer authentication and unsupported-scheme fail-closed behavior.
+
+**Decision:** party matching reuses the existing seeded outreach-target directory rather than pretending there is a verified CRM or partner network. Connection state is keyed by seeded party ID and stored as append-only events. `update_rationale` events are independent rationale overlays, so editing a reason does not revert an earlier approve/defer/reject/introduction workflow state.
+
+**Boundary:** candidate parties are demo seeds requiring verification. Approval never sends contact; introduction records are operator attestations about activity outside NourishOS and never prove partner engagement, funding commitments or CRM synchronization automatically.
+
 ## 2026-12-15 — Durable lead qualification status workflow
 
 **Created/integrated:**

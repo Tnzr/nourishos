@@ -153,6 +153,33 @@ def _select_scenario(scenarios, access_gap, affordability, opportunity, populati
     }
 
 
+def _fmt_score(value):
+    return value if value is not None else "N/A"
+
+
+def _target_match_reasons(target, access_gap, affordability, health, opportunity, population):
+    hint = target["fit_hint"]
+    if hint == "production_opportunity":
+        return [
+            f"Production opportunity is {_fmt_score(opportunity)}/100, so economic-development coordination can test incentives, sites and implementation pathways.",
+            "The party role covers business development, land-use navigation or pilot sponsorship rather than resident representation.",
+        ]
+    if hint == "access_need":
+        return [
+            f"Access gap is {_fmt_score(access_gap)}/100 and affordability need is {_fmt_score(affordability)}/100, so food-access operations or benefit-access advocacy may be relevant.",
+            "The party role can help verify lived access constraints before any intervention is proposed externally.",
+        ]
+    if hint == "health_need":
+        return [
+            f"Nutrition-health burden is {_fmt_score(health)}/100, making health-equity implementation, distribution or evaluation support relevant.",
+            "The party role is complementary to public agencies and does not replace resident consent or clinical evidence.",
+        ]
+    return [
+        f"Population is {int(population):,}." if population is not None else "Population is unavailable.",
+        "Community organization is needed to validate priorities, recruit participants and keep petition or listening-session claims legitimate.",
+    ]
+
+
 def _rank_targets(access_gap, affordability, health, opportunity, population):
     hints = {
         "production_opportunity": opportunity or 0,
@@ -166,6 +193,7 @@ def _rank_targets(access_gap, affordability, health, opportunity, population):
         ranked.append({
             **target,
             "fit_score": min(fit, 100.0),
+            "match_reasons": _target_match_reasons(target, access_gap, affordability, health, opportunity, population),
             "why_now": (
                 f"Relevant because this tract shows access gap {access_gap if access_gap is not None else 'N/A'}, "
                 f"affordability need {affordability if affordability is not None else 'N/A'}, "

@@ -126,15 +126,27 @@ nodes:
     kind: submodule
     track: technical
     title: Party matching and connection workflow
-    status: planned
-    scaffold_pct: 10
-    exit_status: not_started
+    status: in_progress
+    scaffold_pct: 45
+    exit_status: in_progress
     owner: product-engineering
     horizon: 31-90 days
     methodology: Match each qualified lead to relevant agencies, NGOs, funders, community anchors and technical assistance providers using explicit match reasons.
     evidence:
       - label: Projected
         text: Required to convert ranked opportunities into coordinated action rather than passive dashboards.
+      - label: Measured
+        text: Outreach packets now expose evidence-bound match reasons for seeded candidate parties while preserving verification-required demo-seed boundaries.
+        url: app/services/outreach.py
+      - label: Measured
+        text: Append-only party connection events support operator-edited rationale, approve-for-contact, defer, reject and self-reported introduction workflow states through SQL or the owner-only JSONL development fallback.
+        url: app/services/party_connections.py
+      - label: Measured
+        text: Outreach packet UI embeds target-specific rationale editing and explicit connection actions using the shared operator credential; no action sends contact automatically.
+        url: frontend/src/components/OutreachPacketView.tsx
+      - label: Measured
+        text: Regression coverage verifies JSONL round trips, rationale/status independence, validation requirements, SQLite persistence, bearer authentication and unsupported-scheme fail-closed behavior.
+        url: tests/test_party_connections_api.py
     exit_criteria:
       - Match rationale is explainable and editable.
       - Suggested connections require operator approval before contact.
