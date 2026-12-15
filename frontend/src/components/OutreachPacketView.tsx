@@ -180,6 +180,21 @@ export default function OutreachPacketView({ geoid }: { geoid: string }) {
                 </span>
               ))}
             </div>
+            {review.artifact_states.some((state) => state.status !== "approved" && state.status !== "unreviewed" && state.last_decision?.notes) && (
+              <div className="review-feedback">
+                <strong>Reviewer feedback</strong>
+                {review.artifact_states
+                  .filter((state) => state.status !== "approved" && state.status !== "unreviewed" && state.last_decision?.notes)
+                  .map((state) => {
+                    const decision = state.last_decision;
+                    return decision ? (
+                      <p key={state.artifact_type}>
+                        {state.artifact_type}: {decision.notes} <span>— {decision.actor}, {new Date(decision.received_at).toLocaleString()}</span>
+                      </p>
+                    ) : null;
+                  })}
+              </div>
+            )}
             {review.all_artifacts_approved && <p className="review-approved-note">All artifact types are approved for operator use; external delivery still requires a separate human action.</p>}
           </>
         ) : (
