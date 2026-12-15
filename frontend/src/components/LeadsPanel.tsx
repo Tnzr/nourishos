@@ -1,35 +1,23 @@
 import { useEffect, useMemo, useState } from "react";
-import type { Lead, LeadsResponse } from "../api/types";
+import { api, postLeadStatus } from "../api/client";
+import type { Lead, LeadsResponse, LeadStatusEvent, LeadStatusId } from "../api/types";
 import OutreachPacketView from "./OutreachPacketView";
 
 /**
  * Economic-development lead pipeline.
  *
- * The ranking comes from /api/leads (prototype screening heuristic). The
- * outreach status is a local, per-browser working list — this prototype has no
- * server-side CRM, so statuses live in localStorage and export to CSV for
- * handing to the council.
+ * Ranking comes from /api/leads. Status is now append-only server-side workflow
+ * state, so operators share the same qualification pipeline instead of keeping
+ * browser-local working lists.
  */
-export type LeadStatus = "new" | "contacted" | "engaged" | "committed" | "declined";
-
-const STATUSES: { id: LeadStatus; label: string }[] = [
+const STATUSES: { id: LeadStatusId; label: string }[] = [
   { id: "new", label: "Identified" },
+  { id: "researching", label: "Researching" },
+  { id: "qualified", label: "Qualified" },
   { id: "contacted", label: "Contacted" },
-  { id: "engaged", label: "Engaged" },
-  { id: "committed", label: "Committed" },
-  { id: "declined", label: "Declined" },
+  { id: "partner_engaged", label: "Partner engaged" },
+  { id: "rejected", label: "Rejected" },
 ];
-
-const STORE_KEY = "nourishos.leadStatus.v1";
-
-function readStatuses(): Record<string, LeadStatus> {
-  try {
-    const raw = JSON.parse(localStorage.getItem(STORE_KEY) ?? "{}") as unknown;
-    return typeof raw === "object" && raw !== null ? (raw as Record<string, LeadStatus>) : {};
-  } catch {
-    return {};
-  }
-}
 
 function csvCell(v: unknown): string {
   const s = v === null || v === undefined ? "" : String(v);
@@ -44,25 +32,71 @@ interface Props {
   onJump: (geoid: string) => void;
 }
 
+function statusLabel(status: LeadStatusId): string {
+  return STATUSES.find((item) => item.id === status)?.label ?? status;
+}
+
 export default function LeadsPanel({ leads, loading, error, activeId, onJump }: Props) {
-  const [statuses, setStatuses] = useState<Record<string, LeadStatus>>(() => readStatuses());
+  const [statusEvents, setStatusEvents] = useState<Record<string, LeadStatusEvent>>({});
   const [openPacket, setOpenPacket] = useState<string | null>(null);
+  const [operatorName, setOperatorName] = useState("");
+  const [operatorToken, setOperatorToken] = useState("");
+  const [statusNote, setStatusNote] = useState("");
+  const [statusError, setStatusError] = useState<string | null>(null);
+  const [statusBusy, setStatusBusy] = useState(false);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORE_KEY, JSON.stringify(statuses));
-    } catch {
-      /* private mode: pipeline is simply not persisted */
-    }
-  }, [statuses]);
+    let cancelled = false;
+    void api.leadStatuses().then((result) => {
+      if (cancelled) return;
+      if (result.ok) {
+        setStatusEvents(result.value.statuses);
+        setStatusError(null);
+      } else {
+        setStatusError(result.error.detail);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const statusOf = (geoid: string): LeadStatusId => statusEvents[geoid]?.status ?? "new";
 
   const counts = useMemo(() => {
-    const c: Record<LeadStatus, number> = {
-      new: 0, contacted: 0, engaged: 0, committed: 0, declined: 0,
-    };
-    for (const lead of leads?.leads ?? []) c[statuses[lead.geography_id] ?? "new"] += 1;
+    const c = Object.fromEntries(STATUSES.map((status) => [status.id, 0])) as Record<LeadStatusId, number>;
+    for (const lead of leads?.leads ?? []) c[statusOf(lead.geography_id)] += 1;
     return c;
-  }, [leads, statuses]);
+  }, [leads, statusEvents]);
+
+  async function changeStatus(geoid: string, status: LeadStatusId) {
+    setStatusBusy(true);
+    setStatusError(null);
+    const result = await postLeadStatus(
+      geoid,
+      { status, actor: operatorName || "local operator", notes: statusNote },
+      operatorToken,
+    );
+    setStatusBusy(false);
+    if (result.ok) {
+      setStatusEvents(result.value.lead_statuses.statuses);
+      setStatusNote("");
+    } else {
+      setStatusError(result.error.detail);
+    }
+  }
+
+  async function reloadStatuses() {
+    setStatusBusy(true);
+    const result = await api.leadStatuses(operatorToken);
+    setStatusBusy(false);
+    if (result.ok) {
+      setStatusEvents(result.value.statuses);
+      setStatusError(null);
+    } else {
+      setStatusError(result.error.detail);
+    }
+  }
 
   function exportCsv() {
     const rows = leads?.leads ?? [];
@@ -74,7 +108,7 @@ export default function LeadsPanel({ leads, loading, error, activeId, onJump }: 
     const body = rows.map((l, i) => [
       i + 1,
       l.geography_id,
-      STATUSES.find((s) => s.id === (statuses[l.geography_id] ?? "new"))?.label ?? "Identified",
+      statusLabel(statusOf(l.geography_id)),
       l.lead_score,
       l.need_index,
       l.opportunity_index,
@@ -115,13 +149,34 @@ export default function LeadsPanel({ leads, loading, error, activeId, onJump }: 
             ))}
           </div>
 
+          <details className="operator-access">
+            <summary>Operator workflow access</summary>
+            <div className="operator-access-grid">
+              <label>
+                Reviewer
+                <input value={operatorName} onChange={(event) => setOperatorName(event.target.value)} placeholder="local operator" maxLength={120} />
+              </label>
+              <label>
+                Operator token
+                <input value={operatorToken} onChange={(event) => setOperatorToken(event.target.value)} type="password" placeholder="only if required" autoComplete="off" />
+              </label>
+              <label>
+                Next status note
+                <input value={statusNote} onChange={(event) => setStatusNote(event.target.value)} placeholder="optional evidence note" maxLength={1000} />
+              </label>
+              <button type="button" className="ghost-btn" disabled={statusBusy} onClick={() => void reloadStatuses()}>Reload statuses</button>
+            </div>
+          </details>
+          {statusError && <p className="api-error inline">Lead status store unavailable: {statusError}</p>}
+
           <button className="ghost-btn" onClick={exportCsv} disabled={leads.leads.length === 0}>
             Export {leads.leads.length} leads as CSV
           </button>
 
           <ol className="lead-list">
             {leads.leads.map((lead: Lead, i) => {
-              const status = statuses[lead.geography_id] ?? "new";
+              const status = statusOf(lead.geography_id);
+              const lastEvent = statusEvents[lead.geography_id];
               return (
                 <li key={lead.geography_id} className={`lead ${activeId === lead.geography_id ? "lead-active" : ""}`}>
                   <div className="lead-head">
@@ -153,9 +208,8 @@ export default function LeadsPanel({ leads, loading, error, activeId, onJump }: 
                     <select
                       className={`status-select status-${status}`}
                       value={status}
-                      onChange={(e) =>
-                        setStatuses((prev) => ({ ...prev, [lead.geography_id]: e.target.value as LeadStatus }))
-                      }
+                      disabled={statusBusy}
+                      onChange={(event) => void changeStatus(lead.geography_id, event.target.value as LeadStatusId)}
                       aria-label={`Outreach status for tract ${lead.geography_id}`}
                     >
                       {STATUSES.map((s) => (
@@ -169,6 +223,12 @@ export default function LeadsPanel({ leads, loading, error, activeId, onJump }: 
                       {openPacket === lead.geography_id ? "Hide outreach" : "Outreach packet"}
                     </button>
                   </div>
+                  {lastEvent && (
+                    <p className="lead-status-note">
+                      {statusLabel(lastEvent.status)} by {lastEvent.actor} · {new Date(lastEvent.received_at).toLocaleString()}
+                      {lastEvent.notes ? ` — ${lastEvent.notes}` : ""}
+                    </p>
+                  )}
 
                   {openPacket === lead.geography_id && <OutreachPacketView geoid={lead.geography_id} />}
                 </li>
@@ -177,6 +237,7 @@ export default function LeadsPanel({ leads, loading, error, activeId, onJump }: 
           </ol>
 
           <p className="hint methodology">{leads.methodology_note}</p>
+          <p className="hint">Status changes are append-only workflow events. They do not send outreach, prove partner engagement or record funding commitments automatically.</p>
         </>
       )}
     </div>

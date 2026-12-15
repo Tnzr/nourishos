@@ -42,6 +42,12 @@ from app.services.campaigns import (  # noqa: E402
 )
 from app.services.data_provider import get_provider  # noqa: E402
 from app.services.evidence_pack import build_evidence_pack  # noqa: E402
+from app.services.lead_status import (  # noqa: E402
+    append_status_event,
+    auth_required as lead_status_auth_required,
+    lead_status_snapshot,
+    write_enabled as lead_status_write_enabled,
+)
 from app.services.operational_store import OperationalStoreError  # noqa: E402
 from app.services.outreach import build_outreach_packet, flyer_svg  # noqa: E402
 from app.services.outreach_review import (  # noqa: E402
@@ -125,6 +131,12 @@ def summary():
     }
 
 
+class LeadStatusRequest(BaseModel):
+    status: str = Field(min_length=3, max_length=40)
+    actor: str = Field(min_length=1, max_length=120)
+    notes: str = Field(default="", max_length=1000)
+
+
 @app.get("/api/leads")
 def leads(limit: int = 12, lila_only: bool = False):
     """Ranked economic-development leads: where unmet need meets production
@@ -184,6 +196,37 @@ class OutreachReviewRequest(BaseModel):
     notes: str = Field(default="", max_length=1000)
 
 
+@app.get("/api/leads/status")
+def get_lead_statuses(request: Request):
+    require_lead_status_operator(request)
+    return lead_status_snapshot(provider.mode)
+
+
+@app.post("/api/leads/{geoid}/status", status_code=201)
+def post_lead_status(geoid: str, payload: LeadStatusRequest, request: Request):
+    row = provider.get_geography(str(geoid))
+    if row is None:
+        raise HTTPException(404, f"Unknown geography {geoid}")
+    require_lead_status_operator(request)
+    if not lead_status_write_enabled(provider.mode):
+        raise HTTPException(403, "Lead status writes are disabled outside demo/development mode")
+    client_host = request.client.host if request.client else "unknown"
+    if not roadmap_rate_limit(client_host, limit=30, bucket="lead_status_write"):
+        raise HTTPException(429, "Lead status write rate limit reached; retry in a minute")
+    try:
+        record = append_status_event({**payload.model_dump(), "geography_id": str(geoid)})
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    except (OSError, OperationalStoreError) as exc:
+        detail = str(exc) if isinstance(exc, OperationalStoreError) else "lead status persistence failed"
+        raise HTTPException(503, detail) from exc
+    return {
+        "ok": True,
+        "record": record,
+        "lead_statuses": lead_status_snapshot(provider.mode),
+    }
+
+
 @app.get("/api/outreach/{geoid}")
 def outreach(geoid: str, request: Request):
     row = provider.get_geography(str(geoid))
@@ -201,17 +244,25 @@ def outreach_flyer(geoid: str, request: Request, lang: str = "en"):
     return Response(content=flyer_svg(packet, language=lang), media_type="image/svg+xml")
 
 
-def require_outreach_review_operator(request: Request):
-    if not outreach_review_auth_required():
+def require_operator_credential(request: Request, required: bool, bucket: str, label: str):
+    if not required:
         return
     if operator_token_configured() and valid_operator_token(request.headers.get("authorization")):
         return
     client_host = request.client.host if request.client else "unknown"
-    if not roadmap_rate_limit(client_host, limit=10, bucket="outreach_review_auth"):
-        raise HTTPException(429, "Outreach review authentication rate limit reached; retry in a minute")
+    if not roadmap_rate_limit(client_host, limit=10, bucket=bucket):
+        raise HTTPException(429, f"{label} authentication rate limit reached; retry in a minute")
     if not operator_token_configured():
-        raise HTTPException(403, "Outreach review persistence requires ROADMAP_OPERATOR_TOKEN to be configured")
-    raise HTTPException(401, "Valid bearer operator token required for outreach review state")
+        raise HTTPException(403, f"{label} persistence requires ROADMAP_OPERATOR_TOKEN to be configured")
+    raise HTTPException(401, f"Valid bearer operator token required for {label.lower()}")
+
+
+def require_outreach_review_operator(request: Request):
+    require_operator_credential(request, outreach_review_auth_required(), "outreach_review_auth", "Outreach review")
+
+
+def require_lead_status_operator(request: Request):
+    require_operator_credential(request, lead_status_auth_required(), "lead_status_auth", "Lead status")
 
 
 @app.get("/api/outreach/{geoid}/review")

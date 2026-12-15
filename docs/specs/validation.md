@@ -2,6 +2,21 @@
 
 Hackathon validation evidence. Newest first. Every claim lists how it was checked.
 
+## 2026-12-15 — Lead qualification status workflow
+
+**Added:** `app/services/lead_status.py` stores append-only operator workflow events for new, researching, qualified, contacted, partner_engaged and rejected lead states. `GET /api/leads/status` and `POST /api/leads/{geoid}/status` expose token-aware, rate-limited workflow state; the React leads panel now uses shared server-side statuses instead of browser-local storage while preserving status counts, latest-event context and CSV export.
+
+**Verified (commands + outputs observed):**
+
+- Full backend regression suite passed: `pytest tests -q` -> **83 passed**.
+- Strict frontend production build passed: `cd frontend && npm run build` -> TypeScript and Vite build green.
+- Smart roadmap renderer passed: `python3 scripts/render_agentic_roadmap.py` -> **25 nodes, 28 edges validated**.
+- `git diff --check` passed.
+- API regression tests verify initial empty state, latest-status transitions, invalid-status rejection, owner-only JSONL permissions (`0600`), SQLite SQL round trips, no JSONL fallback when SQL is configured, bearer-auth 403/401 behavior and unsupported-scheme controlled 503 failure without fallback-file creation.
+- PostgreSQL was also live-validated against a local PostgreSQL 16 container: a lead-status decision round trip used `sql_operational_store`, current state/counts read back correctly, expected operational columns were present, and no JSONL fallback file was created.
+
+**Boundary:** status changes do not send outreach, prove partner engagement, synchronize a CRM or record funding commitments automatically. Legacy browser-local statuses are not automatically migrated into shared operational history; per-user identity, assignment, retention/deletion and verified contact-outcome integrations remain future work.
+
 ## 2026-12-15 — Outreach approval-console review state
 
 **Added:** `app/services/outreach_review.py` stores append-only operator decisions for packet, email, petition and flyer artifacts. `GET/POST /api/outreach/{geoid}/review` expose token-aware, rate-limited review state and decision recording; generated outreach packets now embed a React approval console with artifact state chips, reviewer notes and approve/request-changes/reject actions. SQL persistence uses `OUTREACH_REVIEW_DATABASE_URL`; owner-only JSONL remains the explicit development fallback.

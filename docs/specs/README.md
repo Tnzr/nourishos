@@ -5,6 +5,7 @@ Operational addenda:
 - [Community intake and campaign QR/UTM operations](community-intake-campaigns.md)
 - [Smart roadmap operations](smart-roadmap-operations.md)
 - [Outreach approval console operations](outreach-review-console.md)
+- [Lead qualification status workflow](lead-status-workflow.md)
 
 ## 1. Product scope
 

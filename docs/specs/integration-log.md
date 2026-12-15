@@ -2,6 +2,20 @@
 
 Implementation decisions and cross-agent integration points. Newest first.
 
+## 2026-12-15 — Durable lead qualification status workflow
+
+**Created/integrated:**
+
+- `app/services/lead_status.py` — validates and persists append-only lead status events for new, researching, qualified, contacted, partner_engaged and rejected workflow states. SQL persistence uses `LEAD_STATUS_DATABASE_URL`; owner-only JSONL remains the explicit development fallback.
+- `backend/main.py` — `GET /api/leads/status` and `POST /api/leads/{geoid}/status` expose token-aware, rate-limited workflow reads/writes with controlled validation/persistence failures.
+- `frontend/src/components/LeadsPanel.tsx` — the leads pipeline now uses shared server-side statuses rather than browser-local storage, with operator/token access controls, status counts, latest-event context and CSV export.
+- `docs/specs/lead-status-workflow.md` — operational contract, authentication, persistence and CRM/production-boundary documentation.
+- `tests/test_lead_status_api.py` — regression coverage for JSONL round trips, invalid statuses, SQLite persistence, bearer authentication and unsupported-scheme fail-closed behavior.
+
+**Decision:** status changes are append-only events rather than mutable lead rows. This preserves operator history and keeps the workflow compatible with the same small SQL operational store used by intake, scan analytics, roadmap activity and outreach review. The implementation intentionally does not migrate legacy browser-local statuses automatically because silently writing old local state into shared operational history could misattribute another operator's work.
+
+**Boundary:** statuses are self-reported workflow state only. They never send outreach, prove partner engagement, synchronize a CRM or record funding commitments automatically. Per-user identity, assignment, retention/deletion and verified contact-outcome integrations remain future work.
+
 ## 2026-12-15 — Outreach approval-console review state
 
 **Created/integrated:**
