@@ -111,6 +111,38 @@ export interface PlanResponse {
   language: string;
 }
 
+
+export type LeadStatusId = "new" | "researching" | "qualified" | "contacted" | "partner_engaged" | "rejected";
+
+export interface LeadStatusEvent {
+  schema_version: string;
+  id: string;
+  received_at: string;
+  type: string;
+  geography_id: string;
+  status: LeadStatusId;
+  actor: string;
+  notes: string;
+}
+
+export interface LeadStatusSnapshot {
+  schema_version: string;
+  generated_at: string;
+  statuses: Record<string, LeadStatusEvent>;
+  counts: Record<string, number>;
+  history: LeadStatusEvent[];
+  persistence: {
+    backend: string;
+    write_enabled: boolean;
+    database_configured: boolean;
+    auth_required: boolean;
+    path: string | null;
+    boundary: string;
+  };
+  boundary: string;
+  errors: string[];
+}
+
 /** Ranked economic-development lead (prototype screening heuristic). */
 export interface LeadDriver {
   label: string;

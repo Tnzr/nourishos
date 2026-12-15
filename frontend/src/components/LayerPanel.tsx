@@ -27,9 +27,11 @@ export default function LayerPanel({
   const [tab, setTab] = useState<Tab>(() =>
     new URLSearchParams(window.location.search).get("tab") === "leads" ? "leads" : "layers",
   );
+  const [leadsRefreshSignal, setLeadsRefreshSignal] = useState(0);
 
   const select = (next: Tab) => {
     setTab(next);
+    if (next === "leads") setLeadsRefreshSignal((value) => value + 1);
     const url = new URL(window.location.href);
     url.searchParams.set("tab", next);
     window.history.replaceState(null, "", url);
@@ -56,16 +58,17 @@ export default function LayerPanel({
         </button>
       </div>
 
-      {tab === "leads" ? (
+      <div hidden={tab !== "leads"}>
         <LeadsPanel
           leads={leads}
           loading={leadsLoading}
           error={leadsError}
           activeId={selectedId}
+          refreshSignal={leadsRefreshSignal}
           onJump={onJump}
         />
-      ) : (
-        <>
+      </div>
+      <div hidden={tab !== "layers"}>
           <section>
             <h2>Derived indicator layers</h2>
             <p className="hint">Tract-level percentiles (0–100) computed within Miami-Dade by scripts/score_indicators.py.</p>
@@ -171,8 +174,7 @@ export default function LayerPanel({
               </ul>
             </section>
           )}
-        </>
-      )}
+      </div>
     </aside>
   );
 }

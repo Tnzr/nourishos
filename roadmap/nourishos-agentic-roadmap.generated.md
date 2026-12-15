@@ -9,7 +9,7 @@ flowchart LR
   n_tech_roadmap_system["Canonical smart roadmap system\nin_progress · scaffold 80% · exit in_progress"]
   n_tech_live_data_foundation["Live Snowflake data foundation\nin_progress · scaffold 55% · exit blocked"]
   n_tech_civic_directory["Civic institution, NGO and organizer directory\nplanned · scaffold 20% · exit not_started"]
-  n_tech_lead_qualification["Lead qualification and opportunity scoring engine\nin_progress · scaffold 60% · exit in_progress"]
+  n_tech_lead_qualification["Lead qualification and opportunity scoring engine\nin_progress · scaffold 70% · exit in_progress"]
   n_tech_investment_thesis["Evidence-bound local investment thesis generator\nin_progress · scaffold 55% · exit in_progress"]
   n_tech_party_matching["Party matching and connection workflow\nplanned · scaffold 10% · exit not_started"]
   n_tech_community_intake["Community intake and needs-reporting forms\nin_progress · scaffold 65% · exit in_progress"]
@@ -101,7 +101,7 @@ flowchart LR
 | Node | Kind | Status | Scaffold | Exit status | Horizon | Owner | Methodology |
 |---|---|---:|---:|---:|---|---|---|
 | Canonical smart roadmap system (`tech-roadmap-system`) | artifact | in_progress | 80% | in_progress | 0-30 days | product-engineering | Maintain one typed YAML source, validate edges, project Markdown/Mermaid, serve live state through the API, and inspect evidence drift read-only. |
-| Lead qualification and opportunity scoring engine (`tech-lead-qualification`) | submodule | in_progress | 60% | in_progress | 0-30 days | product-engineering | Combine need, production opportunity, feasibility, partner coverage, estimated cost scenario and community readiness into explainable lead scores. |
+| Lead qualification and opportunity scoring engine (`tech-lead-qualification`) | submodule | in_progress | 70% | in_progress | 0-30 days | product-engineering | Combine need, production opportunity, feasibility, partner coverage, estimated cost scenario and community readiness into explainable lead scores. |
 | Evidence-bound local investment thesis generator (`tech-investment-thesis`) | submodule | in_progress | 55% | in_progress | 0-30 days | product-engineering | Generate intervention-specific thesis drafts only from deterministic evidence packs, cost assumptions and clearly labeled scenario ranges. |
 | Party matching and connection workflow (`tech-party-matching`) | submodule | planned | 10% | not_started | 31-90 days | product-engineering | Match each qualified lead to relevant agencies, NGOs, funders, community anchors and technical assistance providers using explicit match reasons. |
 | Google Forms and Sheets pilot integration (`tech-google-forms`) | workstream | in_progress | 20% | in_progress | 0-30 days | product-engineering | Use Google Forms for fast pilots with a Google Sheets response sink or Forms API where appropriate; migrate high-volume or branded flows to native React forms later. |
@@ -148,6 +148,9 @@ flowchart LR
 ### Lead qualification and opportunity scoring engine
 
 - **Measured:** MVP ranks economic-development leads from tract indicators and exposes top opportunities. ([evidence](https://github.com/Tnzr/nourishos/pull/3))
+- **Measured:** Lead status events persist append-only workflow transitions for new, researching, qualified, contacted, partner_engaged and rejected states through SQL or the owner-only JSONL development fallback. ([evidence](../app/services/lead_status.py))
+- **Measured:** React leads panel reads and writes shared server-side statuses with operator/token access controls, status counts, CSV export and latest-event context instead of browser-local storage. ([evidence](../frontend/src/components/LeadsPanel.tsx))
+- **Measured:** Regression coverage verifies JSONL round trips, invalid statuses, SQLite persistence, bearer authentication and unsupported-scheme fail-closed behavior. ([evidence](../tests/test_lead_status_api.py))
 - Exit: Score components and missing-data penalties are visible.
 - Exit: Leads can be assigned statuses such as new, researching, qualified, contacted, partner engaged and rejected.
 - Exit: No lead is represented as a guaranteed investment return.

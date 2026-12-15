@@ -12,6 +12,7 @@ import type {
   GeographyListItem,
   Health,
   LeadsResponse,
+  LeadStatusSnapshot,
   OutreachPacket,
   OutreachReviewState,
   PlanResponse,
@@ -110,6 +111,16 @@ export const api = {
     request<LeadsResponse>(`/api/leads?limit=${limit}`, (raw) => {
       if (!isRecord(raw) || !Array.isArray(raw.leads)) throw new Error("bad leads");
       return raw as unknown as LeadsResponse;
+    }),
+
+  leadStatuses: (operatorToken = "") =>
+    request<LeadStatusSnapshot>("/api/leads/status", (raw) => {
+      if (!isRecord(raw) || raw.schema_version !== "nourishos.lead_status.v1" || !isRecord(raw.statuses)) {
+        throw new Error("bad lead status payload");
+      }
+      return raw as unknown as LeadStatusSnapshot;
+    }, {
+      headers: operatorToken ? { Authorization: `Bearer ${operatorToken}` } : {},
     }),
 
   evidencePack: (geoid: string) =>
@@ -298,6 +309,44 @@ export async function postOutreachReview(
       return err({ tag: "decode", detail: "bad outreach review response" });
     }
     return ok(raw as { ok: boolean; review: OutreachReviewState });
+  } catch (e) {
+    return err({ tag: "network", detail: e instanceof Error ? e.message : String(e) });
+  }
+}
+export interface LeadStatusInput {
+  status: "new" | "researching" | "qualified" | "contacted" | "partner_engaged" | "rejected";
+  actor: string;
+  notes?: string;
+}
+
+export async function postLeadStatus(
+  geoid: string,
+  input: LeadStatusInput,
+  operatorToken = "",
+): Promise<Result<{ ok: boolean; lead_statuses: LeadStatusSnapshot }>> {
+  try {
+    const res = await fetch(`${BASE}/api/leads/${encodeURIComponent(geoid)}/status`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(operatorToken ? { Authorization: `Bearer ${operatorToken}` } : {}),
+      },
+      body: JSON.stringify(input),
+    });
+    if (!res.ok) {
+      let detail = res.statusText;
+      try {
+        detail = apiErrorDetail(await res.json(), detail);
+      } catch {
+        /* non-JSON error body */
+      }
+      return err({ tag: "http", status: res.status, detail });
+    }
+    const raw: unknown = await res.json();
+    if (!isRecord(raw) || !isRecord(raw.lead_statuses)) {
+      return err({ tag: "decode", detail: "bad lead status response" });
+    }
+    return ok(raw as { ok: boolean; lead_statuses: LeadStatusSnapshot });
   } catch (e) {
     return err({ tag: "network", detail: e instanceof Error ? e.message : String(e) });
   }

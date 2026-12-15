@@ -83,7 +83,7 @@ nodes:
     track: technical
     title: Lead qualification and opportunity scoring engine
     status: in_progress
-    scaffold_pct: 60
+    scaffold_pct: 70
     exit_status: in_progress
     owner: product-engineering
     horizon: 0-30 days
@@ -92,6 +92,15 @@ nodes:
       - label: Measured
         text: MVP ranks economic-development leads from tract indicators and exposes top opportunities.
         url: https://github.com/Tnzr/nourishos/pull/3
+      - label: Measured
+        text: Lead status events persist append-only workflow transitions for new, researching, qualified, contacted, partner_engaged and rejected states through SQL or the owner-only JSONL development fallback.
+        url: app/services/lead_status.py
+      - label: Measured
+        text: React leads panel reads and writes shared server-side statuses with operator/token access controls, status counts, CSV export and latest-event context instead of browser-local storage.
+        url: frontend/src/components/LeadsPanel.tsx
+      - label: Measured
+        text: Regression coverage verifies JSONL round trips, invalid statuses, SQLite persistence, bearer authentication and unsupported-scheme fail-closed behavior.
+        url: tests/test_lead_status_api.py
     exit_criteria:
       - Score components and missing-data penalties are visible.
       - Leads can be assigned statuses such as new, researching, qualified, contacted, partner engaged and rejected.
