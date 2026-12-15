@@ -253,15 +253,27 @@ nodes:
     kind: submodule
     track: technical
     title: Outreach approval console
-    status: planned
-    scaffold_pct: 10
-    exit_status: not_started
+    status: in_progress
+    scaffold_pct: 35
+    exit_status: in_progress
     owner: product-engineering
     horizon: 31-90 days
     methodology: Give operators a queue of drafted emails, introductions, petitions, flyers and follow-ups with approve/edit/reject actions and immutable audit history.
     evidence:
+      - label: Measured
+        text: API records append-only review decisions for packet, email, petition and flyer artifacts with validation, rate limits and operator-token protection when configured.
+        url: backend/main.py
+      - label: Measured
+        text: SQL/JSONL review persistence stores actor, timestamp, artifact, action and notes without sending outreach or publishing artifacts.
+        url: app/services/outreach_review.py
+      - label: Measured
+        text: Outreach packet UI embeds an approval console with artifact state chips, reviewer notes, token-aware reload and approve/request-changes/reject actions.
+        url: frontend/src/components/OutreachPacketView.tsx
+      - label: Measured
+        text: Regression coverage verifies JSONL round trips, owner-only files, SQLite persistence, bearer authentication and fail-closed unsupported database schemes.
+        url: tests/test_outreach_review_api.py
       - label: Projected
-        text: Required before any scaled outreach beyond demo artifacts.
+        text: Cross-geography queues, edit-before-approval final-text snapshots, quiet-hours policies and production audit separation remain required before scaled outreach.
     exit_criteria:
       - External communications cannot be sent directly by an autonomous agent.
       - Approval state, reviewer, timestamp and final text are auditable.

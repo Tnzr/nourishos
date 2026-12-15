@@ -2,6 +2,20 @@
 
 Implementation decisions and cross-agent integration points. Newest first.
 
+## 2026-12-15 — Outreach approval-console review state
+
+**Created/integrated:**
+
+- `app/services/outreach_review.py` — validates and persists append-only artifact review decisions for packet, email, petition and flyer artifacts. SQL persistence uses `OUTREACH_REVIEW_DATABASE_URL`; owner-only JSONL remains the explicit development fallback.
+- `backend/main.py` — `GET/POST /api/outreach/{geoid}/review` expose token-aware, rate-limited review state and decision recording with controlled validation/persistence failures.
+- `frontend/src/components/OutreachPacketView.tsx` — generated outreach packets now embed an operator console showing artifact state chips and recording approve/request-changes/reject decisions without sending outreach.
+- `docs/specs/outreach-review-console.md` — operational contract, authentication, persistence and production-boundary documentation.
+- `tests/test_outreach_review_api.py` — regression coverage for JSONL round trips, negative-decision notes, SQLite persistence, bearer authentication and unsupported-scheme fail-closed behavior.
+
+**Decision:** the first console slice records review state per artifact inside the existing packet workflow rather than adding a cross-geography queue. This keeps the implementation small while establishing the durable append-only decision model needed before CRM sync or delivery integrations. The console reuses the prototype `ROADMAP_OPERATOR_TOKEN` credential when present instead of introducing a parallel operator secret.
+
+**Boundary:** approval state does not authorize autonomous contact. Cross-geography queues, edit-before-approval final-text snapshots, per-user identity/roles, quiet-hours policies, delivery suppression and production audit separation remain future work.
+
 ## 2026-12-14 — SQL operational persistence for intake, campaign events and roadmap activity
 
 **Created/integrated:**

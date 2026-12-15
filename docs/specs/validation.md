@@ -2,6 +2,22 @@
 
 Hackathon validation evidence. Newest first. Every claim lists how it was checked.
 
+## 2026-12-15 — Outreach approval-console review state
+
+**Added:** `app/services/outreach_review.py` stores append-only operator decisions for packet, email, petition and flyer artifacts. `GET/POST /api/outreach/{geoid}/review` expose token-aware, rate-limited review state and decision recording; generated outreach packets now embed a React approval console with artifact state chips, reviewer notes and approve/request-changes/reject actions. SQL persistence uses `OUTREACH_REVIEW_DATABASE_URL`; owner-only JSONL remains the explicit development fallback.
+
+**Verified (commands + outputs observed):**
+
+- Full backend regression suite passed: `pytest tests -q` -> **79 passed**.
+- Strict frontend production build passed: `cd frontend && npm run build` -> TypeScript and Vite build green.
+- Smart roadmap renderer passed: `python3 scripts/render_agentic_roadmap.py` -> **25 nodes, 28 edges validated**.
+- `git diff --check` passed.
+- API regression tests verify unreviewed initial state, latest-decision state transitions, required notes for negative decisions, owner-only JSONL permissions (`0600`), SQLite SQL round trips, no JSONL fallback when SQL is configured, bearer-auth 403/401 behavior, unsupported-scheme controlled 503 failure without fallback-file creation, and eleven valid bearer-authenticated review reads without exhausting the failed-auth quota.
+- The React console visibly renders the latest blocking reviewer notes for `needs_changes`/`rejected` artifacts with actor and timestamp, so required feedback is not hidden behind status chips.
+- PostgreSQL was also live-validated against a local PostgreSQL 16 container: a review decision round trip used `sql_operational_store`, review state read back correctly, expected operational columns were present, and no JSONL fallback file was created.
+
+**Boundary:** approval state does not send outreach, publish artifacts or submit petitions. Cross-geography queues, edit-before-approval final-text snapshots, per-user identity/roles, quiet-hours policies, delivery suppression and production audit separation remain future work.
+
 ## 2026-12-14 — SQL operational persistence validation
 
 **Added:** `app/services/operational_store.py` provides a small append-only SQL persistence adapter for canonical JSON payloads with indexed `id`, timestamp, record type and geography metadata. Community intake uses `INTAKE_DATABASE_URL`; campaign scan events use `CAMPAIGN_EVENTS_DATABASE_URL`; smart-roadmap activity uses `ROADMAP_DATABASE_URL`. When no database URL is configured, the existing JSONL development fallback remains explicit and unchanged. SQLite URLs are intended for isolated development/tests; PostgreSQL URLs are supported through `psycopg[binary]` for deployment.

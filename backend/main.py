@@ -44,6 +44,12 @@ from app.services.data_provider import get_provider  # noqa: E402
 from app.services.evidence_pack import build_evidence_pack  # noqa: E402
 from app.services.operational_store import OperationalStoreError  # noqa: E402
 from app.services.outreach import build_outreach_packet, flyer_svg  # noqa: E402
+from app.services.outreach_review import (  # noqa: E402
+    append_review,
+    auth_required as outreach_review_auth_required,
+    review_state as outreach_review_state,
+    write_enabled as outreach_review_write_enabled,
+)
 from app.services.roadmap import (  # noqa: E402
     append_activity,
     build_roadmap,
@@ -171,6 +177,13 @@ def leads(limit: int = 12, lila_only: bool = False):
     }
 
 
+class OutreachReviewRequest(BaseModel):
+    artifact_type: str = Field(min_length=3, max_length=40)
+    action: str = Field(min_length=5, max_length=40)
+    actor: str = Field(min_length=1, max_length=120)
+    notes: str = Field(default="", max_length=1000)
+
+
 @app.get("/api/outreach/{geoid}")
 def outreach(geoid: str, request: Request):
     row = provider.get_geography(str(geoid))
@@ -186,6 +199,53 @@ def outreach_flyer(geoid: str, request: Request, lang: str = "en"):
         raise HTTPException(404, f"Unknown geography {geoid}")
     packet = build_outreach_packet(row, str(request.base_url))
     return Response(content=flyer_svg(packet, language=lang), media_type="image/svg+xml")
+
+
+def require_outreach_review_operator(request: Request):
+    if not outreach_review_auth_required():
+        return
+    if operator_token_configured() and valid_operator_token(request.headers.get("authorization")):
+        return
+    client_host = request.client.host if request.client else "unknown"
+    if not roadmap_rate_limit(client_host, limit=10, bucket="outreach_review_auth"):
+        raise HTTPException(429, "Outreach review authentication rate limit reached; retry in a minute")
+    if not operator_token_configured():
+        raise HTTPException(403, "Outreach review persistence requires ROADMAP_OPERATOR_TOKEN to be configured")
+    raise HTTPException(401, "Valid bearer operator token required for outreach review state")
+
+
+@app.get("/api/outreach/{geoid}/review")
+def get_outreach_review(geoid: str, request: Request):
+    row = provider.get_geography(str(geoid))
+    if row is None:
+        raise HTTPException(404, f"Unknown geography {geoid}")
+    require_outreach_review_operator(request)
+    return outreach_review_state(str(geoid), provider.mode)
+
+
+@app.post("/api/outreach/{geoid}/review", status_code=201)
+def post_outreach_review(geoid: str, payload: OutreachReviewRequest, request: Request):
+    row = provider.get_geography(str(geoid))
+    if row is None:
+        raise HTTPException(404, f"Unknown geography {geoid}")
+    require_outreach_review_operator(request)
+    if not outreach_review_write_enabled(provider.mode):
+        raise HTTPException(403, "Outreach review writes are disabled outside demo/development mode")
+    client_host = request.client.host if request.client else "unknown"
+    if not roadmap_rate_limit(client_host, limit=20, bucket="outreach_review_write"):
+        raise HTTPException(429, "Outreach review write rate limit reached; retry in a minute")
+    try:
+        record = append_review({**payload.model_dump(), "geography_id": str(geoid)})
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    except (OSError, OperationalStoreError) as exc:
+        detail = str(exc) if isinstance(exc, OperationalStoreError) else "outreach review persistence failed"
+        raise HTTPException(503, detail) from exc
+    return {
+        "ok": True,
+        "record": record,
+        "review": outreach_review_state(str(geoid), provider.mode),
+    }
 
 
 @app.get("/api/geojson")

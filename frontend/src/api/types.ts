@@ -207,6 +207,44 @@ export interface CampaignAnalytics {
   errors: string[];
 }
 
+
+export interface OutreachReviewDecision {
+  schema_version: string;
+  id: string;
+  received_at: string;
+  type: string;
+  geography_id: string;
+  artifact_type: "packet" | "email" | "petition" | "flyer" | string;
+  action: "approved" | "needs_changes" | "rejected" | string;
+  actor: string;
+  notes: string;
+}
+
+export interface OutreachReviewState {
+  schema_version: string;
+  generated_at: string;
+  geography_id: string;
+  artifact_states: Array<{
+    artifact_type: string;
+    status: string;
+    decision_count: number;
+    last_decision: OutreachReviewDecision | null;
+  }>;
+  approved_artifact_types: string[];
+  all_artifacts_approved: boolean;
+  history: OutreachReviewDecision[];
+  persistence: {
+    backend: string;
+    write_enabled: boolean;
+    database_configured: boolean;
+    auth_required: boolean;
+    path: string | null;
+    boundary: string;
+  };
+  boundary: string;
+  errors: string[];
+}
+
 export interface OutreachPacket {
   schema_version: string;
   generated_at: string;
