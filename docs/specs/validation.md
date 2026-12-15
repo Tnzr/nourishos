@@ -14,6 +14,7 @@ Hackathon validation evidence. Newest first. Every claim lists how it was checke
 - `git diff --check` passed.
 - API regression tests verify unreviewed initial state, latest-decision state transitions, required notes for negative decisions, owner-only JSONL permissions (`0600`), SQLite SQL round trips, no JSONL fallback when SQL is configured, bearer-auth 403/401 behavior, unsupported-scheme controlled 503 failure without fallback-file creation, and eleven valid bearer-authenticated review reads without exhausting the failed-auth quota.
 - The React console visibly renders the latest blocking reviewer notes for `needs_changes`/`rejected` artifacts with actor and timestamp, so required feedback is not hidden behind status chips.
+- PostgreSQL was also live-validated against a local PostgreSQL 16 container: a review decision round trip used `sql_operational_store`, review state read back correctly, expected operational columns were present, and no JSONL fallback file was created.
 
 **Boundary:** approval state does not send outreach, publish artifacts or submit petitions. Cross-geography queues, edit-before-approval final-text snapshots, per-user identity/roles, quiet-hours policies, delivery suppression and production audit separation remain future work.
 
