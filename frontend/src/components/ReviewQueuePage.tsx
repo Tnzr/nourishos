@@ -60,6 +60,8 @@ export default function ReviewQueuePage({ onOpenLead }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const writesEnabled = queueLoaded && queue?.persistence.write_enabled === true;
+
   const filteredItems = useMemo(() => {
     const query = search.trim().toLowerCase();
     return (queue?.items ?? []).filter((item) => {
@@ -146,6 +148,9 @@ export default function ReviewQueuePage({ onOpenLead }: Props) {
         </label>
       </div>
 
+      {queue && !queue.persistence.write_enabled && (
+        <p className="api-error inline queue-error">Outreach review writes are disabled for this deployment mode. The queue is read-only until write access is enabled.</p>
+      )}
       {error && <p className="api-error inline queue-error">{error}. Enter a valid operator token and reload before recording decisions.</p>}
       {notice && <p className="copy-note queue-notice">{notice}</p>}
       {!queueLoaded && !error && <p className="roadmap-loading">Loading outreach review queue…</p>}
@@ -186,9 +191,9 @@ export default function ReviewQueuePage({ onOpenLead }: Props) {
                         ) : "No operator decision yet"}
                       </div>
                       <div className="queue-decision-actions">
-                        <button type="button" className="ghost-btn" disabled={busy || !queueLoaded} onClick={() => void decide(item, state.artifact_type, "approved")}>Approve</button>
-                        <button type="button" className="ghost-btn" disabled={busy || !queueLoaded || !reviewNotes.trim()} onClick={() => void decide(item, state.artifact_type, "needs_changes")}>Request changes</button>
-                        <button type="button" className="ghost-btn" disabled={busy || !queueLoaded || !reviewNotes.trim()} onClick={() => void decide(item, state.artifact_type, "rejected")}>Reject</button>
+                        <button type="button" className="ghost-btn" disabled={busy || !writesEnabled} onClick={() => void decide(item, state.artifact_type, "approved")}>Approve</button>
+                        <button type="button" className="ghost-btn" disabled={busy || !writesEnabled || !reviewNotes.trim()} onClick={() => void decide(item, state.artifact_type, "needs_changes")}>Request changes</button>
+                        <button type="button" className="ghost-btn" disabled={busy || !writesEnabled || !reviewNotes.trim()} onClick={() => void decide(item, state.artifact_type, "rejected")}>Reject</button>
                       </div>
                     </div>
                   ))}
