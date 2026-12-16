@@ -59,6 +59,7 @@ from app.services.party_connections import (  # noqa: E402
 from app.services.outreach_review import (  # noqa: E402
     append_review,
     auth_required as outreach_review_auth_required,
+    review_queue as outreach_review_queue,
     review_state as outreach_review_state,
     write_enabled as outreach_review_write_enabled,
 )
@@ -274,6 +275,13 @@ def post_party_connection(geoid: str, party_id: str, payload: PartyConnectionReq
         "record": record,
         "party_connections": party_connection_snapshot(str(geoid), provider.mode),
     }
+
+
+@app.get("/api/review-queue")
+def get_outreach_review_queue(request: Request, limit: int = 25):
+    require_outreach_review_operator(request)
+    ranked = leads(limit=limit)["leads"]
+    return outreach_review_queue(ranked, provider.mode)
 
 
 @app.get("/api/outreach/{geoid}")

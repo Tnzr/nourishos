@@ -4,7 +4,7 @@ NourishOS prepares outreach emails, petition drafts, flyers and packet copy, but
 
 ## Scope implemented
 
-The first approval-console slice is embedded in each generated outreach packet. It records append-only review decisions for four artifact types:
+The approval console is embedded in each generated outreach packet and aggregated into a cross-geography review queue. It records append-only review decisions for four artifact types:
 
 - `packet`
 - `email`
@@ -36,6 +36,15 @@ Supported decisions are `approved`, `needs_changes` and `rejected`. `needs_chang
 
 The response returns the stored event and recomputed review state. Validation failures return controlled 400 responses; persistence failures return controlled 503 responses.
 
+`GET /api/review-queue?limit=25` returns `nourishos.outreach_review_queue.v1` for the highest-ranked leads:
+
+- per-geography queue status (`needs_changes`, `blocked_by_rejection`, `partially_reviewed`, `unreviewed`, `ready_for_manual_handoff`)
+- latest state and compact decision metadata for each artifact type
+- approved/open counts, queue counts and per-artifact counts
+- newest-first bounded history, persistence metadata and errors
+
+The dedicated React queue at `/?view=review-queue` supports reviewer/token entry, notes, queue-status/artifact/GEOID filters, reload, tract navigation and explicit approve/request-changes/reject actions. It treats snapshots with read errors as unavailable and disables decisions rather than presenting uncertain state as unreviewed. `ready_for_manual_handoff` means all four artifacts have approvals; it never means NourishOS may send anything automatically.
+
 ## Authentication and rate limits
 
 The console reuses `ROADMAP_OPERATOR_TOKEN` as the prototype operator credential. When the token is configured, or when database-backed review persistence is configured, review reads and writes require `Authorization: Bearer <token>`. Database-backed deployments must configure the token; otherwise protected review operations fail closed with 403. Missing/invalid authentication attempts and writes are rate-limited; valid bearer-authenticated reads do not consume the failed-authentication quota.
@@ -55,7 +64,7 @@ Without a database URL, `OUTREACH_REVIEW_PATH` controls a JSONL development fall
 
 Not yet implemented:
 
-- queue across geographies or artifacts
+- cross-lead assignment, ownership or due-date workflow beyond the current ranked-lead queue
 - edit-before-approval compare/final-text snapshots
 - per-user identity, roles, SSO or audit-only access
 - delivery integrations, quiet-hours policies or send suppression
