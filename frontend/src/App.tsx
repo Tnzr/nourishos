@@ -78,7 +78,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    void api.leads(12).then((r) => {
+    void api.leads(25).then((r) => {
       setLeadsLoading(false);
       if (r.ok) {
         setLeads(r.value);
