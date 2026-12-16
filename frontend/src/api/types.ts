@@ -291,6 +291,56 @@ export interface OutreachReviewDecision {
   notes: string;
 }
 
+export interface OutreachReviewQueueArtifactState {
+  artifact_type: string;
+  status: "approved" | "needs_changes" | "rejected" | "unreviewed" | string;
+  decision_count: number;
+  last_decision: {
+    id: string;
+    received_at: string;
+    action: string;
+    actor: string;
+    notes: string;
+  } | null;
+}
+
+export interface OutreachReviewQueueItem {
+  geography_id: string;
+  lead_score: number | null;
+  need_index: number | null;
+  opportunity_index: number | null;
+  queue_status: "needs_changes" | "blocked_by_rejection" | "partially_reviewed" | "unreviewed" | "ready_for_manual_handoff" | string;
+  artifact_states: OutreachReviewQueueArtifactState[];
+  approved_count: number;
+  open_count: number;
+  latest_decision: {
+    id: string;
+    received_at: string;
+    action: string;
+    actor: string;
+    notes: string;
+  } | null;
+}
+
+export interface OutreachReviewQueue {
+  schema_version: string;
+  generated_at: string;
+  items: OutreachReviewQueueItem[];
+  counts: Record<string, number>;
+  artifact_counts: Record<string, Record<string, number>>;
+  history: OutreachReviewDecision[];
+  persistence: {
+    backend: string;
+    write_enabled: boolean;
+    database_configured: boolean;
+    auth_required: boolean;
+    path: string | null;
+    boundary: string;
+  };
+  boundary: string;
+  errors: string[];
+}
+
 export interface OutreachReviewState {
   schema_version: string;
   generated_at: string;

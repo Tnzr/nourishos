@@ -164,3 +164,87 @@ def review_state(geoid, data_mode="demo", history_limit=20):
         "boundary": "Review decisions are operator workflow state only. They never send outreach, publish artifacts or submit petitions automatically.",
         "errors": errors,
     }
+
+def _compact_decision(record):
+    if not record:
+        return None
+    return {
+        "id": record.get("id"),
+        "received_at": record.get("received_at"),
+        "action": record.get("action"),
+        "actor": record.get("actor"),
+        "notes": record.get("notes", ""),
+    }
+
+
+def review_queue(leads, data_mode="demo", history_limit=100):
+    """Aggregate artifact review state across a ranked lead list.
+
+    Queue status is operator workflow state only; `ready_for_manual_handoff`
+    means all four artifact types have approvals, not that anything may be sent
+    automatically.
+    """
+    records, errors = read_reviews()
+    records = [r for r in records if r.get("type") == "review_decision"]
+    queue_priority = {
+        "needs_changes": 0,
+        "blocked_by_rejection": 1,
+        "partially_reviewed": 2,
+        "unreviewed": 3,
+        "ready_for_manual_handoff": 4,
+    }
+    items = []
+    counts = {status: 0 for status in queue_priority}
+    artifact_counts = {
+        artifact: {"approved": 0, "needs_changes": 0, "rejected": 0, "unreviewed": 0}
+        for artifact in sorted(ARTIFACT_TYPES)
+    }
+    for lead in leads:
+        geoid = str(lead.get("geography_id"))
+        geo_records = [r for r in records if r.get("geography_id") == geoid]
+        states = []
+        for artifact_type in sorted(ARTIFACT_TYPES):
+            artifact_records = [r for r in geo_records if r.get("artifact_type") == artifact_type]
+            latest = artifact_records[-1] if artifact_records else None
+            status = latest.get("action") if latest else "unreviewed"
+            artifact_counts[artifact_type][status] = artifact_counts[artifact_type].get(status, 0) + 1
+            states.append({
+                "artifact_type": artifact_type,
+                "status": status,
+                "decision_count": len(artifact_records),
+                "last_decision": _compact_decision(latest),
+            })
+        if any(item["status"] == "needs_changes" for item in states):
+            queue_status = "needs_changes"
+        elif any(item["status"] == "rejected" for item in states):
+            queue_status = "blocked_by_rejection"
+        elif all(item["status"] == "approved" for item in states):
+            queue_status = "ready_for_manual_handoff"
+        elif any(item["status"] == "approved" for item in states):
+            queue_status = "partially_reviewed"
+        else:
+            queue_status = "unreviewed"
+        counts[queue_status] += 1
+        items.append({
+            "geography_id": geoid,
+            "lead_score": lead.get("lead_score"),
+            "need_index": lead.get("need_index"),
+            "opportunity_index": lead.get("opportunity_index"),
+            "queue_status": queue_status,
+            "artifact_states": states,
+            "approved_count": sum(1 for item in states if item["status"] == "approved"),
+            "open_count": sum(1 for item in states if item["status"] in {"unreviewed", "needs_changes"}),
+            "latest_decision": _compact_decision(geo_records[-1] if geo_records else None),
+        })
+    items.sort(key=lambda item: (queue_priority[item["queue_status"]], -(item.get("lead_score") or 0)))
+    return {
+        "schema_version": "nourishos.outreach_review_queue.v1",
+        "generated_at": utc_now(),
+        "items": items,
+        "counts": counts,
+        "artifact_counts": artifact_counts,
+        "history": list(reversed(records))[:history_limit],
+        "persistence": persistence_info(data_mode),
+        "boundary": "Cross-geography review state is operator workflow state only. Approval never sends outreach, publishes artifacts, submits petitions or authorizes autonomous contact.",
+        "errors": errors,
+    }

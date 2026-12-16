@@ -528,6 +528,32 @@ button.primary:disabled { opacity: 0.6; cursor: default; }
 .activity-details pre { margin: 6px 0 0; max-height: 150px; overflow: auto; background: #081120; border: 1px solid var(--line); border-radius: 7px; padding: 7px; color: #cbd5e1; font-size: 10px; }
 .empty-inspector { min-height: 120px; }
 
+/* ---- Cross-geography review queue ----------------------------------------- */
+.queue-kpis { grid-template-columns: repeat(5, minmax(130px, 1fr)); }
+.queue-controls { align-items: end; }
+.queue-error, .queue-notice, .queue-boundary { max-width: 1780px; margin-left: auto; margin-right: auto; }
+.queue-list { max-width: 1780px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.queue-card { padding: 12px; }
+.queue-card-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 8px; }
+.queue-card-head h2 { margin: 0 0 4px; color: var(--text); text-transform: none; letter-spacing: 0; font-size: 15px; }
+.queue-card-head .hint { margin: 0; }
+.queue-card-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+.queue-status { border: 1px solid var(--line-2); border-radius: 999px; padding: 3px 9px; font-size: 10.5px; font-weight: 800; white-space: nowrap; }
+.queue-needs_changes { color: #fcd34d; border-color: #a16207; background: #3b2f10; }
+.queue-blocked_by_rejection { color: #fca5a5; border-color: #991b1b; background: #3f1010; }
+.queue-partially_reviewed { color: #93c5fd; border-color: #1d4ed8; background: #172554; }
+.queue-unreviewed { color: var(--text-dim); background: #111c30; }
+.queue-ready_for_manual_handoff { color: #4ade80; border-color: #166534; background: #052e1c; }
+.queue-artifact-list { display: flex; flex-direction: column; gap: 6px; }
+.queue-artifact-row { display: grid; grid-template-columns: minmax(155px, .7fr) minmax(180px, 1.4fr) auto; gap: 10px; align-items: center; background: #111c30; border: 1px solid var(--line); border-radius: 9px; padding: 7px 8px; }
+.queue-artifact-state { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.queue-artifact-state strong { text-transform: capitalize; font-size: 12px; }
+.queue-decision-note { color: var(--text-dim); font-size: 10.5px; line-height: 1.35; min-width: 0; }
+.queue-decision-note span { color: #94a3b8; font-size: 9.5px; }
+.queue-decision-actions { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.queue-decision-actions .ghost-btn { margin: 0; padding: 4px 6px; font-size: 10px; }
+.queue-decision-actions .ghost-btn:disabled { opacity: .5; cursor: not-allowed; }
+
 @media (max-width: 1250px) {
   .roadmap-layout { grid-template-columns: 1fr; }
   .roadmap-kpis { grid-template-columns: repeat(3, 1fr); }
@@ -540,6 +566,8 @@ button.primary:disabled { opacity: 0.6; cursor: default; }
   .hero-meta { justify-content: flex-start; }
   .roadmap-kpis { grid-template-columns: repeat(2, 1fr); }
   .metric-strip, .dependency-list, .activity-composer form, .status-grid { grid-template-columns: 1fr; }
+  .queue-card-head, .queue-artifact-row { grid-template-columns: 1fr; display: flex; flex-direction: column; align-items: stretch; }
+  .queue-card-actions, .queue-decision-actions { align-items: flex-start; justify-content: flex-start; }
   .status-grid label:nth-child(4), .status-grid label:nth-child(5) { grid-column: auto; }
   .view-nav button { padding: 4px 7px; font-size: 11px; }
 }

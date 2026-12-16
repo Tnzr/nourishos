@@ -2,6 +2,20 @@
 
 Implementation decisions and cross-agent integration points. Newest first.
 
+## 2026-12-15 — Cross-geography outreach approval queue
+
+**Created/integrated:**
+
+- `app/services/outreach_review.py` — `review_queue()` aggregates append-only artifact decisions across ranked leads into needs-changes, rejected, partial, unreviewed and manual-handoff queue states with compact reviewer metadata and fail-visible store errors.
+- `backend/main.py` — `GET /api/review-queue` exposes the queue through the same operator credential model as per-tract outreach review state.
+- `frontend/src/components/ReviewQueuePage.tsx` and `frontend/src/App.tsx` — a dedicated `/?view=review-queue` operator view provides reviewer/token controls, notes, queue/artifact/GEOID filters, tract navigation and explicit approve/request-changes/reject actions.
+- `docs/specs/outreach-review-console.md` — queue API, UI behavior, fail-closed read-error semantics and remaining production boundaries are documented.
+- `tests/test_outreach_review_queue.py` — regression coverage for cross-geography statuses, ordering, compact notes, malformed-store error surfacing and SQL-backed operator authentication.
+
+**Decision:** the queue is derived from the same append-only review event store used by per-tract artifact review rather than introducing a separate mutable queue table. This keeps one audit-oriented source of truth and makes `ready_for_manual_handoff` a computed state, not permission to send.
+
+**Boundary:** queue approval never sends outreach, publishes artifacts, submits petitions or authorizes autonomous contact. Edit-before-approval final-text snapshots, assignment/due dates, quiet-hours policies, per-user identity and production audit separation remain future work.
+
 ## 2026-12-15 — Party matching and connection workflow
 
 **Created/integrated:**
