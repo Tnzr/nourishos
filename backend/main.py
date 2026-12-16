@@ -49,7 +49,13 @@ from app.services.lead_status import (  # noqa: E402
     write_enabled as lead_status_write_enabled,
 )
 from app.services.operational_store import OperationalStoreError  # noqa: E402
-from app.services.outreach import build_outreach_packet, flyer_svg  # noqa: E402
+from app.services.outreach import SEEDED_TARGETS, build_outreach_packet, flyer_svg  # noqa: E402
+from app.services.party_connections import (  # noqa: E402
+    append_connection_event,
+    auth_required as party_connection_auth_required,
+    party_connection_snapshot,
+    write_enabled as party_connection_write_enabled,
+)
 from app.services.outreach_review import (  # noqa: E402
     append_review,
     auth_required as outreach_review_auth_required,
@@ -135,6 +141,13 @@ class LeadStatusRequest(BaseModel):
     status: str = Field(min_length=3, max_length=40)
     actor: str = Field(min_length=1, max_length=120)
     notes: str = Field(default="", max_length=1000)
+
+
+class PartyConnectionRequest(BaseModel):
+    action: str = Field(min_length=3, max_length=40)
+    actor: str = Field(min_length=1, max_length=120)
+    notes: str = Field(default="", max_length=1000)
+    operator_rationale: str = Field(default="", max_length=1000)
 
 
 @app.get("/api/leads")
@@ -227,6 +240,42 @@ def post_lead_status(geoid: str, payload: LeadStatusRequest, request: Request):
     }
 
 
+@app.get("/api/leads/{geoid}/party-connections")
+def get_party_connections(geoid: str, request: Request):
+    row = provider.get_geography(str(geoid))
+    if row is None:
+        raise HTTPException(404, f"Unknown geography {geoid}")
+    require_party_connection_operator(request)
+    return party_connection_snapshot(str(geoid), provider.mode)
+
+
+@app.post("/api/leads/{geoid}/party-connections/{party_id}", status_code=201)
+def post_party_connection(geoid: str, party_id: str, payload: PartyConnectionRequest, request: Request):
+    row = provider.get_geography(str(geoid))
+    if row is None:
+        raise HTTPException(404, f"Unknown geography {geoid}")
+    if party_id not in {target["id"] for target in SEEDED_TARGETS}:
+        raise HTTPException(404, f"Unknown party match {party_id}")
+    require_party_connection_operator(request)
+    if not party_connection_write_enabled(provider.mode):
+        raise HTTPException(403, "Party connection writes are disabled outside demo/development mode")
+    client_host = request.client.host if request.client else "unknown"
+    if not roadmap_rate_limit(client_host, limit=40, bucket="party_connection_write"):
+        raise HTTPException(429, "Party connection write rate limit reached; retry in a minute")
+    try:
+        record = append_connection_event({**payload.model_dump(), "geography_id": str(geoid), "party_id": party_id})
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    except (OSError, OperationalStoreError) as exc:
+        detail = str(exc) if isinstance(exc, OperationalStoreError) else "party connection persistence failed"
+        raise HTTPException(503, detail) from exc
+    return {
+        "ok": True,
+        "record": record,
+        "party_connections": party_connection_snapshot(str(geoid), provider.mode),
+    }
+
+
 @app.get("/api/outreach/{geoid}")
 def outreach(geoid: str, request: Request):
     row = provider.get_geography(str(geoid))
@@ -263,6 +312,10 @@ def require_outreach_review_operator(request: Request):
 
 def require_lead_status_operator(request: Request):
     require_operator_credential(request, lead_status_auth_required(), "lead_status_auth", "Lead status")
+
+
+def require_party_connection_operator(request: Request):
+    require_operator_credential(request, party_connection_auth_required(), "party_connection_auth", "Party connection")
 
 
 @app.get("/api/outreach/{geoid}/review")

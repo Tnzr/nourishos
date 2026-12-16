@@ -2,6 +2,21 @@
 
 Hackathon validation evidence. Newest first. Every claim lists how it was checked.
 
+## 2026-12-15 — Party matching and connection workflow
+
+**Added:** seeded outreach targets now expose evidence-bound `match_reasons`; `app/services/party_connections.py` stores append-only operator workflow events for rationale updates, approve-for-contact, defer, reject and self-reported introduction records. `GET /api/leads/{geoid}/party-connections` and `POST /api/leads/{geoid}/party-connections/{party_id}` expose token-aware, rate-limited workflow state; outreach packet target cards now provide rationale editing and explicit connection actions without sending contact automatically.
+
+**Verified (commands + outputs observed):**
+
+- Full backend regression suite passed: `pytest tests -q` -> **89 passed**.
+- Strict frontend production build passed: `cd frontend && npm run build` -> TypeScript and Vite build green.
+- Smart roadmap renderer passed: `python3 scripts/render_agentic_roadmap.py` -> **25 nodes, 28 edges validated**.
+- `git diff --check` passed.
+- API regression tests verify initial empty state, latest-state transitions, owner-only JSONL permissions (`0600`), rationale/status independence after editing an approved connection, rationale and outcome-note validation, SQLite SQL round trips, no JSONL fallback when SQL is configured, bearer-auth 403/401 behavior and unsupported-scheme controlled 503 failure without fallback-file creation.
+- PostgreSQL was also live-validated against a local PostgreSQL 16 container: approve-for-contact and rationale-update events round-tripped through `sql_operational_store`, the workflow status remained `approved_for_contact` while the edited rationale read back, expected operational columns were present, and no JSONL fallback file was created.
+
+**Boundary:** candidate parties are seeded demo records requiring verification. Approval never sends contact; `record_introduction` is self-reported workflow state rather than proof of partner engagement, funding commitment or CRM synchronization. Verified contact directories, outcome feedback into scoring, per-user roles and retention/deletion workflows remain future work.
+
 ## 2026-12-15 — Lead qualification status workflow
 
 **Added:** `app/services/lead_status.py` stores append-only operator workflow events for new, researching, qualified, contacted, partner_engaged and rejected lead states. `GET /api/leads/status` and `POST /api/leads/{geoid}/status` expose token-aware, rate-limited workflow state; the React leads panel now uses shared server-side statuses instead of browser-local storage while preserving status counts, latest-event context and CSV export.

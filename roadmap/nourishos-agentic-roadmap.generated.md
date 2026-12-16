@@ -11,7 +11,7 @@ flowchart LR
   n_tech_civic_directory["Civic institution, NGO and organizer directory\nplanned · scaffold 20% · exit not_started"]
   n_tech_lead_qualification["Lead qualification and opportunity scoring engine\nin_progress · scaffold 70% · exit in_progress"]
   n_tech_investment_thesis["Evidence-bound local investment thesis generator\nin_progress · scaffold 55% · exit in_progress"]
-  n_tech_party_matching["Party matching and connection workflow\nplanned · scaffold 10% · exit not_started"]
+  n_tech_party_matching["Party matching and connection workflow\nin_progress · scaffold 45% · exit in_progress"]
   n_tech_community_intake["Community intake and needs-reporting forms\nin_progress · scaffold 65% · exit in_progress"]
   n_tech_google_forms["Google Forms and Sheets pilot integration\nin_progress · scaffold 20% · exit in_progress"]
   n_tech_petition_workflow["Petition drafting, signature intake and review workflow\nin_progress · scaffold 35% · exit in_progress"]
@@ -103,7 +103,7 @@ flowchart LR
 | Canonical smart roadmap system (`tech-roadmap-system`) | artifact | in_progress | 80% | in_progress | 0-30 days | product-engineering | Maintain one typed YAML source, validate edges, project Markdown/Mermaid, serve live state through the API, and inspect evidence drift read-only. |
 | Lead qualification and opportunity scoring engine (`tech-lead-qualification`) | submodule | in_progress | 70% | in_progress | 0-30 days | product-engineering | Combine need, production opportunity, feasibility, partner coverage, estimated cost scenario and community readiness into explainable lead scores. |
 | Evidence-bound local investment thesis generator (`tech-investment-thesis`) | submodule | in_progress | 55% | in_progress | 0-30 days | product-engineering | Generate intervention-specific thesis drafts only from deterministic evidence packs, cost assumptions and clearly labeled scenario ranges. |
-| Party matching and connection workflow (`tech-party-matching`) | submodule | planned | 10% | not_started | 31-90 days | product-engineering | Match each qualified lead to relevant agencies, NGOs, funders, community anchors and technical assistance providers using explicit match reasons. |
+| Party matching and connection workflow (`tech-party-matching`) | submodule | in_progress | 45% | in_progress | 31-90 days | product-engineering | Match each qualified lead to relevant agencies, NGOs, funders, community anchors and technical assistance providers using explicit match reasons. |
 | Google Forms and Sheets pilot integration (`tech-google-forms`) | workstream | in_progress | 20% | in_progress | 0-30 days | product-engineering | Use Google Forms for fast pilots with a Google Sheets response sink or Forms API where appropriate; migrate high-volume or branded flows to native React forms later. |
 | Outreach approval console (`tech-outreach-console`) | submodule | in_progress | 35% | in_progress | 31-90 days | product-engineering | Give operators a queue of drafted emails, introductions, petitions, flyers and follow-ups with approve/edit/reject actions and immutable audit history. |
 | CRM and Snowflake synchronization (`tech-crm-sync`) | workstream | planned | 0% | not_started | 91-180 days | revenue-operations | Synchronize verified contacts, lead status, outreach state, form responses and campaign outcomes to a CRM and Snowflake mart without copying unnecessary personal data. |
@@ -164,6 +164,10 @@ flowchart LR
 ### Party matching and connection workflow
 
 - **Projected:** Required to convert ranked opportunities into coordinated action rather than passive dashboards.
+- **Measured:** Outreach packets now expose evidence-bound match reasons for seeded candidate parties while preserving verification-required demo-seed boundaries. ([evidence](../app/services/outreach.py))
+- **Measured:** Append-only party connection events support operator-edited rationale, approve-for-contact, defer, reject and self-reported introduction workflow states through SQL or the owner-only JSONL development fallback. ([evidence](../app/services/party_connections.py))
+- **Measured:** Outreach packet UI embeds target-specific rationale editing and explicit connection actions using the shared operator credential; no action sends contact automatically. ([evidence](../frontend/src/components/OutreachPacketView.tsx))
+- **Measured:** Regression coverage verifies JSONL round trips, rationale/status independence, validation requirements, SQLite persistence, bearer authentication and unsupported-scheme fail-closed behavior. ([evidence](../tests/test_party_connections_api.py))
 - Exit: Match rationale is explainable and editable.
 - Exit: Suggested connections require operator approval before contact.
 - Exit: Outcomes of introductions feed back into lead scoring.

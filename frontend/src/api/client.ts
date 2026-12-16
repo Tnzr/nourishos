@@ -15,6 +15,7 @@ import type {
   LeadStatusSnapshot,
   OutreachPacket,
   OutreachReviewState,
+  PartyConnectionSnapshot,
   PlanResponse,
   RoadmapActivityPostResponse,
   RoadmapActivityResponse,
@@ -145,6 +146,16 @@ export const api = {
         throw new Error("bad outreach review payload");
       }
       return raw as unknown as OutreachReviewState;
+    }, {
+      headers: operatorToken ? { Authorization: `Bearer ${operatorToken}` } : {},
+    }),
+
+  partyConnections: (geoid: string, operatorToken = "") =>
+    request<PartyConnectionSnapshot>(`/api/leads/${encodeURIComponent(geoid)}/party-connections`, (raw) => {
+      if (!isRecord(raw) || raw.schema_version !== "nourishos.party_connections.v1" || !isRecord(raw.connections)) {
+        throw new Error("bad party connections payload");
+      }
+      return raw as unknown as PartyConnectionSnapshot;
     }, {
       headers: operatorToken ? { Authorization: `Bearer ${operatorToken}` } : {},
     }),
@@ -347,6 +358,49 @@ export async function postLeadStatus(
       return err({ tag: "decode", detail: "bad lead status response" });
     }
     return ok(raw as { ok: boolean; lead_statuses: LeadStatusSnapshot });
+  } catch (e) {
+    return err({ tag: "network", detail: e instanceof Error ? e.message : String(e) });
+  }
+}
+export interface PartyConnectionInput {
+  action: "update_rationale" | "approve_for_contact" | "defer" | "reject" | "record_introduction";
+  actor: string;
+  notes?: string;
+  operator_rationale?: string;
+}
+
+export async function postPartyConnection(
+  geoid: string,
+  partyId: string,
+  input: PartyConnectionInput,
+  operatorToken = "",
+): Promise<Result<{ ok: boolean; party_connections: PartyConnectionSnapshot }>> {
+  try {
+    const res = await fetch(
+      `${BASE}/api/leads/${encodeURIComponent(geoid)}/party-connections/${encodeURIComponent(partyId)}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(operatorToken ? { Authorization: `Bearer ${operatorToken}` } : {}),
+        },
+        body: JSON.stringify(input),
+      },
+    );
+    if (!res.ok) {
+      let detail = res.statusText;
+      try {
+        detail = apiErrorDetail(await res.json(), detail);
+      } catch {
+        /* non-JSON error body */
+      }
+      return err({ tag: "http", status: res.status, detail });
+    }
+    const raw: unknown = await res.json();
+    if (!isRecord(raw) || !isRecord(raw.party_connections)) {
+      return err({ tag: "decode", detail: "bad party connection response" });
+    }
+    return ok(raw as { ok: boolean; party_connections: PartyConnectionSnapshot });
   } catch (e) {
     return err({ tag: "network", detail: e instanceof Error ? e.message : String(e) });
   }

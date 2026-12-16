@@ -6,6 +6,7 @@ Operational addenda:
 - [Smart roadmap operations](smart-roadmap-operations.md)
 - [Outreach approval console operations](outreach-review-console.md)
 - [Lead qualification status workflow](lead-status-workflow.md)
+- [Party matching and connection workflow](party-connection-workflow.md)
 
 ## 1. Product scope
 

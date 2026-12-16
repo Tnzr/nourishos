@@ -285,8 +285,27 @@ button.primary:disabled { opacity: 0.6; cursor: default; }
 .scenario-table th { color: var(--text-dim); font-weight: 600; }
 .scenario-selected td { color: var(--accent-2); }
 .targets { display: flex; flex-direction: column; gap: 5px; }
-.target div { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; }
-.target div span { color: var(--accent-2); font-weight: 700; }
+.target-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.target > div:first-child { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; }
+.target > div:first-child span { color: var(--accent-2); font-weight: 700; }
+.match-reason-list { margin: 4px 0 6px 16px; padding: 0; color: var(--text-dim); font-size: 10.5px; }
+.match-reason-list li { margin: 2px 0; }
+.operator-rationale { margin: 4px 0; color: var(--accent-2); font-size: 10.5px; line-height: 1.35; }
+.connection-workflow { margin-top: 5px; border-top: 1px solid var(--line); padding-top: 4px; }
+.connection-workflow summary { cursor: pointer; color: var(--accent-2); font-size: 10.5px; }
+.connection-workflow label { display: flex; flex-direction: column; gap: 3px; margin: 5px 0; color: var(--text-dim); font-size: 10px; }
+.connection-workflow textarea {
+  width: 100%; resize: vertical; background: #0a1324; color: var(--text);
+  border: 1px solid var(--line-2); border-radius: 7px; padding: 6px 7px;
+  font: inherit; font-size: 10.5px;
+}
+.connection-actions { display: flex; flex-wrap: wrap; gap: 4px; margin: 5px 0; }
+.connection-actions .ghost-btn { margin: 0; padding: 4px 6px; font-size: 10px; }
+.connection-status { font-weight: 700; }
+.connection-approved_for_contact { color: #4ade80; }
+.connection-deferred { color: #fcd34d; }
+.connection-rejected { color: #fca5a5; }
+.connection-introduction_recorded { color: #93c5fd; }
 
 .operator-access { margin: 6px 0; }
 .operator-access summary { cursor: pointer; color: var(--accent-2); font-size: 11px; }
