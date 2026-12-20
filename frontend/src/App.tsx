@@ -7,6 +7,7 @@ import LayerPanel from "./components/LayerPanel";
 import DetailPanel from "./components/DetailPanel";
 import RoadmapPage from "./components/RoadmapPage";
 import CommunityIntakePage from "./components/CommunityIntakePage";
+import ReviewQueuePage from "./components/ReviewQueuePage";
 
 export default function App() {
   const [health, setHealth] = useState<Health | null>(null);
@@ -24,16 +25,16 @@ export default function App() {
   const [leads, setLeads] = useState<LeadsResponse | null>(null);
   const [leadsLoading, setLeadsLoading] = useState(true);
   const [leadsError, setLeadsError] = useState<string | null>(null);
-  const [view, setView] = useState<"map" | "roadmap" | "intake">(() => {
+  const [view, setView] = useState<"map" | "roadmap" | "intake" | "review-queue">(() => {
     const requested = new URLSearchParams(window.location.search).get("view");
-    return requested === "roadmap" || requested === "intake" ? requested : "map";
+    return requested === "roadmap" || requested === "intake" || requested === "review-queue" ? requested : "map";
   });
 
-  const selectView = (next: "map" | "roadmap") => {
+  const selectView = (next: "map" | "roadmap" | "review-queue") => {
     setView(next);
     const url = new URL(window.location.href);
-    if (next === "roadmap") url.searchParams.set("view", "roadmap");
-    else url.searchParams.delete("view");
+    if (next === "map") url.searchParams.delete("view");
+    else url.searchParams.set("view", next);
     window.history.replaceState(null, "", url);
   };
 
@@ -45,6 +46,13 @@ export default function App() {
     if (geoid) url.searchParams.set("geoid", geoid);
     window.history.replaceState(null, "", url);
     setView("map");
+  };
+
+  const openLeadWorkflow = (geoid: string) => {
+    openMap(geoid);
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", "leads");
+    window.history.replaceState(null, "", url);
   };
 
   useEffect(() => {
@@ -70,7 +78,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    void api.leads(12).then((r) => {
+    void api.leads(25).then((r) => {
       setLeadsLoading(false);
       if (r.ok) {
         setLeads(r.value);
@@ -108,6 +116,7 @@ export default function App() {
           <nav className="view-nav" aria-label="Primary views">
             <button type="button" className={view === "map" ? "view-active" : ""} onClick={() => selectView("map")}>Map</button>
             <button type="button" className={view === "roadmap" ? "view-active" : ""} onClick={() => selectView("roadmap")}>Smart roadmap</button>
+            <button type="button" className={view === "review-queue" ? "view-active" : ""} onClick={() => selectView("review-queue")}>Review queue</button>
           </nav>
           {health && (
             <span
@@ -131,6 +140,8 @@ export default function App() {
 
       {view === "roadmap" ? (
         <RoadmapPage />
+      ) : view === "review-queue" ? (
+        <ReviewQueuePage onOpenLead={openLeadWorkflow} />
       ) : view === "intake" ? (
         <CommunityIntakePage geoid={selectedId} onOpenMap={openMap} />
       ) : (

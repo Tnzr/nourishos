@@ -2,6 +2,21 @@
 
 Hackathon validation evidence. Newest first. Every claim lists how it was checked.
 
+## 2026-12-15 — Cross-geography outreach approval queue
+
+**Added:** `GET /api/review-queue` aggregates append-only packet/email/petition/flyer decisions across ranked leads into needs-changes, rejected, partial, unreviewed and manual-handoff queues. A dedicated React queue at `/?view=review-queue` supports reviewer/token controls, notes, filters, tract navigation and explicit approve/request-changes/reject actions while treating read-error snapshots as unavailable rather than unreviewed.
+
+**Verified (commands + outputs observed):**
+
+- Full backend regression suite passed: `pytest tests -q` -> **92 passed**.
+- Strict frontend production build passed: `cd frontend && npm run build` -> TypeScript and Vite build green.
+- Smart roadmap renderer passed: `python3 scripts/render_agentic_roadmap.py` -> **25 nodes, 28 edges validated**.
+- `git diff --check` passed.
+- API regression tests verify initial unreviewed queues, ready/manual-handoff aggregation, needs-changes ordering, rejection blocking, compact reviewer notes, malformed JSONL error surfacing and bearer-auth 403/401 behavior for SQL-backed queue reads.
+- PostgreSQL was also live-validated against a local PostgreSQL 16 container: four artifact approvals round-tripped through `sql_operational_store`, queue state read back as `ready_for_manual_handoff`, and no JSONL fallback file was created.
+
+**Boundary:** `ready_for_manual_handoff` means all four artifact types have operator approvals; it never means NourishOS may send outreach, publish artifacts, submit petitions or contact parties autonomously. Edit-before-approval final-text snapshots, assignment/due dates, quiet-hours policies, per-user identity and production audit separation remain future work.
+
 ## 2026-12-15 — Party matching and connection workflow
 
 **Added:** seeded outreach targets now expose evidence-bound `match_reasons`; `app/services/party_connections.py` stores append-only operator workflow events for rationale updates, approve-for-contact, defer, reject and self-reported introduction records. `GET /api/leads/{geoid}/party-connections` and `POST /api/leads/{geoid}/party-connections/{party_id}` expose token-aware, rate-limited workflow state; outreach packet target cards now provide rationale editing and explicit connection actions without sending contact automatically.

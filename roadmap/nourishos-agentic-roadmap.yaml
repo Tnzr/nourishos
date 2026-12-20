@@ -275,7 +275,7 @@ nodes:
     track: technical
     title: Outreach approval console
     status: in_progress
-    scaffold_pct: 35
+    scaffold_pct: 55
     exit_status: in_progress
     owner: product-engineering
     horizon: 31-90 days
@@ -293,8 +293,17 @@ nodes:
       - label: Measured
         text: Regression coverage verifies JSONL round trips, owner-only files, SQLite persistence, bearer authentication and fail-closed unsupported database schemes.
         url: tests/test_outreach_review_api.py
+      - label: Measured
+        text: Cross-geography review queue API aggregates ranked-lead artifact states into needs-changes, rejected, partial, unreviewed and manual-handoff queues with compact decision metadata and fail-closed error surfacing.
+        url: app/services/outreach_review.py
+      - label: Measured
+        text: React review-queue view provides operator/token controls, filters, tract navigation and explicit approve/request-changes/reject actions across ranked leads without sending outreach.
+        url: frontend/src/components/ReviewQueuePage.tsx
+      - label: Measured
+        text: Regression coverage verifies cross-geography queue statuses, malformed-store errors and SQL-backed operator authentication.
+        url: tests/test_outreach_review_queue.py
       - label: Projected
-        text: Cross-geography queues, edit-before-approval final-text snapshots, quiet-hours policies and production audit separation remain required before scaled outreach.
+        text: Edit-before-approval final-text snapshots, assignment/due dates, quiet-hours policies and production audit separation remain required before scaled outreach.
     exit_criteria:
       - External communications cannot be sent directly by an autonomous agent.
       - Approval state, reviewer, timestamp and final text are auditable.

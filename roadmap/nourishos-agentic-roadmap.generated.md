@@ -17,7 +17,7 @@ flowchart LR
   n_tech_petition_workflow["Petition drafting, signature intake and review workflow\nin_progress · scaffold 35% · exit in_progress"]
   n_tech_qr_utm["QR code and UTM campaign link infrastructure\nin_progress · scaffold 85% · exit in_progress"]
   n_tech_generated_art["Region-personalized generated art and flyer pipeline\nin_progress · scaffold 35% · exit in_progress"]
-  n_tech_outreach_console["Outreach approval console\nin_progress · scaffold 35% · exit in_progress"]
+  n_tech_outreach_console["Outreach approval console\nin_progress · scaffold 55% · exit in_progress"]
   n_tech_campaign_analytics["Campaign response analytics and learning loop\nin_progress · scaffold 35% · exit in_progress"]
   n_tech_crm_sync["CRM and Snowflake synchronization\nplanned · scaffold 0% · exit not_started"]
   n_tech_security_privacy["Security, privacy, consent and deliverability controls\nplanned · scaffold 10% · exit not_started"]
@@ -105,7 +105,7 @@ flowchart LR
 | Evidence-bound local investment thesis generator (`tech-investment-thesis`) | submodule | in_progress | 55% | in_progress | 0-30 days | product-engineering | Generate intervention-specific thesis drafts only from deterministic evidence packs, cost assumptions and clearly labeled scenario ranges. |
 | Party matching and connection workflow (`tech-party-matching`) | submodule | in_progress | 45% | in_progress | 31-90 days | product-engineering | Match each qualified lead to relevant agencies, NGOs, funders, community anchors and technical assistance providers using explicit match reasons. |
 | Google Forms and Sheets pilot integration (`tech-google-forms`) | workstream | in_progress | 20% | in_progress | 0-30 days | product-engineering | Use Google Forms for fast pilots with a Google Sheets response sink or Forms API where appropriate; migrate high-volume or branded flows to native React forms later. |
-| Outreach approval console (`tech-outreach-console`) | submodule | in_progress | 35% | in_progress | 31-90 days | product-engineering | Give operators a queue of drafted emails, introductions, petitions, flyers and follow-ups with approve/edit/reject actions and immutable audit history. |
+| Outreach approval console (`tech-outreach-console`) | submodule | in_progress | 55% | in_progress | 31-90 days | product-engineering | Give operators a queue of drafted emails, introductions, petitions, flyers and follow-ups with approve/edit/reject actions and immutable audit history. |
 | CRM and Snowflake synchronization (`tech-crm-sync`) | workstream | planned | 0% | not_started | 91-180 days | revenue-operations | Synchronize verified contacts, lead status, outreach state, form responses and campaign outcomes to a CRM and Snowflake mart without copying unnecessary personal data. |
 
 ### Venture
@@ -224,7 +224,10 @@ flowchart LR
 - **Measured:** SQL/JSONL review persistence stores actor, timestamp, artifact, action and notes without sending outreach or publishing artifacts. ([evidence](../app/services/outreach_review.py))
 - **Measured:** Outreach packet UI embeds an approval console with artifact state chips, reviewer notes, token-aware reload and approve/request-changes/reject actions. ([evidence](../frontend/src/components/OutreachPacketView.tsx))
 - **Measured:** Regression coverage verifies JSONL round trips, owner-only files, SQLite persistence, bearer authentication and fail-closed unsupported database schemes. ([evidence](../tests/test_outreach_review_api.py))
-- **Projected:** Cross-geography queues, edit-before-approval final-text snapshots, quiet-hours policies and production audit separation remain required before scaled outreach.
+- **Measured:** Cross-geography review queue API aggregates ranked-lead artifact states into needs-changes, rejected, partial, unreviewed and manual-handoff queues with compact decision metadata and fail-closed error surfacing. ([evidence](../app/services/outreach_review.py))
+- **Measured:** React review-queue view provides operator/token controls, filters, tract navigation and explicit approve/request-changes/reject actions across ranked leads without sending outreach. ([evidence](../frontend/src/components/ReviewQueuePage.tsx))
+- **Measured:** Regression coverage verifies cross-geography queue statuses, malformed-store errors and SQL-backed operator authentication. ([evidence](../tests/test_outreach_review_queue.py))
+- **Projected:** Edit-before-approval final-text snapshots, assignment/due dates, quiet-hours policies and production audit separation remain required before scaled outreach.
 - Exit: External communications cannot be sent directly by an autonomous agent.
 - Exit: Approval state, reviewer, timestamp and final text are auditable.
 - Exit: Rate limits and quiet-hours policies are enforced.

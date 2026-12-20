@@ -14,6 +14,7 @@ import type {
   LeadsResponse,
   LeadStatusSnapshot,
   OutreachPacket,
+  OutreachReviewQueue,
   OutreachReviewState,
   PartyConnectionSnapshot,
   PlanResponse,
@@ -146,6 +147,16 @@ export const api = {
         throw new Error("bad outreach review payload");
       }
       return raw as unknown as OutreachReviewState;
+    }, {
+      headers: operatorToken ? { Authorization: `Bearer ${operatorToken}` } : {},
+    }),
+
+  outreachReviewQueue: (limit = 25, operatorToken = "") =>
+    request<OutreachReviewQueue>(`/api/review-queue?limit=${encodeURIComponent(String(limit))}`, (raw) => {
+      if (!isRecord(raw) || raw.schema_version !== "nourishos.outreach_review_queue.v1" || !Array.isArray(raw.items)) {
+        throw new Error("bad outreach review queue payload");
+      }
+      return raw as unknown as OutreachReviewQueue;
     }, {
       headers: operatorToken ? { Authorization: `Bearer ${operatorToken}` } : {},
     }),
