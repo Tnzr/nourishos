@@ -40,7 +40,7 @@ conus = g[~g["STATEFP"].isin(["02", "15", "72", "66", "60", "69", "78"])].copy()
 
 for c in ["lowin_lowaccess_pct", "poverty_rate", "medhhinc", "dirsales_pc", "direct_farmshare", "fmrkt_pth"]:
     conus[c] = pd.to_numeric(conus[c], errors="coerce")
-    conus.loc[conus[c] <= -9999, c] = np.nan
+    conus.loc[conus[c] < 0, c] = np.nan  # USDA uses negative sentinels (-9999, -8888) for missing data
 
 # --- Regional agriculture capacity: mean of counties within 100 miles of centroid ---
 proj = conus.to_crs("EPSG:5070")
@@ -84,7 +84,7 @@ metros = {
     "Fort Worth, TX": "48439", "Columbus, OH": "39049", "Charlotte, NC": "37119",
     "San Francisco, CA": "06075", "Indianapolis, IN": "18097", "Seattle, WA": "53033",
     "Denver, CO": "08031", "Washington, DC": "11001", "Boston, MA": "25025",
-    "Nashville, TN": "37063", "Oklahoma City, OK": "40109", "Portland, OR": "41051",
+    "Nashville, TN": "47037", "Oklahoma City, OK": "40109", "Portland, OR": "41051",
     "Las Vegas, NV": "32003", "Memphis, TN": "47157", "Louisville, KY": "21111",
     "Baltimore, MD": "24510", "Milwaukee, WI": "55079", "Albuquerque, NM": "35001",
     "Tucson, AZ": "04019", "Fresno, CA": "06019", "Sacramento, CA": "06067",
