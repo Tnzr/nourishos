@@ -8,6 +8,9 @@ requests
 pyshp
 openpyxl
 pytest
+geopandas>=0.14
+matplotlib>=3.8
+shapely>=2.0
 
 # Optional live integrations (install separately):
 #   pip install -r requirements-snowflake.txt  (live Snowflake mode)

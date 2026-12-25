@@ -1,0 +1,144 @@
+{
+  "completeness": {
+    "max": 88.2,
+    "mean": 87.48484419263458,
+    "median": 88.2,
+    "min": 29.4
+  },
+  "generated_at": "2026-12-25T21:07:15.368725+00:00",
+  "git_revision": "d2f9cfba1b7a3ee8cd951cf579fc7d4b5ad49fa3",
+  "inputs": {
+    "analysis_script_sha256": "8de4e995bcb9abc62a9b6996856bea3ea08d5a5528dca883194d225a5b6740ae",
+    "geometry_sha256": "a5d66757c6f0a02659b935965fda7cf38392346eea78160311137ad870a4a622",
+    "raw_extract_sha256": "bd9d0779cc83dd947d478b4137471847ecd6ae50d5020cfdae89c5f1b4ab4c8e",
+    "scored_extract_sha256": "fe43d6dbd3b8b00fd58300adfea4ee88e020866bbe4bea7828b353f05782712b",
+    "scoring_script_sha256": "8a1825b875ba4eb53186573119602da8cbdeac3d3694a8f701119b0cee2c2119",
+    "source_registry_sha256": "889ccc52d3d2c9deafb1aefb8ed31fa26233350f2d72971b570b85120dac784b",
+    "weights_sha256": "5313b741df91964ee835b39020fe8a747f1825d20363b83f4180650956a85668"
+  },
+  "lila_tracts": 28,
+  "methodology_version": "prototype.v0.1",
+  "outputs": [
+    "README.md",
+    "analysis_summary.json",
+    "deterministic_weight_scenarios.csv",
+    "effective_weights.csv",
+    "input_provenance_coverage.csv",
+    "monte_carlo_iteration_metrics.csv",
+    "provenance_report.md",
+    "run_manifest.json",
+    "scenario_food_sovereignty_scores.csv",
+    "score_descriptive_statistics.csv",
+    "score_spearman_correlations.csv",
+    "tract_rank_stability.csv",
+    "weight_sensitivity_tornado.csv",
+    "figures/fig_map_score_stability.pdf",
+    "figures/fig_provenance_coverage.pdf",
+    "figures/fig_weight_sensitivity.pdf",
+    "figures/fig_map_score_stability.png",
+    "figures/fig_provenance_coverage.png",
+    "figures/fig_weight_sensitivity.png"
+  ],
+  "score_summary": {
+    "score_affordability_need_score": {
+      "coverage": 690,
+      "max": 99.9,
+      "mean": 49.777826086956516,
+      "min": 0.7,
+      "std": 26.86459923261599
+    },
+    "score_food_access_gap_score": {
+      "coverage": 701,
+      "max": 89.6,
+      "mean": 50.01611982881598,
+      "min": 24.1,
+      "std": 11.394860235207199
+    },
+    "score_food_sovereignty_score": {
+      "coverage": 706,
+      "max": 80.1,
+      "mean": 49.92308781869688,
+      "min": 8.8,
+      "std": 13.62798714309706
+    },
+    "score_intervention_priority_score": {
+      "coverage": 701,
+      "max": 93.7,
+      "mean": 49.958630527817405,
+      "min": 13.2,
+      "std": 18.5079110608451
+    },
+    "score_nutrition_health_burden_score": {
+      "coverage": 698,
+      "max": 99.3,
+      "mean": 50.000286532951286,
+      "min": 0.1,
+      "std": 27.379998248328462
+    },
+    "score_production_opportunity_score": {
+      "coverage": 706,
+      "max": 99.9,
+      "mean": 50.0001416430595,
+      "min": 0.6,
+      "std": 28.88696557483587
+    },
+    "score_resilience_risk_score": {
+      "coverage": 706,
+      "max": 82.8,
+      "mean": 50.0028328611898,
+      "min": 16.9,
+      "std": 15.22189792242339
+    }
+  },
+  "sensitivity": {
+    "iterations": 1000,
+    "max_abs_rank_change_median": 108.75,
+    "max_abs_rank_change_p95": 223.0999999999999,
+    "mean_abs_rank_change_mean": 23.27098866855524,
+    "mean_abs_rank_change_p95": 39.215864022662885,
+    "random_seed": 20261225,
+    "spearman_rho_mean": 0.9871783287626386,
+    "spearman_rho_min": 0.9239227601274909,
+    "spearman_rho_p05": 0.9697425030685536,
+    "top_decile_overlap_mean": 0.8515211267605635,
+    "top_decile_overlap_min": 0.6619718309859155,
+    "top_decile_overlap_p05": 0.7323943661971831,
+    "top_decile_size": 71,
+    "tracts": 706,
+    "tracts_rank_p10_p90_width_gt_100": 171,
+    "tracts_rank_p10_p90_width_gt_200": 6
+  },
+  "software": {
+    "geopandas": "0.14.1",
+    "numpy": "1.26.2",
+    "pandas": "2.1.4",
+    "python": "3.12.16"
+  },
+  "validation": {
+    "all_miami_dade": true,
+    "coverage_mismatches": {
+      "score_affordability_need_score": 0,
+      "score_food_access_gap_score": 0,
+      "score_food_sovereignty_score": 0,
+      "score_intervention_priority_score": 0,
+      "score_nutrition_health_burden_score": 0,
+      "score_production_opportunity_score": 0,
+      "score_resilience_risk_score": 0
+    },
+    "geoid_merge": "{'both': 706, 'left_only': 0, 'right_only': 0}",
+    "geoid_unique": true,
+    "geometry_rows": 706,
+    "max_abs_score_difference": {
+      "score_affordability_need_score": 0.0,
+      "score_food_access_gap_score": 0.0,
+      "score_food_sovereignty_score": 0.0,
+      "score_intervention_priority_score": 0.0,
+      "score_nutrition_health_burden_score": 0.0,
+      "score_production_opportunity_score": 0.0,
+      "score_resilience_risk_score": 0.0
+    },
+    "passed": true,
+    "row_count_committed": 706,
+    "row_count_recomputed": 706
+  }
+}

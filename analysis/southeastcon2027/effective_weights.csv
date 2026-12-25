@@ -1,0 +1,7 @@
+component,label,nominal_weight,mean_effective_weight,tracts_present
+access_capacity,Access,0.25,0.2776541211385404,701
+affordability_security,Affordability,0.2,0.21718602455146369,690
+health_environment,Health,0.2,0.22042358019695135,698
+production_opportunity,Production,0.15,0.1708417644678268,706
+distribution_infrastructure,Distribution,0.1,0.0,0
+resilience_capacity,Resilience,0.1,0.1138945096452179,706
