@@ -18,20 +18,20 @@ Cities are ranked by the score of their principal county. Miami-Dade (FIPS 12086
 
 ## Headline results
 
-Miami-Dade scores **0.358**, ranking **56th of 68** ranked cities — confirming the hypothesis that Miami is a weak candidate on affordability and local agricultural capacity, though its need signal is also weaker than expected (low % low-income/low-access in the Atlas).
+Miami-Dade scores **0.351**, ranking **59th of 71** ranked cities — confirming the hypothesis that Miami is a weak candidate on affordability and local agricultural capacity, though its need signal is also weaker than expected (low % low-income/low-access in the Atlas).
 
-Top-10 (see `nourishos_city_ranking.csv` for all 68):
+Top-10 (see `nourishos_city_ranking.csv` for all 71):
 
-1. Richmond, VA — 0.721
-2. Jackson, MS — 0.659
-3. Baltimore, MD — 0.649
-4. New Orleans, LA — 0.648
-5. Philadelphia, PA — 0.621
-6. Detroit, MI — 0.612
-7. St. Louis, MO — 0.610
-8. Columbia, SC — 0.607
-9. Fresno, CA — 0.605
-10. Baton Rouge, LA — 0.604
+1. Richmond, VA — 0.714
+2. Jackson, MS — 0.641
+3. Baltimore, MD — 0.641
+4. New Orleans, LA — 0.627
+5. Philadelphia, PA — 0.611
+6. Fresno, CA — 0.603
+7. Detroit, MI — 0.599
+8. St. Louis, MO — 0.597
+9. Columbia, SC — 0.591
+10. Eugene, OR — 0.586
 
 Interpretation: the strongest candidates combine high food-access need with strong surrounding agriculture (Mid-Atlantic/South/Midwest corridor and California's Central Valley). Boston/New York/Chicago rank mid-pack mostly due to cost; Bryan's Mississippi River intuition shows up clearly in the national choropleth, but the agricultural-capacity signal is strongest where direct-market farming is dense, not just commodity cropland.
 
@@ -43,6 +43,8 @@ Interpretation: the strongest candidates combine high food-access need with stro
 - Affordability is proxied by inverse median household income — no housing-cost data in the Atlas.
 - Food insecurity (FOODINSEC_21_23) is state-level in the Atlas and not used in the county composite.
 - "Regional" agriculture uses a 100-mile centroid radius — a crude metro-foodshed approximation.
+- USDA uses `-9999` as a missing-data sentinel; negative values are masked to NaN before foodshed averaging.
+- Hartford, CT is dropped: Connecticut's counties were replaced by planning regions in the 2023 Census boundaries, so its legacy county FIPS has no geometry.
 
 ## Reproduce
 

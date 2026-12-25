@@ -50,14 +50,15 @@ coords = np.column_stack([centroids.x.values, centroids.y.values])
 def percentile(s):
     return s.rank(pct=True)
 
-dirsales = conus["dirsales_pc"].fillna(0).values
-farmshare = conus["direct_farmshare"].fillna(0).values
+dirsales = conus["dirsales_pc"].where(conus["dirsales_pc"] >= 0).values
+farmshare = conus["direct_farmshare"].where(conus["direct_farmshare"] >= 0).values
 REGIONAL = []
 R = 160934  # 100 miles in meters
 for i in range(len(coords)):
     d = np.hypot(coords[:, 0] - coords[i, 0], coords[:, 1] - coords[i, 1])
     mask = d <= R
-    REGIONAL.append((dirsales[mask].mean(), farmshare[mask].mean()))
+    REGIONAL.append((np.nanmean(dirsales[mask]) if np.isfinite(dirsales[mask]).any() else np.nan,
+                     np.nanmean(farmshare[mask]) if np.isfinite(farmshare[mask]).any() else np.nan))
 reg = pd.DataFrame(REGIONAL, columns=["reg_dirsales", "reg_farmshare"])
 conus["reg_dirsales"] = reg["reg_dirsales"].values
 conus["reg_farmshare"] = reg["reg_farmshare"].values
@@ -65,7 +66,9 @@ conus["reg_farmshare"] = reg["reg_farmshare"].values
 # --- Composite score (percentile blend, all 0-1) ---
 need = 0.5 * percentile(conus["lowin_lowaccess_pct"].fillna(conus["lowin_lowaccess_pct"].median())) + \
        0.5 * percentile(conus["poverty_rate"].fillna(conus["poverty_rate"].median()))
-ag = 0.5 * percentile(conus["reg_dirsales"]) + 0.3 * percentile(conus["reg_farmshare"]) + \
+rd = conus["reg_dirsales"].fillna(conus["reg_dirsales"].median())
+rf = conus["reg_farmshare"].fillna(conus["reg_farmshare"].median())
+ag = 0.5 * percentile(rd) + 0.3 * percentile(rf) + \
      0.2 * percentile(conus["fmrkt_pth"].fillna(0))
 afford = percentile(-conus["medhhinc"].fillna(conus["medhhinc"].median()))  # cheaper ~ lower incomes/costs proxy
 conus["score"] = (0.45 * need + 0.35 * ag + 0.20 * afford).round(4)
@@ -103,7 +106,7 @@ rows = []
 for city, fips in metros.items():
     r = conus[conus["GEOID"] == fips]
     if len(r) == 0:
-        rows.append({"city": city, "fips": fips, "score": np.nan})
+        print(f"dropping {city}: county FIPS {fips} absent from 2023 Census boundaries")
         continue
     r = r.iloc[0]
     rows.append({
