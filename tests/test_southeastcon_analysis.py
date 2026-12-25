@@ -3,6 +3,7 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,6 +15,7 @@ from scripts.analyze_southeastcon2027 import (  # noqa: E402
     composite_from_capacity,
     recompute_baseline,
     run,
+    topk_set,
     validate_against_committed,
 )
 
@@ -55,6 +57,15 @@ def test_capacity_composite_matches_published_food_sovereignty_score():
     values = composite_from_capacity(capacity, weights_cfg["food_sovereignty_score"])
     published = pd.to_numeric(baseline["score_food_sovereignty_score"], errors="coerce")
     assert (values - published).abs().fillna(0).max() <= 1e-9
+
+
+def test_topk_tie_breaks_are_independent_of_row_order():
+    values = np.array([90.0, 80.0, 80.0, 70.0])
+    keys = np.array(["tract-d", "tract-c", "tract-b", "tract-a"])
+    expected = {"tract-d", "tract-b"}
+    assert topk_set(values, 2, keys) == expected
+    permutation = [2, 0, 3, 1]
+    assert topk_set(values[permutation], 2, keys[permutation]) == expected
 
 
 def test_validation_rejects_jointly_missing_tract(tmp_path, monkeypatch):

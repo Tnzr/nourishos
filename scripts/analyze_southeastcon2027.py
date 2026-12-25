@@ -199,9 +199,11 @@ def ranks_desc(values):
     return pd.Series(-arr).rank(method="average", na_option="keep").to_numpy(dtype=float)
 
 
-def topk_set(values, k):
-    order = np.argsort(-np.asarray(values, dtype=float), kind="mergesort")
-    return set(order[:k].tolist())
+def topk_set(values, k, tie_keys):
+    arr = np.asarray(values, dtype=float)
+    keys = np.asarray(tie_keys).astype(str)
+    order = sorted(range(len(arr)), key=lambda i: (-arr[i], keys[i]))
+    return {keys[i] for i in order[:k]}
 
 
 def scenario_definitions(base_weights):
@@ -217,16 +219,17 @@ def scenario_definitions(base_weights):
     return scenarios
 
 
-def compare_to_baseline(baseline_scores, scores, k):
+def compare_to_baseline(baseline_scores, scores, k, tie_keys):
     valid = np.isfinite(np.asarray(baseline_scores, dtype=float)) & np.isfinite(np.asarray(scores, dtype=float))
     if valid.sum() < 3:
         return dict(spearman_rho=np.nan, mean_abs_rank_change=np.nan, max_abs_rank_change=np.nan, top_decile_overlap=np.nan)
     b = np.asarray(baseline_scores)[valid]
     s = np.asarray(scores)[valid]
+    keys = np.asarray(tie_keys).astype(str)[valid]
     br = ranks_desc(b)
     sr = ranks_desc(s)
     rho = float(np.corrcoef(br, sr)[0, 1])
-    top_overlap = len(topk_set(b, k) & topk_set(s, k)) / k
+    top_overlap = len(topk_set(b, k, keys) & topk_set(s, k, keys)) / k
     return {
         "spearman_rho": rho,
         "mean_abs_rank_change": float(np.mean(np.abs(br - sr))),
@@ -511,7 +514,7 @@ def run_weight_sensitivity_limited(capacity, base_weights, iterations):
     for name, weights in scenarios.items():
         scores = composite_from_capacity(capacity, weights).to_numpy()
         scenario_score_frame[name] = scores
-        metrics = compare_to_baseline(baseline_scores, scores, k)
+        metrics = compare_to_baseline(baseline_scores, scores, k, capacity["geography_id"])
         changed = {c: weights[c] for c in EMPIRICAL_COMPONENTS if not np.isclose(weights[c], base_weights[c])}
         if len(changed) == 1:
             changed_component = next(iter(changed))
@@ -536,7 +539,7 @@ def run_weight_sensitivity_limited(capacity, base_weights, iterations):
             weights[component] = base_weights[component] * float(multiplier)
         scores = composite_from_capacity(capacity, weights).to_numpy()
         ranks[idx] = ranks_desc(scores)
-        mc_metrics.append(compare_to_baseline(baseline_scores, scores, k))
+        mc_metrics.append(compare_to_baseline(baseline_scores, scores, k, capacity["geography_id"]))
 
     mc = pd.DataFrame(mc_metrics)
     baseline_ranks = ranks_desc(baseline_scores)
