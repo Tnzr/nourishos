@@ -189,7 +189,9 @@ def composite_from_capacity(capacity, weights):
     weighted = np.where(valid, caps * w, 0.0)
     denom = (valid * w).sum(axis=1)
     values = weighted.sum(axis=1) / np.where(denom == 0, np.nan, denom)
-    return pd.Series(values, index=capacity.index)
+    series = pd.Series(values, index=capacity.index)
+    # Production publishes one-decimal scores; sensitivity ranks must use that deployed resolution.
+    return series.map(lambda v: round(float(v), 1) if np.isfinite(v) else np.nan)
 
 
 def ranks_desc(values):

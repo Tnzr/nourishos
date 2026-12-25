@@ -1,6 +1,6 @@
 # NourishOS SoutheastCon 2027 provenance and coverage audit
 
-Generated: 2026-12-25T20:51:54.040499+00:00
+Generated: 2026-12-25T20:59:28.611182+00:00
 
 ## Chain-of-custody checks
 
@@ -48,15 +48,15 @@ Generated: 2026-12-25T20:51:54.040499+00:00
 - `random_seed`: 20261225
 - `tracts`: 706
 - `top_decile_size`: 71
-- `spearman_rho_mean`: 0.98717533070967
-- `spearman_rho_p05`: 0.9698177867045349
-- `spearman_rho_min`: 0.9239689258731005
-- `mean_abs_rank_change_mean`: 23.27629178470255
-- `mean_abs_rank_change_p95`: 39.221600566572235
-- `max_abs_rank_change_median`: 108.5
-- `max_abs_rank_change_p95`: 222.14999999999986
-- `top_decile_overlap_mean`: 0.8520985915492957
-- `top_decile_overlap_p05`: 0.7464788732394366
-- `top_decile_overlap_min`: 0.647887323943662
+- `spearman_rho_mean`: 0.9871783287626386
+- `spearman_rho_p05`: 0.9697425030685536
+- `spearman_rho_min`: 0.9239227601274909
+- `mean_abs_rank_change_mean`: 23.27098866855524
+- `mean_abs_rank_change_p95`: 39.215864022662885
+- `max_abs_rank_change_median`: 108.75
+- `max_abs_rank_change_p95`: 223.0999999999999
+- `top_decile_overlap_mean`: 0.8515211267605635
+- `top_decile_overlap_p05`: 0.7323943661971831
+- `top_decile_overlap_min`: 0.6619718309859155
 - `tracts_rank_p10_p90_width_gt_100`: 171
 - `tracts_rank_p10_p90_width_gt_200`: 6

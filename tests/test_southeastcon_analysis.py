@@ -46,6 +46,15 @@ def test_capacity_composite_reweights_available_components():
     values = composite_from_capacity(capacity, weights)
     assert len(values) == 3
     assert values.notna().all()
+    assert ((values * 10).round() - values * 10).abs().max() < 1e-8
+
+
+def test_capacity_composite_matches_published_food_sovereignty_score():
+    baseline, _, weights_cfg = recompute_baseline()
+    capacity = capacity_frame(baseline)
+    values = composite_from_capacity(capacity, weights_cfg["food_sovereignty_score"])
+    published = pd.to_numeric(baseline["score_food_sovereignty_score"], errors="coerce")
+    assert (values - published).abs().fillna(0).max() <= 1e-9
 
 
 def test_validation_rejects_jointly_missing_tract(tmp_path, monkeypatch):
