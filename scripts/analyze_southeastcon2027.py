@@ -129,7 +129,7 @@ def recompute_baseline():
     return recomputed, scoring, weights_cfg
 
 
-def validate_against_committed(recomputed):
+def validate_against_committed(recomputed, geometry_rows, expected_rows=706):
     committed = pd.read_csv(SCORED_CSV, dtype={"geography_id": str})
     merged = recomputed.merge(
         committed,
@@ -155,9 +155,14 @@ def validate_against_committed(recomputed):
         max_diffs[col] = None if pd.isna(diff) else float(diff)
     checks["max_abs_score_difference"] = max_diffs
     checks["coverage_mismatches"] = coverage_mismatches
+    checks["geoid_unique"] = bool(recomputed["geography_id"].astype(str).is_unique)
+    checks["all_miami_dade"] = bool((recomputed["county_fips"].astype(int) == 12086).all())
+    checks["geometry_rows"] = int(geometry_rows)
     checks["passed"] = (
-        len(recomputed) == len(committed)
+        len(recomputed) == len(committed) == expected_rows == geometry_rows
         and merged["_merge"].eq("both").all()
+        and checks["geoid_unique"]
+        and checks["all_miami_dade"]
         and all((d is None or d <= 1e-9) for d in max_diffs.values())
         and not any(coverage_mismatches.values())
     )
@@ -405,7 +410,8 @@ def run(outdir=DEFAULT_OUT, iterations=1000):
     figdir.mkdir(parents=True, exist_ok=True)
 
     baseline, scoring, weights_cfg = recompute_baseline()
-    validation_checks = validate_against_committed(baseline)
+    geometry_rows = len(read_geometry())
+    validation_checks = validate_against_committed(baseline, geometry_rows)
     capacity = capacity_frame(baseline)
     base_weights = weights_cfg["food_sovereignty_score"]
 
@@ -424,10 +430,6 @@ def run(outdir=DEFAULT_OUT, iterations=1000):
     ]].apply(pd.to_numeric, errors="coerce")
     describe = numeric_scores.describe().T.reset_index().rename(columns={"index": "score"})
     corr = numeric_scores.corr(method="spearman", min_periods=100).reset_index().rename(columns={"index": "score"})
-
-    validation_checks["geoid_unique"] = bool(baseline["geography_id"].astype(str).is_unique)
-    validation_checks["all_miami_dade"] = bool((baseline["county_fips"].astype(int) == 12086).all())
-    validation_checks["geometry_rows"] = int(len(read_geometry()))
 
     tornado = plot_sensitivity_tornado(scenarios, figdir)
     plot_maps(stability, figdir)

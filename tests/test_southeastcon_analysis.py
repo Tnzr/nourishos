@@ -8,11 +8,13 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+import scripts.analyze_southeastcon2027 as southeastcon_analysis  # noqa: E402
 from scripts.analyze_southeastcon2027 import (  # noqa: E402
     capacity_frame,
     composite_from_capacity,
     recompute_baseline,
     run,
+    validate_against_committed,
 )
 
 
@@ -44,6 +46,22 @@ def test_capacity_composite_reweights_available_components():
     values = composite_from_capacity(capacity, weights)
     assert len(values) == 3
     assert values.notna().all()
+
+
+def test_validation_rejects_jointly_missing_tract(tmp_path, monkeypatch):
+    baseline, _, _ = recompute_baseline()
+    committed = pd.read_csv(ROOT / "data" / "processed" / "tract_scores.csv", dtype={"geography_id": str})
+    dropped_geoid = str(baseline.iloc[0]["geography_id"])
+    recomputed = baseline[baseline["geography_id"].astype(str) != dropped_geoid].copy()
+    committed_subset = committed[committed["geography_id"].astype(str) != dropped_geoid].copy()
+    committed_path = tmp_path / "tract_scores.csv"
+    committed_subset.to_csv(committed_path, index=False)
+    monkeypatch.setattr(southeastcon_analysis, "SCORED_CSV", committed_path)
+
+    checks = validate_against_committed(recomputed, geometry_rows=706)
+    assert checks["row_count_recomputed"] == 705
+    assert checks["row_count_committed"] == 705
+    assert checks["passed"] is False
 
 
 def test_analysis_pack_outputs_validate(tmp_path):
