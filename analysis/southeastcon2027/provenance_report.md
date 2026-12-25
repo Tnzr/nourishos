@@ -1,6 +1,6 @@
 # NourishOS SoutheastCon 2027 provenance and coverage audit
 
-Generated: 2026-12-25T21:07:15.376597+00:00
+Generated: 2026-12-25T21:29:33.724362+00:00
 
 ## Chain-of-custody checks
 

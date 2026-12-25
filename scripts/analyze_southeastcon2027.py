@@ -364,6 +364,15 @@ def plot_sensitivity_tornado(scenarios, figdir):
     return df
 
 
+# Figure viewport only; validation and sensitivity scoring still use all 706 tracts.
+MAP_DISPLAY_BOUNDS = {
+    "west": -80.40,
+    "south": 25.50,
+    "east": -80.11,
+    "north": 25.98,
+}
+
+
 def plot_maps(stability, figdir):
     geoms = read_geometry()
     geoms["geography_id"] = geoms["geography_id"].astype(str)
@@ -377,6 +386,8 @@ def plot_maps(stability, figdir):
                 legend_kwds={"shrink": 0.62, "label": "P10–P90 rank width"}, **plot_args)
     axes[1].set_title("Monte Carlo rank instability", fontsize=10)
     for ax in axes:
+        ax.set_xlim(MAP_DISPLAY_BOUNDS["west"], MAP_DISPLAY_BOUNDS["east"])
+        ax.set_ylim(MAP_DISPLAY_BOUNDS["south"], MAP_DISPLAY_BOUNDS["north"])
         ax.set_axis_off()
         ax.set_aspect("equal")
     fig.tight_layout(pad=0.4)
@@ -455,6 +466,7 @@ def run(outdir=DEFAULT_OUT, iterations=1000):
         "methodology_version": weights_cfg.get("methodology_version"),
         "validation": validation_checks,
         "sensitivity": sensitivity_summary,
+        "map_display_bounds": MAP_DISPLAY_BOUNDS,
         "score_summary": {
             col: {
                 "coverage": int(numeric_scores[col].notna().sum()),
