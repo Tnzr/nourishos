@@ -1,0 +1,215 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\title{Evidence-Bound Food Sovereignty Indices: A Transparent Seven-Layer Geospatial Model over 706 Miami-Dade Census Tracts}
+
+\author{\IEEEauthorblockN{Anonymous Author(s)}
+\IEEEauthorblockA{Anonymous Institution\\
+Anonymous City, Country}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Public food-system data are abundant but fragmented across retailer access maps, demographic surveys, health surveillance, and hazard models. This methods paper presents and evaluates the prototype scoring chain of an evidence-bound food-sovereignty intelligence platform implemented over all 706 census tracts in Miami-Dade County, Florida. The system joins public USDA SNAP-authorized Retailer Access Map, Census American Community Survey, CDC PLACES, FEMA National Risk Index, and Census TIGER inputs; percentile-normalizes them within the county; and exposes five condition layers plus a composite Food Sovereignty Score (FSS) and an Intervention Priority Score. We execute the missing validation work for the prototype: deterministic pipeline reproduction, input-provenance and coverage audit, one-at-a-time weight perturbation, and 1{,}000 Monte Carlo weight-sensitivity replications. The recomputed pipeline matches the committed scored artifact for all 706 GEOIDs with zero maximum score difference. FSS coverage is 706/706 tracts, with mean 49.92, standard deviation 13.63, and range 8.8--80.1. Weight perturbations leave global ordering broadly stable (mean Monte Carlo Spearman $\rho=0.9872$), but local prioritization is materially sensitive: mean absolute rank change is 23.28 positions, mean baseline top-decile retention is 85.21\%, and 171 tracts have a P10--P90 rank-width above 100. The analysis also shows that the configured 10\% distribution dimension has no empirical effect because no tract-level distribution input is present. The resulting contribution is not a validated policy index; it is a transparent, reproducible methods baseline that quantifies when the composite is stable, where it is fragile, and which provenance gaps must be closed before operational use.
+\end{abstract}
+
+\begin{IEEEkeywords}
+food sovereignty, geospatial decision support, composite indicators, sensitivity analysis, data provenance, public informatics, artificial intelligence
+\end{IEEEkeywords}
+
+\section{Introduction}
+Food insecurity remains a national public-policy problem. USDA reports that 13.7\% of U.S. households, or 18.3 million households, were food insecure at some time in 2024 \cite{usda_foodsecurity_2024}. Yet the local planning problem is not simply a lack of data. Retail access is measured in the USDA Food Access Research Atlas and SNAP-authorized Retailer Access Map (SRAM) \cite{usda_fara}; population, income, poverty, vehicle access, and internet access are available through the American Community Survey (ACS) \cite{census_acs_api}; model-based small-area health estimates are published through CDC PLACES \cite{cdc_places_portal,cdc_places_tract}; and hazard exposure, social vulnerability, and community resilience are available through FEMA's National Risk Index (NRI) \cite{fema_nri}. These sources use different vintages, spatial units, access methods, and meanings of uncertainty.
+
+A planner seeking to site a mobile market, community garden, food hub, or retailer incentive must reconcile that fragmentation while also defending the resulting priorities. Existing public tools are authoritative but mostly descriptive: they map or model individual dimensions of the food system rather than converting evidence into an inspectable planning workflow. Commercial GIS platforms can integrate these layers, but they do not by themselves solve composite-score transparency, evidence-bound narrative generation, or public accountability. This gap matters because federal and local food-system funding programs require needs assessment, coordination design, and measurable implementation plans \cite{usda_local_food_toolkit,usda_cfp,usda_lfpp}. It also matters because food-insecurity health and economic claims are often associational rather than causal \cite{berkowitz2019cost,relocalization_review}.
+
+The evaluated platform addresses that problem as a food-sovereignty intelligence system. Food sovereignty is treated here as a community's practical capacity to access, afford, produce, distribute, and govern nutritious food under stress. The platform's working principle is that derived indicators are useful only when the original evidence remains visible. Each tract therefore carries raw source values, normalized values, component scores, source metadata, missing-data flags, and an evidence pack that downstream narrative generation may use but may not extend. Open-weight Gemma models are reserved for audience-specific explanation after deterministic scoring, rather than for inventing measurements or altering scores \cite{gemma3_hf,gemma3_google}. When generative inference is unavailable, the implementation uses a deterministic template fallback and labels it as such.
+
+This paper makes four contributions:
+\begin{enumerate}
+    \item It specifies a transparent seven-layer tract-level scoring model over 706 Miami-Dade census tracts, including exact orientation, missing-data behavior, and composite reweighting rules.
+    \item It executes deterministic reproduction and provenance auditing of the committed pipeline, including row-level comparison, source coverage, file hashes, and identified registry inconsistencies.
+    \item It quantifies composite sensitivity under deterministic $\pm50\%$ one-at-a-time weight perturbations and 1{,}000 Monte Carlo multiplicative perturbations, reporting both global rank correlation and operationally relevant top-decile stability.
+    \item It states the validity boundaries of the prototype: percentile-relative interpretation, absent distribution measurement, a weak production proxy, completely missing CDC social-need fields, and the absence of convergent or face validity.
+\end{enumerate}
+
+The intended contribution is methodological. We do not claim that the prototype Food Sovereignty Score is ready for allocation decisions. Rather, we show what a public-interest composite must expose before such use can even be evaluated.
+
+\section{Data and Provenance}
+\subsection{Study geography and sources}
+The evaluated extract covers all 706 census tracts in Miami-Dade County, Florida (county FIPS 12086), with TIGER/Line 2023 cartographic tract boundaries \cite{tiger_tracts}. Table~\ref{tab:sources} summarizes the input evidence. The tract-level USDA SRAM layer contributes low-income/low-access flags, low-access population counts, and low-income population shares beyond access thresholds \cite{usda_fara}. Census socioeconomic inputs are obtained from ACS 2020--2024 five-year estimates through the key-free Census Reporter mirror when no Census API key is configured \cite{census_acs_api,censusreporter}. CDC PLACES contributes population and model-based chronic-disease prevalence estimates \cite{cdc_places_tract}. FEMA NRI contributes tract risk, social vulnerability, and community resilience scores \cite{fema_nri}.
+
+\begin{table}[t]
+\centering
+\caption{Public evidence sources in the evaluated tract extract}
+\label{tab:sources}
+\footnotesize
+\begin{tabular}{p{1.55cm}p{1.65cm}p{1.5cm}p{2.35cm}}
+\toprule
+Source & Vintage & Coverage & Principal limitation \\
+\midrule
+Census TIGER & 2023 & 706/706 geometries & geometry only; no attributes \\
+Census ACS & 2020--2024 & 97.7--98.9\% & multi-year estimates; mirror/source-id mismatch \\
+CDC PLACES & 2025 release & 98.9\% chronic inputs & modeled small-area estimates; two social-need fields absent \\
+USDA SRAM & 2025 & 99.2--100\% & access measure, not current travel time \\
+FEMA NRI & 2024 & 100\% & hazard/social risk, not food-system redundancy \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Coverage is high but not uniform. Population, USDA access flags, low-access population, and all three NRI inputs are present for every tract. Poverty, no-vehicle, no-internet, and the four health-burden inputs cover 698/706 tracts (98.9\%). Median income covers 690/706 (97.7\%), and low-income low-access share covers 700/706 (99.2\%). By contrast, the CDC food-insecurity social-need and SNAP-participation fields are empty for all 706 tracts in the merged extract. They remain null rather than being imputed to zero.
+
+\subsection{Provenance controls}
+The pipeline treats provenance as data, not documentation. The source registry records publisher, URL, geography level, vintage, license terms, retrieval time, and notes. The analysis reported here additionally records SHA-256 hashes for the exact raw merged extract, tract geometry file, source registry, scoring configuration, production scoring script, and committed scored output. The run manifest includes software versions, the git revision, and output inventory. This does not yet provide complete upstream chain-of-custody because the registry does not contain hashes for the original downloaded source files. That gap is reported as a remediation item rather than smoothed over.
+
+The audit also surfaces two smaller but important inconsistencies. First, \texttt{census\_acs\_2023} is a legacy identifier even though the current key-free mirror resolves to ACS 2020--2024. Second, the CDC registry note says that food-insecurity and SNAP-participation social-need measures are included, but both fields are empty in the merged tract extract. Neither inconsistency is hidden from the scoring outputs; both are relevant to interpreting coverage and reproducibility.
+
+\subsection{Warehouse and application boundary}
+The target architecture is a Snowflake-centered medallion design separating raw source capture, canonical observations, feature marts, application views, and metadata \cite{snowflake_geospatial}. The artifact evaluated in this paper is more limited: a frozen public-source extract used by the application in demo mode, not a live Snowflake session. That distinction is important for reproducibility. The scoring chain itself is deterministic and can be rerun from the committed CSV and configuration; warehouse deployment is an engineering scaling path rather than evidence for the measured results.
+
+\section{Seven-Layer Scoring Model}
+\subsection{Normalization and orientation}
+For each input indicator \(x_i(g)\) in tract \(g\), the pipeline computes a percentile \(p_i(g)\in[0,100]\) across the 706 tracts in the active geography. Percentiles are therefore relative within Miami-Dade; they are not absolute need, policy eligibility, or cross-county measurements. Inputs are oriented according to the meaning of the layer. Need-oriented inputs enter directly, while capacity-oriented inputs are inverted where lower capacity should imply greater need. Missing inputs remain null and are never silently converted to zero.
+
+The percentile uses the average rank convention, \(p_i(g)=100(b_i(g)+0.5e_i(g))/n_i\), where \(b_i(g)\) and \(e_i(g)\) count non-missing tracts below and equal to \(x_i(g)\), and \(n_i\) is the number of non-missing observations. A layer score is the mean of its direction-adjusted available input percentiles, rounded to one decimal place. It is emitted only when at least half of its configured inputs, rounded up, are present; otherwise the layer remains missing rather than being imputed.
+
+Five condition layers are then produced:
+\begin{itemize}
+    \item \textbf{Food Access Gap}: no-vehicle rate, poverty rate, USDA low-income/low-access flag, low-income low-access share, low-access population, and SNAP participation. Higher means worse access. In this extract, SNAP participation is entirely missing, so the implemented average uses the remaining available inputs subject to the pipeline's minimum-input rule.
+    \item \textbf{Affordability Need}: poverty rate, inverted median income, SNAP participation, and food-insecurity social need. Higher means greater economic need. The latter two inputs are entirely missing, so the layer is effectively driven by poverty and income.
+    \item \textbf{Nutrition-Health Burden}: diabetes, obesity, high blood pressure, and poor physical health. Higher means greater diet-sensitive burden, interpreted as association rather than causation.
+    \item \textbf{Production Opportunity}: population percentile as a local-market-size proxy. Higher means stronger nominal opportunity, but this is a weak proxy for land, infrastructure, or project feasibility.
+    \item \textbf{Resilience Risk}: FEMA NRI risk, social vulnerability, and inverted community resilience. Higher means greater risk.
+\end{itemize}
+
+The sixth and seventh map layers are the composite Food Sovereignty Score and Intervention Priority Score.
+
+\subsection{Food Sovereignty Score}
+Let \(c_j(g)\) be the capacity-oriented component value for dimension \(j\), so that access, affordability, health, and resilience need/risk layers are inverted and production enters as opportunity. The nominal weights are access 0.25, affordability 0.20, health 0.20, production 0.15, distribution 0.10, and resilience 0.10. The implemented score is
+\begin{equation}
+\mathrm{FSS}(g)=
+\frac{\sum_j w_j c_j(g)\,\mathbf{1}[c_j(g)\ \mathrm{present}]}
+{\sum_j w_j\,\mathbf{1}[c_j(g)\ \mathrm{present}]},
+\label{eq:fss}
+\end{equation}
+with higher values indicating stronger prototype capacity.
+
+Equation~\eqref{eq:fss} is deliberately simple. Its important behavior is not mathematical sophistication but explicit treatment of missing dimensions: unavailable components are omitted and the remaining weights are renormalized. Because no distribution-capacity input exists in this tract extract, the configured 10\% distribution weight has no empirical effect. Across all tracts, the mean effective weights are access 0.2777, affordability 0.2172, health 0.2204, production 0.1708, and resilience 0.1139. Row-level effective weights can differ further when a component score is missing.
+
+\subsection{Intervention Priority Score}
+The prototype also exposes an Intervention Priority Score. In the current tract implementation, feasibility, impact, and equity are not independently measured; the configured prioritization weights collapse to the same need-linked proxy. Operationally, priority is therefore the mean of the food-access, affordability, and health need layers when those layers are available. This behavior is transparent but limited: the layer identifies convergence of need, not a validated investment ranking. We report it because it is part of the deployed seven-layer interface, not because we consider it a mature allocation model.
+
+\subsection{Evidence-bound narrative layer}
+Narrative generation occurs after scoring. A deterministic evidence pack contains the tract identifier, original values, normalized values, derived scores, missing-data entries, source metadata, methodology version, and caveats. Generative models may only condition on that pack. They do not calculate indicators and are prohibited from introducing unsourced numbers. This design follows retrieval-augmented generation in constraining generation with external evidence, but applies the pattern to a structured public-planning evidence object rather than a document corpus \cite{lewis2020rag}. Gemma 3 is the intended open-weight model family \cite{gemma3_hf,gemma3_google}. The evaluated implementation uses an explicitly labeled deterministic template fallback when generative inference is not configured, so the measured scores in this paper do not depend on model output.
+
+\section{Sensitivity and Validation Design}
+\subsection{Deterministic reproduction}
+The first validation question is whether the committed scored artifact can be reproduced from the raw public extract. We rerun the production scoring script implementation against the merged input table, join results by GEOID, and compare coverage and numeric values for every component and composite score. A passing result requires all 706 GEOIDs to match exactly, all tracts to belong to Miami-Dade, geometry coverage to be 706 rows, and every reproduced component or composite score to equal the committed value within \(10^{-9}\) points.
+
+\subsection{Weight perturbation}
+The nominal weights are judgment-based rather than empirically calibrated. Following composite-indicator validation practice \cite{oecd_jrc_composite}, we therefore evaluate two sensitivity designs. First, each empirically present dimension is varied by \(\pm50\%\) one at a time while the others remain fixed, with weights renormalized under the same availability rule as production scoring. Equal weighting across the five available dimensions is also evaluated. Second, using fixed seed 20261225, we draw 1{,}000 independent multiplicative perturbations for the five available dimensions from a uniform distribution on \([0.5,1.5]\), renormalize for each replication, and recompute every tract score. Distribution remains absent in both designs; the experiment is conditional on current data coverage.
+
+For every replication or scenario we compare the resulting FSS ranking with baseline using Spearman's \(\rho\), mean absolute rank change, maximum rank change, and overlap of the baseline top decile. The top decile contains 71 of 706 tracts. Spearman's \(\rho\) can remain high even when a small number of tracts move many positions, so rank-change and top-decile measures are operationally more informative than correlation alone. This design isolates weight uncertainty; it does not vary percentile construction, input selection, source vintage, or the minimum-input threshold.
+
+\section{Results}
+\subsection{Reproduction and score coverage}
+The deterministic reproduction passes exactly. All 706 recomputed rows and all 706 committed rows join by GEOID with no left-only or right-only records; geometry coverage is also 706 rows. The maximum absolute difference is 0.000 for every component and composite score. This establishes that the analysis evaluates the implemented pipeline rather than a rewritten approximation.
+
+\begin{table}[t]
+\centering
+\caption{Coverage and distribution of the seven implemented layers}
+\label{tab:scores}
+\footnotesize
+\begin{tabular}{lrrr}
+\toprule
+Layer & Coverage & Mean$\pm$SD & Range \\
+\midrule
+Food Access Gap & 701/706 & 50.02$\pm$11.39 & 24.1--89.6 \\
+Affordability Need & 690/706 & 49.78$\pm$26.86 & 0.7--99.9 \\
+Nutrition-Health Burden & 698/706 & 50.00$\pm$27.38 & 0.1--99.3 \\
+Production Opportunity & 706/706 & 50.00$\pm$28.89 & 0.6--99.9 \\
+Resilience Risk & 706/706 & 50.00$\pm$15.22 & 16.9--82.8 \\
+Food Sovereignty Score & 706/706 & 49.92$\pm$13.63 & 8.8--80.1 \\
+Intervention Priority & 701/706 & 49.96$\pm$18.51 & 13.2--93.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:scores} summarizes the layers. FSS is present for every tract because renormalization permits partial component coverage. The mean FSS is 49.92 with standard deviation 13.63; scores span 8.8 to 80.1. The input table contains 28 USDA low-income low-access tracts. Mean input completeness is 87.48\%, with median 88.2\%; one low-completeness outlier reaches 29.4\%. The completeness measure therefore supports the interpretation that most tracts have broad but not complete evidence coverage.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_map_score_stability.pdf}
+\caption{Baseline Food Sovereignty Score and Monte Carlo rank instability across 706 Miami-Dade census tracts. FSS is a county-relative percentile composite. Rank instability is the P10--P90 width of each tract's rank across 1{,}000 weight perturbations; large western tracts have strong visual weight despite containing fewer dense urban tracts.}
+\label{fig:map}
+\end{figure*}
+
+Fig.~\ref{fig:map} maps baseline FSS beside weight-induced rank instability. High baseline capacity and unstable ranking are not synonymous: some tracts have stable positions because their component profile is consistently strong or weak, while others move sharply when the importance of production, health, access, affordability, or resilience changes.
+
+\subsection{One-at-a-time weight sensitivity}
+Production is the most influential dimension under deterministic perturbation. Reducing or increasing its weight produces a maximum mean absolute rank change of 31.2 positions and the lowest observed top-decile retention, 77.46\% in the low-production scenario. Health follows at 22.8 positions, then affordability at 18.5 and access at 17.4. Resilience is least influential at 10.5 positions, with 94.37\% top-decile retention in both directions. Equal weighting produces a mean absolute rank change of 19.4 positions and 88.73\% top-decile retention. These results are shown in Fig.~\ref{fig:tornado} and Table~\ref{tab:sensitivity}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_weight_sensitivity.pdf}
+\caption{Mean absolute tract-rank change under \(\pm50\%\) one-at-a-time weight perturbation. Larger values indicate dimensions to which composite ranking is more sensitive.}
+\label{fig:tornado}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Deterministic \(\pm50\%\) weight sensitivity}
+\label{tab:sensitivity}
+\footnotesize
+\begin{tabular}{lrr}
+\toprule
+Dimension & Max mean rank change & Min top-decile retention \\
+\midrule
+Production & 31.2 & 77.46\% \\
+Health & 22.8 & 88.73\% \\
+Affordability & 18.5 & 88.73\% \\
+Access & 17.4 & 87.32\% \\
+Resilience & 10.5 & 94.37\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Production's influence must be interpreted cautiously. Its only implemented input is population percentile. A tract can therefore move substantially when production is reweighted not because local production capacity was measured, but because a population proxy carries meaningful weight in the composite. This is a substantive validity finding, not merely a numerical sensitivity result.
+
+\subsection{Monte Carlo sensitivity}
+Across 1{,}000 joint perturbations, the mean Spearman correlation with baseline is 0.9872; the 5th percentile is 0.9698 and the minimum is 0.9240. At a whole-county correlation level, the composite is therefore broadly stable. The operational picture is less reassuring. Mean absolute rank change averages 23.28 positions across tracts and replications, with a 95th percentile of 39.22. The median maximum within-scenario shift is 108.5 positions, and the 95th percentile of maximum shift is 222.15.
+
+Top-decile retention has mean 85.21\%, 5th percentile 74.65\%, and minimum 64.79\%. Thus even a broadly correlated composite can, in adverse weight replications, replace roughly one-quarter or more of a priority shortlist. At the tract level, 171 of 706 tracts have P10--P90 rank-width greater than 100 positions, and six have width greater than 200. This spatially heterogeneous instability is visible in Fig.~\ref{fig:map}.
+
+The correct interpretation is nuanced. The FSS is not meaningless: its broad ordering is robust to moderate weight perturbation. But neither is it a sufficient allocation rule. For a program selecting a small number of tracts, rank sensitivity is large enough that weights must be treated as governance choices and reported with every decision artifact.
+
+\subsection{Provenance findings}
+The provenance audit confirms strong coverage for the principal access, demographic, health, and hazard inputs, but it also identifies material gaps. Completely missing CDC food-insecurity and SNAP-participation fields reduce the access and affordability input sets. The distribution dimension is absent, so the nominal six-dimension composite is empirically a five-dimension composite. The production layer is only a population proxy. The source registry lacks upstream raw-file hashes, even though this analysis adds hashes for the exact files used. Finally, the legacy ACS source identifier and overbroad CDC registry note demonstrate why registry text itself must be audited rather than assumed correct.
+
+These findings do not invalidate the prototype. They define the difference between a transparent methods baseline and a validated measurement system.
+
+\subsection{Internal correlation structure}
+Spearman correlations add a second validity caution. Affordability Need and Nutrition-Health Burden co-vary strongly (\(\rho=0.783\)), indicating substantial overlap in the underlying socioeconomic-health gradient rather than two fully independent evidence dimensions. Because FSS is capacity-oriented, negative correlations with need layers are expected; their magnitudes are nevertheless large for affordability (\(\rho=-0.908\)) and health burden (\(\rho=-0.853\)). Intervention Priority is almost perfectly negatively correlated with FSS (\(\rho=-0.947\)), which follows from its construction as convergent need but confirms that it provides little independent information beyond the inverse socioeconomic-health gradient. These correlations strengthen the case for dimensionality testing before the weights are interpreted as measuring separable constructs.
+
+\section{Discussion and Validity Threats}
+The central implication is that transparency changes the claims a composite can honestly support. A black-box score might present the mean FSS of 49.92 as a simple performance measure. The evidence-bound implementation instead exposes the mechanisms that qualify it: county-relative percentiles, missing-input propagation, row-dependent reweighting, source-vintage heterogeneity, and sensitivity to normative weights. Row-dependent reweighting also means that two tracts can be compared through composites built from different component subsets; that is transparent handling of missingness, not proof of construct equivalence.
+
+Several threats remain. First, percentile normalization makes every score relative to Miami-Dade. A tract at the 80th percentile is not necessarily objectively sufficient or deficient, and scores cannot be compared directly with another county without recomputation. Second, PLACES values are model-based small-area estimates. Their uncertainty is not propagated into the composite. Third, health and economic relationships are associational; the healthcare cost literature motivates significance but does not establish savings caused by any intervention \cite{berkowitz2019cost}. Fourth, local-food economic impacts are context-dependent \cite{relocalization_review}. Fifth, tract boundaries can mask intra-tract heterogeneity, creating the usual modifiable areal unit problem.
+
+Three limitations are specific to this implementation. The production layer is not yet a measure of land suitability, food-production assets, workforce, utilities, or infrastructure. The resilience layer uses general NRI risk and social vulnerability rather than food-system-specific redundancy such as retailer concentration, cold storage, or corridor failure. And the Intervention Priority Score currently reflects convergence of need rather than independent feasibility, impact, and equity measurements. More fundamentally, the food-sovereignty label is a partial proxy: governance power, community control, cultural acceptability, and actual distribution capacity are not measured in this tract extract. These are priority development areas, not minor implementation details.
+
+The work also has methodological next steps. Face validity requires review by planners, public-health staff, and community organizations. Convergent validity requires comparison against independent benchmarks such as Map the Meal Gap county estimates and additional CDC outcomes \cite{feeding_america_mmg,cdc_places_portal}, with partial rather than complete correlation expected. Dimensionality testing should establish whether access, affordability, and health are empirically separable or redundant. Finally, uncertainty in modeled inputs should be propagated through percentile normalization and composite weighting rather than treated only as a qualitative caveat.
+
+\section{Conclusion}
+This paper converts a prototype food-sovereignty scoring interface into an auditable methods baseline. Across 706 Miami-Dade census tracts, the pipeline reproduces exactly, exposes high but incomplete input coverage, and quantifies both the robustness and fragility of a transparent composite. Global ordering is broadly stable under moderate weight perturbation, but shortlist construction is sensitive enough that the composite cannot responsibly be used as a sole allocation criterion. The most important scientific output is therefore not the score itself; it is the chain from source evidence to normalized layer, composite, sensitivity result, and provenance exception. That chain makes the system inspectable, falsifiable, and improvable. Before operational deployment, the distribution and production dimensions must be measured rather than proxied, CDC social-need gaps resolved, and face, convergent, and uncertainty validation completed.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
